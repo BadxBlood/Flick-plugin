@@ -1,6 +1,6 @@
 /**
- * Flick — Lampa Online Plugin v1.0
- * Smart Multi-Server Lampac Client
+ * Flick Alpha — Lampa Online Plugin
+ * Smart Multi-Server Lampac Client with RCH support
  */
 (function () {
   'use strict';
@@ -24,7 +24,7 @@
   // CONFIG
   // ============================================================
   var PLUGIN_NAME    = 'Flick';
-  var PLUGIN_VERSION = '1.0';
+  var PLUGIN_VERSION = 'Alpha';
   var COMPONENT_ID   = 'flick';
   var STORAGE_UID    = 'flick_uid';
   var STORAGE_SERVER = 'flick_server';
