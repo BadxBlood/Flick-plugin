@@ -1588,29 +1588,34 @@
 
     Lampa.Template.add('flick_settings_tpl', template);
 
-    Lampa.Settings.add({
-      component: 'flick_settings',
-      name:      Lampa.Lang.translate('flick_settings'),
-      icon:      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>',
-      render:    function (parent) {
-        var el = $(Lampa.Lang.translate(template));
-        parent.append(el);
-        return el;
-      }
-    });
+    // Lampa.Settings.add доступен только в новых версиях Lampa
+    if (Lampa.Settings && Lampa.Settings.add) {
+      Lampa.Settings.add({
+        component: 'flick_settings',
+        name:      Lampa.Lang.translate('flick_settings'),
+        icon:      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>',
+        render:    function (parent) {
+          var el = $(Lampa.Lang.translate(template));
+          parent.append(el);
+          return el;
+        }
+      });
+    }
 
-    Lampa.Settings.listener.follow('open', function (e) {
-      if (e.name === 'flick_settings') {
-        var btn = e.body.find('[data-name="flick_reset_server_btn"]');
-        btn.unbind('hover:enter').on('hover:enter', function () {
-          ServerManager.invalidate();
-          Cache.del('flick_server_list');
-          var status = btn.find('.settings-param__status');
-          status.removeClass('active error wait').addClass('active');
-          Lampa.Noty.show('Кэш сервера сброшен');
-        });
-      }
-    });
+    if (Lampa.Settings && Lampa.Settings.listener) {
+      Lampa.Settings.listener.follow('open', function (e) {
+        if (e.name === 'flick_settings') {
+          var btn = e.body.find('[data-name="flick_reset_server_btn"]');
+          btn.unbind('hover:enter').on('hover:enter', function () {
+            ServerManager.invalidate();
+            Cache.del('flick_server_list');
+            var status = btn.find('.settings-param__status');
+            status.removeClass('active error wait').addClass('active');
+            Lampa.Noty.show('Кэш сервера сброшен');
+          });
+        }
+      });
+    }
   }
 
   // ============================================================
