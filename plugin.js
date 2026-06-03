@@ -31,6 +31,10 @@
   var STORAGE_CUSTOM = 'flick_custom_server';
 
   var DEFAULT_SERVERS = [
+    // Публичные серверы — работают без VPN
+    'http://z01.online',
+    'https://rc.bwa.ad',
+    // Серверы lampa.tv — требуют VPN в России
     'https://s1.lampa.tv',
     'https://s2.lampa.tv',
     'https://s3.lampa.tv',
@@ -55,7 +59,7 @@
   // DEFINED — динамический localhost (устанавливается ServerManager)
   // ============================================================
   var Defined = {
-    localhost: 'https://s1.lampa.tv/'
+    localhost: 'http://z01.online/'
   };
 
   // ============================================================
