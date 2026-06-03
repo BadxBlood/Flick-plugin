@@ -106,6 +106,7 @@
     window.rch_nws[hostkey].Registry = function (client, startConnection) {
       window.rch_nws[hostkey].typeInvoke(serverUrl, function () {
         client.invoke('RchRegistry', {
+          version: 154,
           host: location.host,
           rchtype: Lampa.Platform.is('android') ? 'apk' : Lampa.Platform.is('tizen') ? 'cors' : (window.rch_nws[hostkey].type || 'web'),
           apkVersion: Lampa.Platform.is('android') ? (window.rch_nws[hostkey].apkVersion || 0) : 0,
@@ -145,24 +146,28 @@
   }
 
   function rchInvoke(json, call) {
-    if (!window.nwsClient) window.nwsClient = {};
-    var client = window.nwsClient[hostkey];
-    if (client && client.connectionId != null) {
+    // Если уже подключён и переподключается — просто вызываем
+    if (window.nwsClient && window.nwsClient[hostkey] && window.nwsClient[hostkey]._shouldReconnect) {
       call();
-    } else if (client) {
-      client.reconnect(function () { call(); });
-    } else {
-      window.nwsClient[hostkey] = new NativeWsClient(json.nws, { autoReconnect: true });
-      window.nwsClient[hostkey].on('Connected', function () {
-        window.rch_nws[hostkey].Registry(window.nwsClient[hostkey], function () { call(); });
-      });
-      window.nwsClient[hostkey].connect();
+      return;
     }
+    if (!window.nwsClient) window.nwsClient = {};
+    // Закрываем старый сокет если есть
+    if (window.nwsClient[hostkey] && window.nwsClient[hostkey].socket) {
+      window.nwsClient[hostkey].socket.close();
+    }
+    window.nwsClient[hostkey] = new NativeWsClient(json.nws, { autoReconnect: false });
+    window.nwsClient[hostkey].on('Connected', function () {
+      window.rch_nws[hostkey].Registry(window.nwsClient[hostkey], function () { call(); });
+    });
+    window.nwsClient[hostkey].connect();
   }
 
   function rchRun(json, call) {
     if (typeof NativeWsClient === 'undefined') {
-      Lampa.Utils.putScript(['https://rc.bwa.ad/js/nws-client-es5.js?v21042026'], function () {}, false, function () {
+      // Загружаем NativeWsClient с сервера lampa.tv
+      var nwsUrl = (Defined.localhost || 'https://s1.lampa.tv/').replace(/\/+$/, '') + '/js/nws-client-es5.js';
+      Lampa.Utils.putScript([nwsUrl], function () {}, false, function () {
         rchInvoke(json, call);
       }, true);
     } else {
@@ -172,6 +177,7 @@
 
   // ============================================================
   // ACCOUNT — добавление параметров к URL
+  // Используем lampac_unic_id — стандартный ключ для серверов lampa.tv
   // ============================================================
   function account(url) {
     url = url + '';
@@ -180,11 +186,12 @@
       if (email) url = Lampa.Utils.addUrlComponent(url, 'account_email=' + encodeURIComponent(email));
     }
     if (url.indexOf('uid=') === -1) {
-      var uid = Lampa.Storage.get(STORAGE_UID, '');
+      // Используем lampac_unic_id — именно этот ключ знают серверы lampa.tv
+      var uid = Lampa.Storage.get('lampac_unic_id', '');
       if (uid) url = Lampa.Utils.addUrlComponent(url, 'uid=' + encodeURIComponent(uid));
     }
     if (url.indexOf('nws_id=') === -1 && window.rch_nws && window.rch_nws[hostkey]) {
-      var nws_id = window.rch_nws[hostkey].connectionId || Lampa.Storage.get('flick_nws_id', '');
+      var nws_id = window.rch_nws[hostkey].connectionId || Lampa.Storage.get('lampac_nws_id', '');
       if (nws_id) url = Lampa.Utils.addUrlComponent(url, 'nws_id=' + encodeURIComponent(nws_id));
     }
     return url;
@@ -1484,9 +1491,9 @@
   function startPlugin() {
     window.flick_plugin = true;
 
-    // UID
-    var uid = Lampa.Storage.get(STORAGE_UID, '');
-    if (!uid) { uid = Lampa.Utils.uid(8).toLowerCase(); Lampa.Storage.set(STORAGE_UID, uid); }
+    // UID — используем lampac_unic_id (стандартный ключ для серверов lampa.tv)
+    var uid = Lampa.Storage.get('lampac_unic_id', '');
+    if (!uid) { uid = Lampa.Utils.uid(8).toLowerCase(); Lampa.Storage.set('lampac_unic_id', uid); }
 
     initLang();
     injectCSS();
