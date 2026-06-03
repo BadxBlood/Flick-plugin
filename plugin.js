@@ -1,0 +1,1 @@
+(function(){'use strict';if(!window.bwarch_plugin){window.bwarch_plugin=true;}})();
