@@ -17,9 +17,11 @@
   // Fallback-список серверов (используется если GitHub недоступен)
   var DEFAULT_SERVERS = [
     'https://rc.bwa.ad',
-    'https://lampac.one',
-    'https://lampac.cf',
-    'https://lam.sisi.one'
+    'https://bwa.ad',
+    'https://s1.lampa.tv',
+    'https://s2.lampa.tv',
+    'https://s3.lampa.tv',
+    'https://s4.lampa.tv'
   ];
 
   // URL для получения актуального списка серверов
@@ -272,15 +274,6 @@
   }
 
   // ============================================================
-  // UNIQUE ID
-  // ============================================================
-  var unic_id = Lampa.Storage.get(STORAGE_PREFIX + 'uid', '');
-  if (!unic_id) {
-    unic_id = Lampa.Utils.uid(8).toLowerCase();
-    Lampa.Storage.set(STORAGE_PREFIX + 'uid', unic_id);
-  }
-
-  // ============================================================
   // COMPONENT — основной UI компонент
   // ============================================================
   function FlickComponent(object) {
@@ -317,12 +310,14 @@
       );
     }
     function clarificationAdd(value) {
-      var all = Lampa.Storage.get('clarification_search', '{}');
+      var raw = Lampa.Storage.get('clarification_search', '{}');
+      var all = Utils.parseJson(raw) || {};
       all[_clarificationId()] = value;
       Lampa.Storage.set('clarification_search', all);
     }
     function clarificationDelete() {
-      var all = Lampa.Storage.get('clarification_search', '{}');
+      var raw = Lampa.Storage.get('clarification_search', '{}');
+      var all = Utils.parseJson(raw) || {};
       delete all[_clarificationId()];
       Lampa.Storage.set('clarification_search', all);
     }
@@ -1805,6 +1800,13 @@
   function startPlugin() {
     window.flick_plugin = true;
 
+    // Инициализируем уникальный ID пользователя
+    var unic_id = Lampa.Storage.get(STORAGE_PREFIX + 'uid', '');
+    if (!unic_id) {
+      unic_id = Lampa.Utils.uid(8).toLowerCase();
+      Lampa.Storage.set(STORAGE_PREFIX + 'uid', unic_id);
+    }
+
     initLang();
     injectCSS();
     registerTemplates();
@@ -1823,7 +1825,7 @@
         registerTemplates();
         Lampa.Component.add(COMPONENT_ID, FlickComponent);
         var id  = Lampa.Utils.hash(object.number_of_seasons ? object.original_name : object.original_title);
-        var all = Lampa.Storage.get('clarification_search', '{}');
+        var all = Utils.parseJson(Lampa.Storage.get('clarification_search', '{}')) || {};
         Lampa.Activity.push({
           url:          '',
           title:        Lampa.Lang.translate('title_online'),
@@ -1860,7 +1862,7 @@
         registerTemplates();
         Lampa.Component.add(COMPONENT_ID, FlickComponent);
         var id  = Lampa.Utils.hash(e.movie.number_of_seasons ? e.movie.original_name : e.movie.original_title);
-        var all = Lampa.Storage.get('clarification_search', '{}');
+        var all = Utils.parseJson(Lampa.Storage.get('clarification_search', '{}')) || {};
         Lampa.Activity.push({
           url:          '',
           title:        Lampa.Lang.translate('title_online'),
@@ -1918,6 +1920,13 @@
     });
   }
 
-  if (!window.flick_plugin) startPlugin();
+  // Стандартный паттерн запуска Lampa-плагина — ждём готовности приложения
+  if (window.appready) {
+    if (!window.flick_plugin) startPlugin();
+  } else {
+    Lampa.Listener.follow('app', function (e) {
+      if (e.type === 'ready' && !window.flick_plugin) startPlugin();
+    });
+  }
 
 })();
