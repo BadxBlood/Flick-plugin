@@ -138,10 +138,33 @@
       var start = Utils.now();
       var net = new Lampa.Reguest();
       net.timeout(TIMEOUT_SERVER_CHECK);
+      var uid = Lampa.Storage.get(STORAGE_PREFIX + 'uid', '');
+      // Проверяем /lite/events — получаем список балансеров
+      var checkUrl = serverUrl + '/lite/events?life=true&id=550&serial=0&title=Fight+Club&original_title=Fight+Club&year=1999&source=tmdb&clarification=0&similar=false&rchtype=';
+      if (uid) checkUrl += '&uid=' + encodeURIComponent(uid);
       net.silent(
-        serverUrl + '/lite/events?life=true&id=1&serial=0&title=test&original_title=test&year=2020&source=tmdb&clarification=0&similar=false&rchtype=',
-        function () {
-          callback(Utils.now() - start);
+        checkUrl,
+        function (json) {
+          // Если сервер требует RCH — он не подходит
+          if (json && json.rch) { callback(-1); return; }
+          // Если вернул массив балансеров — проверяем первый из них
+          if (Array.isArray(json) && json.length) {
+            var firstUrl = json[0].url;
+            if (!firstUrl) { callback(Utils.now() - start); return; }
+            var net2 = new Lampa.Reguest();
+            net2.timeout(TIMEOUT_SERVER_CHECK);
+            var balUrl = firstUrl + '?id=550&serial=0&title=Fight+Club&original_title=Fight+Club&year=1999&source=tmdb&clarification=0&similar=false&rchtype=';
+            if (uid) balUrl += '&uid=' + encodeURIComponent(uid);
+            net2.silent(balUrl, function (json2) {
+              if (json2 && json2.rch) { callback(-1); return; }
+              callback(Utils.now() - start);
+            }, function () {
+              // Балансер не ответил, но сервер живой
+              callback(Utils.now() - start);
+            });
+          } else {
+            callback(Utils.now() - start);
+          }
         },
         function () {
           callback(-1);

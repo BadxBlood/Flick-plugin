@@ -1,9 +1,7 @@
 {
-  "version": 2,
+  "version": 3,
   "updated": "2026-06-03",
   "servers": [
-    "https://rc.bwa.ad",
-    "https://bwa.ad",
     "https://s1.lampa.tv",
     "https://s2.lampa.tv",
     "https://s3.lampa.tv",
