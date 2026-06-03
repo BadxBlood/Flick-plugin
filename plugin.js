@@ -98,6 +98,7 @@
           check(true);
         } else {
           var net = new Lampa.Reguest();
+          net.timeout(3000);
           net.silent(host + '/cors/check', function () { check(true); }, function () { check(false); }, false, { dataType: 'text' });
         }
       } else { call(); }
@@ -566,15 +567,18 @@
         }, false, { dataType: 'text' });
       }
 
-      // Получаем сервер и запускаем
+      // Получаем сервер, ждём определения rchtype, затем запускаем
       ServerManager.getServer(function (server) {
         currentServer = server;
         Defined.localhost = server + '/';
         initRch(server);
-        _this.createSource().then(function () {
-          _this.search();
-        }).catch(function (e) {
-          _this.noConnectToServer(e);
+        // Ждём завершения typeInvoke чтобы rchtype был правильным в первом запросе
+        window.rch_nws[hostkey].typeInvoke(server, function () {
+          _this.createSource().then(function () {
+            _this.search();
+          }).catch(function (e) {
+            _this.noConnectToServer(e);
+          });
         });
       });
     };
