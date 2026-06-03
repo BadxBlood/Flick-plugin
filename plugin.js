@@ -109,50 +109,16 @@
   }
 
   // ============================================================
-  // SERVER MANAGER — умный выбор сервера
+  // SERVER MANAGER — выбор сервера
+  // Серверы lampa.tv используют JS-редирект (антибот защита),
+  // поэтому ping не работает. Просто берём сервер из списка
+  // и переключаемся при ошибке.
   // ============================================================
   var ServerManager = {
     _server: '',
-    _checking: false,
-    _queue: [],
+    _index: 0,
     _cacheKey: 'flick_active_server',
     _cacheTTL: 60 * 60 * 1000,
-
-    /** Быстрая проверка сервера через /ping */
-    ping: function (url, callback) {
-      var start = Date.now();
-      var net = new Lampa.Reguest();
-      net.timeout(4000);
-      net.silent(url + '/ping', function () {
-        callback(Date.now() - start);
-      }, function () {
-        // Fallback: попробуем /lite/events без параметров
-        var net2 = new Lampa.Reguest();
-        net2.timeout(4000);
-        net2.silent(url + '/lite/events?life=true&id=1&serial=0&title=test&original_title=test&year=2020&source=tmdb&clarification=0&similar=false&rchtype=cors', function (json) {
-          if (json && json.rch) { callback(-1); return; }
-          callback(Date.now() - start);
-        }, function () { callback(-1); });
-      });
-    },
-
-    /** Найти лучший сервер параллельно */
-    findBest: function (servers, callback) {
-      var done = 0;
-      var results = [];
-      var total = servers.length;
-      if (!total) { callback(null); return; }
-      servers.forEach(function (url) {
-        ServerManager.ping(url, function (ms) {
-          if (ms >= 0) results.push({ url: url, ms: ms });
-          done++;
-          if (done === total) {
-            results.sort(function (a, b) { return a.ms - b.ms; });
-            callback(results.length ? results[0].url : null);
-          }
-        });
-      });
-    },
 
     /** Получить активный сервер */
     getServer: function (callback) {
@@ -177,55 +143,44 @@
       var cachedTime = parseInt(Lampa.Storage.get(this._cacheKey + '_time', '0'));
       if (cached && (Date.now() - cachedTime) < this._cacheTTL) {
         this._server = cached;
+        this._index = DEFAULT_SERVERS.indexOf(cached);
+        if (this._index < 0) this._index = 0;
         Defined.localhost = cached + '/';
         initRch(cached);
         callback(cached);
         return;
       }
 
-      // 3. Очередь если уже идёт поиск
-      if (this._checking) {
-        this._queue.push(callback);
-        return;
-      }
-
-      // 4. Поиск лучшего
-      this._checking = true;
-      var self = this;
-      this.findBest(DEFAULT_SERVERS, function (best) {
-        self._checking = false;
-        var server = best || DEFAULT_SERVERS[0];
-        self._server = server;
-        Defined.localhost = server + '/';
-        initRch(server);
-        Lampa.Storage.set(self._cacheKey, server);
-        Lampa.Storage.set(self._cacheKey + '_time', Date.now() + '');
-        callback(server);
-        self._queue.forEach(function (cb) { cb(server); });
-        self._queue = [];
-      });
+      // 3. Берём первый сервер из списка
+      var server = DEFAULT_SERVERS[0];
+      this._server = server;
+      this._index = 0;
+      Defined.localhost = server + '/';
+      initRch(server);
+      Lampa.Storage.set(this._cacheKey, server);
+      Lampa.Storage.set(this._cacheKey + '_time', Date.now() + '');
+      callback(server);
     },
 
     /** Сбросить кэш */
     invalidate: function () {
       this._server = '';
+      this._index = 0;
       Lampa.Storage.set(this._cacheKey, '');
       Lampa.Storage.set(this._cacheKey + '_time', '0');
     },
 
-    /** Переключиться на следующий при ошибке */
+    /** Переключиться на следующий сервер при ошибке */
     switchNext: function (currentServer, callback) {
-      var others = DEFAULT_SERVERS.filter(function (s) { return s !== currentServer; });
-      this._server = '';
-      this.findBest(others, function (best) {
-        var server = best || others[0] || DEFAULT_SERVERS[0];
-        ServerManager._server = server;
-        Defined.localhost = server + '/';
-        initRch(server);
-        Lampa.Storage.set(ServerManager._cacheKey, server);
-        Lampa.Storage.set(ServerManager._cacheKey + '_time', Date.now() + '');
-        callback(server);
-      });
+      var idx = DEFAULT_SERVERS.indexOf(currentServer);
+      var next = DEFAULT_SERVERS[idx + 1] || DEFAULT_SERVERS[0];
+      this._server = next;
+      this._index = DEFAULT_SERVERS.indexOf(next);
+      Defined.localhost = next + '/';
+      initRch(next);
+      Lampa.Storage.set(this._cacheKey, next);
+      Lampa.Storage.set(this._cacheKey + '_time', Date.now() + '');
+      callback(next);
     }
   };
 
@@ -336,22 +291,6 @@
       return url + (url.indexOf('?') >= 0 ? '&' : '?') + query.join('&');
     };
 
-    // --- External IDs ---
-    this.externalids = function () {
-      var _this = this;
-      return new Promise(function (resolve) {
-        if (!object.movie.imdb_id || !object.movie.kinopoisk_id) {
-          var query = ['id=' + encodeURIComponent(object.movie.id), 'serial=' + (object.movie.name ? 1 : 0)];
-          if (object.movie.imdb_id)      query.push('imdb_id=' + object.movie.imdb_id);
-          if (object.movie.kinopoisk_id) query.push('kinopoisk_id=' + object.movie.kinopoisk_id);
-          network.timeout(10000);
-          network.silent(account(Defined.localhost + 'externalids?' + query.join('&')), function (json) {
-            for (var name in json) object.movie[name] = json[name];
-            resolve();
-          }, resolve);
-        } else resolve();
-      });
-    };
 
     // --- Balanser tracking ---
     this.updateBalanser = function (name) {
@@ -552,9 +491,7 @@
         currentServer = server;
         Defined.localhost = server + '/';
         initRch(server);
-        _this.externalids().then(function () {
-          return _this.createSource();
-        }).then(function () {
+        _this.createSource().then(function () {
           _this.search();
         }).catch(function (e) {
           _this.noConnectToServer(e);
