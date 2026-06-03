@@ -1,10 +1,26 @@
 {
-  "version": 1,
+  "version": 2,
   "updated": "2026-06-03",
   "servers": [
     "https://rc.bwa.ad",
-    "https://lampac.one",
-    "https://lampac.cf",
-    "https://lam.sisi.one"
+    "https://bwa.ad",
+    "https://s1.lampa.tv",
+    "https://s2.lampa.tv",
+    "https://s3.lampa.tv",
+    "https://s4.lampa.tv",
+    "https://s5.lampa.tv",
+    "https://s6.lampa.tv",
+    "https://s7.lampa.tv",
+    "https://s8.lampa.tv",
+    "https://s9.lampa.tv",
+    "https://s10.lampa.tv",
+    "https://lampac.lampa.tv",
+    "https://lp2.lampa.tv",
+    "https://lp3.lampa.tv",
+    "https://lp4.lampa.tv",
+    "https://lp5.lampa.tv",
+    "https://lp6.lampa.tv",
+    "https://lp7.lampa.tv",
+    "https://lp8.lampa.tv"
   ]
 }
