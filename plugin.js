@@ -1920,16 +1920,6 @@
     });
   }
 
-  // Надёжный запуск: ждём window.appready через интервал
-  if (window.appready) {
-    startPlugin();
-  } else {
-    var _flickInterval = setInterval(function () {
-      if (window.appready) {
-        clearInterval(_flickInterval);
-        if (!window.flick_plugin) startPlugin();
-      }
-    }, 100);
-  }
+  if (!window.flick_plugin) startPlugin();
 
 })();
