@@ -1,7 +1,6 @@
 /**
- * Flick — Lampa Online Plugin v3.0.0
+ * Flick — Lampa Online Plugin v1.0
  * Smart Multi-Server Lampac Client
- * Based on z01.online architecture + Flick improvements
  */
 (function () {
   'use strict';
@@ -25,7 +24,7 @@
   // CONFIG
   // ============================================================
   var PLUGIN_NAME    = 'Flick';
-  var PLUGIN_VERSION = '3.0.0';
+  var PLUGIN_VERSION = '1.0';
   var COMPONENT_ID   = 'flick';
   var STORAGE_UID    = 'flick_uid';
   var STORAGE_SERVER = 'flick_server';
@@ -53,14 +52,14 @@
   ];
 
   // ============================================================
-  // DEFINED — динамический localhost (как в z01, но не жёстко)
+  // DEFINED — динамический localhost (устанавливается ServerManager)
   // ============================================================
   var Defined = {
     localhost: 'https://s1.lampa.tv/'
   };
 
   // ============================================================
-  // RCH — определение типа подключения (из z01)
+  // RCH — определение типа подключения
   // ============================================================
   var hostkey = '';
   function initRch(serverUrl) {
@@ -90,7 +89,7 @@
   }
 
   // ============================================================
-  // ACCOUNT — добавление параметров к URL (из z01)
+  // ACCOUNT — добавление параметров к URL
   // ============================================================
   function account(url) {
     url = url + '';
@@ -263,7 +262,7 @@
   }
 
   // ============================================================
-  // COMPONENT — основной компонент (ядро из z01 + улучшения Flick)
+  // COMPONENT — основной компонент
   // ============================================================
   function FlickComponent(object) {
     var network = new Lampa.Reguest();
@@ -309,7 +308,7 @@
       return (j.balanser || name).toLowerCase();
     }
 
-    // --- Request params (из z01) ---
+    // --- Request params ---
     this.requestParams = function (url) {
       var query = [];
       var card_source = object.movie.source || 'tmdb';
@@ -471,7 +470,7 @@
       });
     };
 
-    // --- RCH handler (из z01) ---
+    // --- RCH handler ---
     this.rch = function (json, noreset) {
       var _this = this;
       // Пробуем переключить сервер вместо RCH
@@ -612,7 +611,7 @@
       } catch (e) { return []; }
     };
 
-    // --- Parse (из z01 + RCH переключение сервера) ---
+    // --- Parse ---
     this.parse = function (str) {
       var json = Lampa.Arrays.decodeJson(str, {});
       if (Lampa.Arrays.isObject(str) && str.rch) json = str;

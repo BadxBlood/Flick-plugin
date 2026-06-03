@@ -23,4 +23,4 @@ https://cdn.jsdelivr.net/gh/BadxBlood/Flick@main/plugin.js
 
 ## Версия
 
-2.0.0
+0.1
