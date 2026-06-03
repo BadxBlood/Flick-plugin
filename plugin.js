@@ -59,14 +59,33 @@
   };
 
   // ============================================================
-  // RCH — определение типа подключения
+  // RCH — WebSocket прокси для серверов lampa.tv
+  // Серверы lampa.tv требуют RCH (rchtype=web → {"rch":true})
+  // На Tizen/Android работает напрямую (rchtype=cors/apk)
   // ============================================================
   var hostkey = '';
+
+  function getAndroidVersion() {
+    try {
+      var ua = navigator.userAgent;
+      var m = ua.match(/Android\s([\d.]+)/);
+      return m ? parseFloat(m[1]) : 0;
+    } catch(e) { return 0; }
+  }
+
   function initRch(serverUrl) {
     hostkey = serverUrl.replace('http://', '').replace('https://', '').replace(/\/+$/, '');
     if (!window.rch_nws) window.rch_nws = {};
-    if (window.rch_nws[hostkey]) return;
-    window.rch_nws[hostkey] = { type: '', connectionId: '' };
+    if (window.rch_nws[hostkey] && window.rch_nws[hostkey].startTypeInvoke) return;
+    if (!window.rch_nws[hostkey]) {
+      window.rch_nws[hostkey] = {
+        type: Lampa.Platform.is('android') ? 'apk' : Lampa.Platform.is('tizen') ? 'cors' : undefined,
+        startTypeInvoke: false,
+        rchRegistry: false,
+        connectionId: '',
+        apkVersion: getAndroidVersion()
+      };
+    }
 
     window.rch_nws[hostkey].typeInvoke = function (host, call) {
       if (!window.rch_nws[hostkey].startTypeInvoke) {
@@ -81,11 +100,74 @@
           var net = new Lampa.Reguest();
           net.silent(host + '/cors/check', function () { check(true); }, function () { check(false); }, false, { dataType: 'text' });
         }
-      } else {
-        call();
-      }
+      } else { call(); }
     };
+
+    window.rch_nws[hostkey].Registry = function (client, startConnection) {
+      window.rch_nws[hostkey].typeInvoke(serverUrl, function () {
+        client.invoke('RchRegistry', {
+          host: location.host,
+          rchtype: Lampa.Platform.is('android') ? 'apk' : Lampa.Platform.is('tizen') ? 'cors' : (window.rch_nws[hostkey].type || 'web'),
+          apkVersion: Lampa.Platform.is('android') ? (window.rch_nws[hostkey].apkVersion || 0) : 0,
+          player: Lampa.Storage.field('player')
+        });
+        if (window.rch_nws[hostkey].rchRegistry) return;
+        window.rch_nws[hostkey].rchRegistry = true;
+        var handled = false;
+        client.on('RchRegistry', function (clientIp, connectionId, rchtype) {
+          if (startConnection && !handled) { handled = true; startConnection(); }
+        });
+        client.on('RchClient', function (rchId, url, data, headers, returnHeaders) {
+          var net2 = new Lampa.Reguest();
+          function sendResult(uri, html) {
+            $.ajax({ url: serverUrl + '/rch/' + uri + '?id=' + rchId, type: 'POST', data: html, async: true, cache: false, contentType: false, processData: false, success: function(){}, error: function(){ client.invoke('RchResult', rchId, ''); } });
+          }
+          function result(html) {
+            if (Lampa.Arrays.isObject(html) || Lampa.Arrays.isArray(html)) html = JSON.stringify(html);
+            sendResult('result', html);
+          }
+          if (url === 'eval') { result(eval(data)); }
+          else if (url === 'evalrun') { eval(data); }
+          else if (url === 'ping') { result('pong'); }
+          else {
+            net2['native'](url, result, function (e) { result(''); }, data, { dataType: 'text', timeout: 8000, headers: headers, returnHeaders: returnHeaders });
+          }
+        });
+        client.on('Connected', function (connectionId) {
+          window.rch_nws[hostkey].connectionId = connectionId;
+        });
+        client.on('Closed', function () {});
+        client.on('Error', function (err) { console.log('[Flick] RCH error:', err); });
+      });
+    };
+
     window.rch_nws[hostkey].typeInvoke(serverUrl, function () {});
+  }
+
+  function rchInvoke(json, call) {
+    if (!window.nwsClient) window.nwsClient = {};
+    var client = window.nwsClient[hostkey];
+    if (client && client.connectionId != null) {
+      call();
+    } else if (client) {
+      client.reconnect(function () { call(); });
+    } else {
+      window.nwsClient[hostkey] = new NativeWsClient(json.nws, { autoReconnect: true });
+      window.nwsClient[hostkey].on('Connected', function () {
+        window.rch_nws[hostkey].Registry(window.nwsClient[hostkey], function () { call(); });
+      });
+      window.nwsClient[hostkey].connect();
+    }
+  }
+
+  function rchRun(json, call) {
+    if (typeof NativeWsClient === 'undefined') {
+      Lampa.Utils.putScript(['https://rc.bwa.ad/js/nws-client-es5.js?v21042026'], function () {}, false, function () {
+        rchInvoke(json, call);
+      }, true);
+    } else {
+      rchInvoke(json, call);
+    }
   }
 
   // ============================================================
@@ -411,19 +493,10 @@
 
     // --- RCH handler ---
     this.rch = function (json, noreset) {
-      var _this = this;
-      // Пробуем переключить сервер вместо RCH
-      var cur = currentServer;
-      ServerManager.switchNext(cur, function (next) {
-        if (next) {
-          currentServer = next;
-          Defined.localhost = next + '/';
-          if (!noreset) _this.find();
-          else noreset();
-        } else {
-          // Нет других серверов — показываем ошибку
-          _this.doesNotAnswer({ msg: Lampa.Lang.translate('flick_rch_not_supported') });
-        }
+      var _self = this;
+      rchRun(json, function () {
+        if (!noreset) _self.find();
+        else noreset();
       });
     };
 
