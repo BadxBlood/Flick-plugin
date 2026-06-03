@@ -1920,13 +1920,16 @@
     });
   }
 
-  // Стандартный паттерн запуска Lampa-плагина — ждём готовности приложения
+  // Надёжный запуск: ждём window.appready через интервал
   if (window.appready) {
-    if (!window.flick_plugin) startPlugin();
+    startPlugin();
   } else {
-    Lampa.Listener.follow('app', function (e) {
-      if (e.type === 'ready' && !window.flick_plugin) startPlugin();
-    });
+    var _flickInterval = setInterval(function () {
+      if (window.appready) {
+        clearInterval(_flickInterval);
+        if (!window.flick_plugin) startPlugin();
+      }
+    }, 100);
   }
 
 })();
