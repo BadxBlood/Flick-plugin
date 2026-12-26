@@ -152,3 +152,37 @@ python3 -m http.server 8765 --bind LAN_IP --directory "$dir"
 ```
 
 Не открывать порт наружу. Страница фиксирует ES5 runtime APIs, capability hints, реальное продвижение currentTime и размеры, ошибки, timeout, key events. Это не эмуляция Lampa, не D-pad acceptance test и не доказательство целевого device support. Источники таблиц рантайма в STATUS.md. Stage 1 overall: **BLOCKED** (browser gate PASS; independent live PoC PASS; real Flick provider/physical device gates UNTESTED).
+
+## 27.12.2026 / Stage 2 — методика baseline
+
+Исходный commit `fc50807d8bd64d660532fc02e525e72f3b23a2e5`, неизмененный plugin.js blob `8e96c4b8351f453c8ceb5bdad4d0d9417a2ce74d`. Исторические результаты Stage 1 выше не подменяют новый прогон.
+
+- Повторный локальный `node tests/feasibility.cjs`: 13/13 VERIFIED, 225/225 декодированных кадров, 5/5 recovery в FFmpeg loopback. Wall-clock 404→decode: 162, 163, 134, 151, 129 мс (min 129, median 151, max 163, n=5; не TTFF).
+- Runner [52025194604](https://github.com/BadxBlood/Flick-plugin/actions/runs/52025194604), test commit `9a86ae0aad0423f5427fa5c5e3975b6c19de564f` — оригинальные 32 теста плюс новый harness.
+- `tests/regression.cjs` фиксирует per-scenario события: discovery/route/media, source query ID, момент отправки/ответа fixture, снимки результата и controller, pageerror, ошибки маршрутизации, отдельные PASS/TARGET_FAIL. Сценарии запускаются в отдельных browser contexts, до трех параллельно; benchmark повторяется последовательно по 5 раз на новом context, затем после возврата в ту же карточку. Это fresh context / warmed app storage, а не гарантированный прогретый HTTP-кэш (Playwright routing отключает HTTP cache).
+- First observable: от клика Flick до появления .flick-item или .flick-empty (для успешного benchmark — первого результата). Playback: от выбора до наблюдаемого currentTime > 0.15 и videoWidth > 0, proxy для TTFF, не фото-датчик и не точный timestamp первого кадра. Search completion: в текущей версии нет отдельного подтвержденного события завершения всех eligible probes; наблюдение списка после задержки не является completion. Считать отдельно запросы provider discovery / route / media, уникальные проверенные route hosts; время последнего fixture callback не равнозначно завершению поиска.
+- Recall определяется только для 3/2 размеченных distinct fixture results по их отображенным названиям; это финальная видимая выдача автопоиска, не общая полнота реального каталога. Precision определена на fixture с явным wrong title/year. Пустое множество не дает precision. Не агрегировать эти разнородные кейсы в общую accuracy.
+- UI failures — число TARGET_FAIL в UI-проверках, не число жалоб пользователя. Uncaught — pageerror. Harness errors отдельно, измерение памяти не реализовано и не подменяется размером скрипта. Временные показатели p50 по 5 cold/warm наблюдениям при успешном запуске; p95 не вычислять на n=5. Все задержки искусственные, не реальные сетевые показатели. 
+- Stage 1 independent live PoC и результаты официальных документов не смешиваются с offline baseline. Сопоставимый конкурентный benchmark UNTESTED: нет разрешенного общего каталога и сопоставимого стенда.
+
+### Фактический CI run 52025194604
+
+32/32 historical PASS; 25 исполнений target benchmark harness (20 различных + 5 повторов), 53 assertions: 44 PASS, 9 TARGET_FAIL, 0 harness errors, 0 uncaught pageerror, 0 route errors. Job 160858469432. Source UI 11/11, switch-card 3/3, series-controls 5/5, fallback S2E3 Studio PASS. Запросы в новом harness суммарно 49 discovery + 54 route + 16 media = 119 (включая 5 невалидных warm попыток; не сетевой трафик provider).
+ 
+| Сценарий | first observable, ms | discovery / route / media | Наблюдение |
+|---|---:|---|---|
+| 720 → 1080 → 2160 | 124 | 3 / 2 / 0 | 720p, видимая recall 1/3 |
+| 480 → 720 | 350 | 2 / 2 / 0 | 720p, видимая recall 1/2 |
+| unknown → 1080 | 134 | 2 / 2 / 0 | unknown, видимая recall 1/2 |
+| wrong title/year | 84 | 2 / 2 / 0 | 0/1 precision |
+| declared 2160p | 83 | 1 / 1 / 1 | videoHeight 180; advancing proxy 186 ms |
+| changed format | 821 | 2 / 2 / 0 | B найден, A ложная классификация |
+| timeout/empty | 5852 | 3 / 3 / 0 | один empty UI, три одинаковые причины |
+| one error | 326 | 2 / 2 / 0 | B найден, 503 ошибочно «Нет доступного видео» |
+| all offline | 54 | 2 / 0 / 0 | empty screen, не первый успешный результат |
+| no results | 74 | 2 / 2 / 0 | empty screen |
+| startup failure | 101 | 2 / 3 / 3 | B advancing proxy 516 ms |
+| episode/voice fallback | 82 | 2 / 3 / 3 | exact S2E3 Studio advancing proxy 521 ms |
+| source UI | 76 | 2 / 4 / 0 | 11 assertions PASS, физический focus UNTESTED |
+
+Холодный benchmark, n=5: first observable (ms) 212,216,210,212,215, p50=212; advancing proxy 182,180,186,185,175, p50=182; 5/5 cold успешных. p95 не вычислен. Warm измерение первого прогона INVALID (пойман прежний DOM, 15–19 ms до нового ответа; нет второго запроса media). Не считать 0/5 warm реальным дефектом. Второе исполнение тестирует исправленный диагностический метод. Search completion, CPU/RSS/heap и физические TV не измерены. 

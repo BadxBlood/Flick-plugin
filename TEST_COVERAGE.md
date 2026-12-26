@@ -1,0 +1,60 @@
+# Stage 2 — матрица регрессионного покрытия (Flick 0.3.0)
+
+Baseline stage 2: `fc50807d8bd64d660532fc02e525e72f3b23a2e5`; plugin blob `8e96c4b8351f453c8ceb5bdad4d0d9417a2ce74d`; оригинальный tests/lampa.cjs blob `ca139b10b27ed295bb255b448187402cc894e88e`. Lampa 3.5.5, SHA `19027fa557f4497016f8ce0233bfee3003285b2f`.
+
+A — сохранить контракт; B — историческое ожидание, не обязательное для будущей версии; C — недостаточное доказательство, добавить отдельную проверку; D — отсутствующее покрытие. Один тест может иметь несколько аспектов. Ни один старый тест не удален, не изменен и не ослаблен. Его PASS означает только сохранение поведения 0.3.0. Для будущих версий нельзя использовать весь старый suite как обязательный product gate без замены B-тестов.
+
+| Старый тест | Категория | Что сохраняется / что меняется | Новый probe / недостающее |
+|---|---|---|---|
+| directory | B, A | ручной выбор и точный URL сохраняются; запрет запросов manual-only — устарел для применимых маршрутов | directory-target и race: обход всех eligible; результаты в BENCHMARKS |
+| timeout | B, C | сохранение ручного выбора; HTTP 504 не timeout транспорта; отсутствие автообхода уже не требование | empty-vs-timeout (реальное ожидание > client timeout) |
+| promote | A | dedup URL и promotion | same-provider-mirrors |
+| jurassic | A, B | точные ID, явное HTTP opt-in, play; список с переходами не критерий полноты | authorization gate отдельно; реальный каталог UNTESTED |
+| absent | A, C | пустая выдача, не запрашивать отсутствующий маршрут; не проверяет достоверность отсутствия | empty-vs-timeout |
+| decline | A | отмена opt-in, отсутствие неразрешенных запросов | сохранить |
+| private | A | явно заданный custom host | сохранить |
+| aliases | A, C | нормализация имен источника; нет проверки одинакового видео | duplicate-variant / same-provider-mirrors |
+| zhttp | A | HTTP только opt-in | физический TV UNTESTED |
+| mod | B | переход в Online MOD и его storage устарели; fixture имитирует чужой компонент | external-target: отсутствие внешних launch entries при установленном mock manifest; отдельный named MOD target еще нужен |
+| manual | A, C | переключение A/B и пустой B | source-ui: repeated/rapid, back, controller |
+| history | A, C | последний просмотр не меняет выбранный результат | playback-return; реальный resume пока нет |
+| blocked | A | не запрашивать видео, явно заблокированное правообладателем | сохранить |
+| external | B | переход в другой компонент устарел; не доказывает поиск | external-target: no third-party launch entries и собственное fixture playback |
+| hd | A, C | SD→HD в коротком окне; нет 720→1080→2160 | race-480-720, race-720-1080-2160 |
+| metadata | A, C | наличие imdb_id в запросе + decode fixture; callback stub, не точное совпадение | wrong-title |
+| wtch | A, C | явный opt-in и play контролируемого ответа | live permission UNTESTED |
+| quality | C | тестирует 404 основного URL → резерв; не проверяет реальное разрешение, 720p label при 320×180 | declared-vs-decoded; startup-failure |
+| tv-fail | A, C | сохранение списка/закрытие плеера при отсутствии резерва | user-selected season/episode/voice |
+| tv-stop | A | отмена восстановления при закрытии Player | сохранить |
+| mirror | A | dedup logical provider и переход к зеркалу при пустом ответе | same-provider-mirrors |
+| server | A, C | один 503 не блокирует playback; не отличает причину | one-error |
+| no-url | A | пустой resolve не запускает видео; резерв | сохранить |
+| poll | A, C | polling fixture, не предел запросов | запросы/метрики; production network UNTESTED |
+| tv-exact | A | не запускать другую серию | episode-voice-fallback |
+| tv-voice | A, C | не запускать другую озвучку автоматически; не проверяет реальную смену озвучки | episode-voice-fallback, series-controls |
+| fatal | A, C | startup 404; не после успешного старта | startup-failure, after-start-failure (callback injection only) |
+| empty | A, C | пустой экран, hidden не запрошен; не отделяет error/absence | empty, empty-vs-timeout |
+| offline | A | все discovery servers 503 → сообщение о сервере | all-offline |
+| rch | A, C | два mock websocket session; не настоящее подключение | сохранить offline только |
+| settings | A | нормализация адресов и dedup | сохранить |
+| cancel | A, C | выход во время fetch; не проверяет новую карточку при позднем ответе | switch-card |
+
+## D — дополнительные сценарии и границы
+
+- UI: source-ui — 3 открытия/закрытия, выбор B/A, двойное быстрое открытие, Controller state. Не физический пульт; hover:enter — нативный событийный контракт Lampa, не эмуляция аппаратных клавиш.
+- Lifecycle: switch-card — запоздалый ответ, смена ID, выход, повторное открытие; reload — повторная загрузка скрипта и единственная кнопка, не счетчик всех listeners.
+- Player: playback-return — состояние списка и controller; after-start-failure — fatal callback при движущемся видео, не поврежденный реальный stream; startup-failure — реальный 404 в fixture.
+- Search: race-720-1080-2160, race-480-720, unknown-quality, declared-vs-decoded, wrong-title, same-provider-mirrors, duplicate-variant, empty-vs-timeout, changed-format, one-error, all-offline, empty.
+- ТВ: episode-voice-fallback — более высокие варианты другой серии/озвучки; series-controls — nested season/voice и второй эпизод. Не реальные каталоги сериалов.
+- Не покрыто полноценно: native D-pad/focus physical TV, полноценный resume на позиции, latency при реальных сетях, DRM/HLS, codec negotiation, полный каталог разрешенных источников, external dispatch rejection на будущей реализации, фактическое потребление JS heap/TV memory, live конкурентное сравнение. Для них не присваивать PASS.
+
+## Запуск
+
+```sh
+# Подготовка Chromium, Lampa, TEST_VIDEO — BENCHMARKS.md (Stage 1).
+LAMPA_DIR=/tmp/flick-lampa TEST_VIDEO=/tmp/flick-audit-test.webm node tests/lampa.cjs
+LAMPA_DIR=/tmp/flick-lampa TEST_VIDEO=/tmp/flick-audit-test.webm BENCH_N=5 node tests/regression.cjs
+# ONLY=source-ui,switch-card и STRICT=1 для проверки целевых контрактов.
+```
+
+Baseline mode печатает отдельные `TARGET_FAIL` (не PASS), падает при ошибках стенда/необработанных исключениях. STRICT=1 падает также при TARGET_FAIL. Все внешние маршруты в Chromium перехватываются, видео — generated silent VP8 fixture, никакие third-party scripts не исполняются. Измерения на синтетической выборке не эквивалентны реальному продукту.
