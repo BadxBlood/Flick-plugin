@@ -44,6 +44,8 @@ const cases={
   'after-start-failure':config(defaultRoutes.slice(0,2),[response(item('A result','720p'),20),response(item('B valid','720p'),300)]),
   'episode-voice-fallback':config(defaultRoutes.slice(0,2),[response(item('missing','720p',{season:2,episode:3,voice_name:'Studio'}),20),response(item('Other episode','2160p',{season:2,episode:2,voice_name:'Studio'})+item('Other voice','2160p',{season:2,episode:3,voice_name:'Other'})+item('Exact','720p',{season:2,episode:3,voice_name:'Studio'}),300)],{serial:true}),
   'series-controls':config(defaultRoutes.slice(0,1),[],{serial:true,series:true}),
+  'directory-target':config([source('A','/lite/a'),source('B')],[response(item('A result','1080p'),40),response(item('B result','720p'),200)],{directory:true}),
+  'external-target':config([source('A')],[response(item('A result','720p'))],{external:true}),
   'benchmark':config(defaultRoutes.slice(0,1),[response(item('Fixture 33','720p',{year:'2020'}),100)])
 };
 function seriesPage(u){
@@ -61,7 +63,7 @@ async function run(browser,name,cfg,iteration=0){
   await page.routeWebSocket('**/*',ws=>ws.close());
   await page.route('**/*',async r=>{
     try{
-      const u=new URL(r.request().url()),i=hosts.indexOf(u.host);
+      const u=new URL(r.request().url()),i=(cfg.directory?['z01.online','rc.bwa.ad']:hosts).indexOf(u.host);
       if(u.host==='lampa.test'){
         if(u.pathname==='/plugin.js')return await r.fulfill({path:'plugin.js'});
         const file=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':u.pathname));
@@ -78,7 +80,8 @@ async function run(browser,name,cfg,iteration=0){
       if(i<0||i>=cfg.routes.length)return await r.abort();
       const entry={type:u.pathname==='/lite/events'?'discovery':'route',host:u.host,path:u.pathname,id:u.searchParams.get('id'),t:now()};calls.push(entry);
       let spec;
-      if(u.pathname==='/lite/events')spec=cfg.offline?{status:503}:{json:[cfg.routes[i]]};
+      if(u.pathname==='/externalids')spec={json:{}};
+      else if(u.pathname==='/lite/events')spec=cfg.offline?{status:503}:{delay:i*20,json:cfg.directory&&i===0&&u.searchParams.has('title')?[]:[cfg.routes[i]]};
       else if(cfg.series)spec=seriesPage(u);
       else if(cfg.byId)spec=response(item('Card '+entry.id,'720p'),entry.id==='33'?950:40);
       else spec=cfg.lists[i]||{status:404};
@@ -89,7 +92,7 @@ async function run(browser,name,cfg,iteration=0){
   await page.addInitScript(()=>{localStorage.language='ru';});
   const capture=()=>page.evaluate(()=>({
     items:Array.from(document.querySelectorAll('.flick-item')).map(el=>({title:el.querySelector('.flick-item__title')?.textContent,quality:el.querySelector('.flick-item__quality')?.textContent,info:el.querySelector('.flick-item__info')?.textContent})),
-    sources:window.testFilter?.get('sort').map(x=>({id:x.source,title:x.title,subtitle:x.subtitle,selected:!!x.selected})),
+    sources:window.testFilter?.get('sort').map(x=>({id:x.source,title:x.title,subtitle:x.subtitle,selected:!!x.selected,launch:!!x.launch})),
     controller:Lampa.Controller.enabled()?.name,active:Lampa.Activity.active()?.component,card:Lampa.Activity.active()?.movie?.id,
     menu:Array.from(document.querySelectorAll('.selectbox-item__title')).map(x=>x.textContent),
     empty:document.querySelector('.flick-empty__title')?.textContent||null,
@@ -118,7 +121,8 @@ async function run(browser,name,cfg,iteration=0){
   let outcome={};
   try{
     await page.goto('https://lampa.test/');await page.waitForFunction(()=>window.appready);await wait(1200);
-    await page.evaluate(h=>{Lampa.Storage.set('flick_custom_server',h.map(x=>'https://'+x).join(', '));const F=Lampa.Filter;Lampa.Filter=function(obj){window.testFilter=new F(obj);return window.testFilter;};},hosts.slice(0,cfg.routes.length));
+    await page.evaluate(h=>{Lampa.Storage.set('flick_custom_server',h.map(x=>'https://'+x).join(', '));const F=Lampa.Filter;Lampa.Filter=function(obj){window.testFilter=new F(obj);return window.testFilter;};},cfg.directory?[]:hosts.slice(0,cfg.routes.length));
+    if(cfg.external)await page.evaluate(()=>{window.externalCalls=0;for(const id of ['online_mod','cinema'])Lampa.Manifest.plugins={type:'video',name:id,component:id,onContextLauch:()=>{window.externalCalls++;}};});
     await page.addScriptTag({url:'/plugin.js'});
     start=performance.now();assert.equal(await open(card(33,cfg.serial)),1);
     if(name==='switch-card'){
@@ -146,6 +150,12 @@ async function run(browser,name,cfg,iteration=0){
       }else if(name==='declared-vs-decoded'){
         const ok=await play();check('real-fixture-plays',ok,playback);
         if(ok)check('quality-label-matches-decoded-height',initial.items[0].quality===playback.height+'p',{label:initial.items[0].quality,decoded:playback.height});
+      }else if(name==='directory-target'){
+        await wait(650);const s=await capture();
+        check('applicable-directory-route-auto-probed',calls.some(x=>x.host==='z01.online'&&x.path==='/lite/a'),{sources:s.sources,calls:calls.map(x=>[x.host,x.path])});
+      }else if(name==='external-target'){
+        check('no-third-party-launch-entries',!initial.sources.some(x=>x.launch)&&await page.evaluate(()=>window.externalCalls===0),initial.sources);
+        check('own-playback-with-external-plugin-present',await play(),playback);
       }else if(name==='duplicate-variant'){
         check('deduplicate-same-url-voice',initial.items.length===1,initial.items);
       }else if(name==='same-provider-mirrors'){
@@ -180,10 +190,18 @@ async function run(browser,name,cfg,iteration=0){
         }
         if(ok&&name==='playback-return'){await page.evaluate(()=>Lampa.Player.close());await wait(250);const s=await capture();check('return-state',s.active==='flick'&&s.items.length===initial.items.length&&s.controller==='content',s);}
         if(name==='benchmark'){
+          outcome.cold={firstMs:first,playback,ok,calls:calls.slice()};
           if(ok)await page.evaluate(()=>Lampa.Player.close());
-          await page.evaluate(()=>Lampa.Activity.backward());await wait(150);const startWarm=performance.now();
-          await open(card());await itemReady();const warmFirst=Math.round(performance.now()-startWarm);
-          const warmOk=await play();outcome.warm={firstMs:warmFirst,playback,ok:warmOk};
+          await page.evaluate(()=>{document.querySelectorAll('.flick-item').forEach(el=>el.setAttribute('data-regression-old','yes'));Lampa.Activity.backward();});
+          await page.waitForFunction(()=>Lampa.Activity.active()?.component!=='flick');
+          const startWarm=performance.now(), callOffset=calls.length;
+          await open(card());
+          // Do not observe a stale attached element left during an activity transition.
+          await page.waitForFunction(()=>Lampa.Activity.active()?.component==='flick'&&document.querySelector('.flick-item:not([data-regression-old])')&&!document.querySelector('.flick-loading'));
+          assert.ok(calls.slice(callOffset).some(x=>x.type==='route'&&x.responseT!==undefined),'new fixture response required');
+          const warmFirst=Math.round(performance.now()-startWarm);
+          const warmOk=await play();outcome.warm={firstMs:warmFirst,playback,ok:warmOk,calls:calls.slice(callOffset)};
+          check('warm-advancing-video',warmOk,playback);
         }
       }else if(name==='series-controls'){
         // Real nested Select filter contract. Select by subtitles/labels discovered from current Filter data.
