@@ -12,6 +12,16 @@ const item = (url, method = 'play', attr = '', voice = '') =>
   `<div class="videos__item" ${attr} data-json='${JSON.stringify({method, url, voice_name:voice})}'>Test</div>`;
 const ok = 'https://media.test/video.webm';
 const good = item(ok);
+const wtchMenu = [['VideoHUB','cdnvideohub'], ['Filmix','fxapi'], ['Rezka','filmixrezka'],
+  ['HDVB','hdvb'], ['Rutube','rutubemovie'], ['VK Видео','vkmovie'], ['Vibix','vibix']];
+async function select(page, label, open=true) {
+  await page.evaluate(({label,open})=>{
+    if (open) $('.filter--sort').last().trigger('hover:enter');
+    const row = $('.selectbox-item__title').filter(function(){return $(this).text()===label;}).last().closest('.selectbox-item');
+    if (!row.length) throw Error('missing '+label+' in '+$('.selectbox-item__title').text());
+    row.trigger('hover:enter');
+  },{label,open});
+}
 
 async function scenario(browser, name, test) {
   const page = await browser.newPage({serviceWorkers:'block'});
@@ -42,9 +52,28 @@ async function scenario(browser, name, test) {
     }
     if (u.host === 'wtch.ch') {
       calls.push(u.host+pathname);
+      if (pathname === '/externalids') {
+        if (name==='jurassic') assert.equal(u.searchParams.get('imdb_id'),'tt0369610');
+        return r.fulfill({headers,json:{imdb_id:'tt0369610',kinopoisk_id:'594554'}});
+      }
+      if (name === 'jurassic' || name === 'absent') {
+        if (u.searchParams.get('kinopoisk_id') !== '594554' && !pathname.endsWith('/video')) errors.push('missing KP');
+        if (pathname === '/lite/events') return r.fulfill({headers,json:wtchMenu.slice(name==='absent'?1:0)
+          .map(([name,balanser])=>({name,balanser,url:'http://wtch.ch/lite/'+balanser}))});
+        if (pathname.endsWith('/video')) return r.fulfill({headers,json:{url:ok}});
+        return r.fulfill({headers,contentType:'text/html',body:item('http://wtch.ch'+pathname+'/video','call')});
+      }
       if (pathname === '/lite/events') return r.fulfill({headers,json:[source('Vibix','http://wtch.ch/lite/vibix')]});
       if (pathname === '/lite/vibix') return r.fulfill({headers,body:good,contentType:'text/html'});
       throw new Error('unexpected wtch endpoint');
+    }
+    if (u.origin === 'http://z01.online') {
+      calls.push(u.origin+pathname);
+      if (name!=='zhttp') errors.push('unexpected HTTP');
+      if (pathname==='/lite/events') return r.fulfill({headers,json:{life:true,memkey:'j'}});
+      if (pathname==='/lifeevents') return r.fulfill({headers,json:{ready:true,online:[source('VideoHUB','/lite/cdnvideohub')]}});
+      if (pathname==='/lite/cdnvideohub') return r.fulfill({headers,body:good,contentType:'text/html'});
+      return r.abort();
     }
     if (!servers.includes(u.origin)) return r.abort();
     if (u.searchParams.has('account_email') || u.searchParams.has('cub_id')) errors.push('account disclosure');
@@ -52,7 +81,34 @@ async function scenario(browser, name, test) {
     const first = u.origin === servers[0];
     const json = data => r.fulfill({json:data, headers});
     const html = body => r.fulfill({body,headers,contentType:'text/html'});
+    if (pathname === '/externalids') {
+      if (['directory','promote','timeout','jurassic','absent'].includes(name)) return json({imdb_id:'tt0369610',kinopoisk_id:'594554'});
+      return json({});
+    }
+    if (first && pathname==='/lite/events' && !u.searchParams.has('title')) {
+      if (name==='timeout') return r.fulfill({status:504,headers});
+      if (!['directory','promote'].includes(name)) return json([]);
+      if (u.searchParams.get('kinopoisk_id') !== '594554') errors.push('directory KP');
+      return json([source('CDNVideoHub','/lite/cdnvideohub'),source('HDVB','/lite/hdvb'),
+        source('Rutube','/lite/rutubemovie'),source('LordFilm','/lite/lordfilm'),
+        source('Bad','https://other.invalid/lite/fake'),source('Hidden','/lite/hidden',false)]);
+    }
+    if (first && pathname==='/lite/cdnvideohub') {
+      if (name==='absent') return html('');
+      if (u.searchParams.get('kinopoisk_id') !== '594554') errors.push('query KP');
+      return html(good);
+    }
     if (pathname === '/lite/events') {
+      if (name==='zhttp') return json([]);
+      if (['directory','timeout'].includes(name)) return json(first?[]:[source('Filmix','/b')]);
+      if (name==='promote') {
+        if (!first) return json([]);
+        await wait(180);
+        return json([source('VideoHUB','/lite/cdnvideohub')]);
+      }
+      if (['jurassic','absent'].includes(name)) return json(first?[]:[source('Filmix','/b'),source('VK Video','/vk')]);
+      if (name==='aliases') return json(first ? [source('VideoHUB','http://z01.online/lite/a'),source('RuTube','/ru')] :
+        [source('CDNVideoHub','/b'),source('rutubemovie','/rutube')]);
       if (name === 'metadata' && u.searchParams.get('imdb_id') !== 'tt1234567') errors.push('missing imdb');
       if (name === 'wtch') return json([]);
       if (name === 'offline' || (first && name === 'server')) return r.fulfill({status:503,headers});
@@ -65,6 +121,7 @@ async function scenario(browser, name, test) {
       return json([source(name === 'mirror' ? 'a' : 'B','/b')]);
     }
     if (pathname === '/lifeevents') return json({ready: ++polls === 2, online:[source('A','/a',polls === 2)]});
+    if (pathname === '/lite/a') return html(good);
     if (pathname === '/a') {
       if (name === 'mirror' || name === 'empty') return html('<html>nothing</html>');
       if (name === 'cancel') await wait(650);
@@ -95,10 +152,25 @@ async function scenario(browser, name, test) {
   });
   await page.addInitScript(() => { localStorage.language='ru';localStorage.account_email='test@example.invalid'; });
   try {
-    await page.goto((name === 'wtch' ? 'http' : 'https')+'://lampa.test/');
+    await page.goto((['wtch','jurassic','absent','decline','zhttp','private'].includes(name) ? 'http' : 'https')+'://lampa.test/');
     await page.waitForFunction(()=>window.appready);
     await wait(1200);
+    if (name==='mod' && process.env.MOD_FIXTURE) await page.addScriptTag({path:process.env.MOD_FIXTURE});
+    if (name==='mod' && process.env.MOD_FIXTURE) assert.ok(await page.evaluate(()=>!!Lampa.Component.get('online_mod')));
     await page.evaluate(n=>{
+      if(n==='zhttp') Lampa.Storage.set('flick_z01_http','true');
+      if(n==='private') Lampa.Storage.set('flick_custom_server','https://rc.bwa.ad');
+      if(n==='mod') Lampa.Storage.set('online_mod_balanser','filmix');
+      if(n==='mod' && !Lampa.Component.get('online_mod')) {
+        Lampa.Component.add('online_mod',function(){
+          this.create=()=>{this.search();return $('<div/>');};
+          this.changeBalanser=id=>{Lampa.Storage.set('online_mod_balanser',id);this.search();};
+          this.search=()=>{window.searches=(window.searches||[]).concat(Lampa.Storage.get('online_mod_balanser','other'));};
+          this.start=this.destroy=()=>{};
+        });
+        Lampa.Manifest.plugins={type:'video',component:'online_mod',version:'10.10.2026',name:'Online MOD',
+          onContextLauch:movie=>Lampa.Activity.push({movie,component:'online_mod',title:'Online MOD'})};
+      }
       if(n==='wtch') Lampa.Storage.set('flick_wtch','true');
       if(n==='metadata') Lampa.Api.sources.tmdb.external_imdb_id=(_,cb)=>cb('tt1234567');
       if(n==='history') Lampa.Storage.set('online_watched_last',{[Lampa.Utils.hash('Movie')]:{balanser_name:'VK',voice_name:'Movie'}});
@@ -107,15 +179,18 @@ async function scenario(browser, name, test) {
       }
     },name);
     await page.addScriptTag({url:'/plugin.js'});
-    await page.evaluate(serial => {
+    await page.evaluate(name => {
+      const serial = name.startsWith('tv');
       const card = serial ? {name:'Show',original_name:'Show',number_of_seasons:2,id:22,source:'local'}
         : {title:'Movie',original_title:'Movie',id:33,source:'tmdb',runtime:100};
+      if (['jurassic','absent','directory','promote','timeout'].includes(name)) Object.assign(card,{id:135397,imdb_id:'tt0369610',
+        title:'Мир юрского периода',original_title:'Jurassic World',release_date:'2015-06-11',original_language:'en'});
       const root = $('<div><div class="view--torrent"></div></div>').appendTo('body');
       const Filter = Lampa.Filter;
       Lampa.Filter = function(obj) { window.testFilter = new Filter(obj); return window.testFilter; };
       Lampa.Listener.send('full',{type:'complite',object:{activity:{render:()=>root}},data:{movie:card}});
       root.find('.flick--button').trigger('hover:enter');
-    },name.startsWith('tv'));
+    },name);
     const click = ()=>page.evaluate(()=>$('.flick-item').first().trigger('hover:enter').length);
     if (name !== 'offline' && name !== 'empty' && name !== 'cancel') {
       await page.waitForSelector('.flick-item',{state:'attached'});
@@ -139,6 +214,78 @@ async function suite() {
   const browser = await chromium.launch({executablePath:process.env.CHROME,
     args:['--disable-gpu','--autoplay-policy=no-user-gesture-required']});
   const tests = {
+    directory:async ctx=>{
+      const {page,calls}=ctx;
+      await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='lordfilm'));
+      assert.deepEqual(await page.evaluate(()=>testFilter.get('sort').filter(x=>x.manual).map(x=>x.source).sort()),
+        ['cdnvideohub','hdvb','lordfilm','rutubemovie']);
+      assert.ok(!calls.some(x=>x.startsWith('wtch.ch')||x.endsWith('/cdnvideohub')));
+      await select(page,'VideoHUB');
+      await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.selected&&x.source==='cdnvideohub'&&!x.manual));
+      assert.ok(calls.includes('z01.online/lite/cdnvideohub'));
+      await play(ctx);
+    },
+    timeout:async ({page,calls})=>{
+      await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='cdnvideohub'));
+      assert.equal(await page.evaluate(()=>testFilter.get('sort').filter(x=>x.manual).length),3);
+      assert.ok(!calls.includes('z01.online/lite/cdnvideohub'));
+    },
+    promote:async ctx=>{
+      assert.equal(await ctx.page.evaluate(()=>testFilter.get('sort').filter(x=>x.source==='cdnvideohub').length),1);
+      assert.equal(ctx.calls.filter(x=>x.endsWith('/cdnvideohub')).length,1);
+      await play(ctx);
+    },
+    jurassic:async ctx=>{
+      const {page,calls}=ctx;
+      assert.ok(!calls.some(x=>x.startsWith('wtch.ch')));
+      await select(page,'VideoHUB');
+      assert.ok(!calls.some(x=>x.startsWith('wtch.ch')));
+      await select(page,'Подключить и искать',false);
+      await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='cdnvideohub'&&x.selected));
+      await page.waitForSelector('.flick-item',{state:'attached'});
+      assert.deepEqual(await page.evaluate(()=>testFilter.get('sort').map(x=>x.source).sort()),
+        ['cdnvideohub','filmix','hdvb','rezka','rutubemovie','vibix','vkmovie']);
+      assert.ok(calls.includes('wtch.ch/lite/cdnvideohub'));
+      for(const title of ['HDVB','Rutube']) {
+        await select(page,title);
+        await page.waitForSelector('.flick-item',{state:'attached'});
+        assert.equal(await page.locator('.filter--sort > div').last().textContent(),title);
+      }
+      assert.ok(calls.includes('wtch.ch/lite/hdvb'));
+      await play(ctx);
+      assert.ok(calls.includes('wtch.ch/lite/rutubemovie/video'));
+    },
+    absent:async ({page,calls})=>{
+      await select(page,'VideoHUB');
+      await select(page,'Подключить и искать',false);
+      await page.waitForSelector('.flick-empty',{state:'attached'});
+      assert.ok(!calls.includes('wtch.ch/lite/cdnvideohub'));
+      assert.equal(await page.locator('.filter--sort > div').last().textContent(),'VideoHUB');
+    },
+    decline:async ({page,calls})=>{
+      await select(page,'HDVB');
+      await select(page,'Отменить',false);
+      assert.ok(!calls.some(x=>x.startsWith('wtch.ch')));
+      assert.equal(await page.locator('.filter--sort > div').last().textContent(),'A');
+    },
+    private:async ({page,calls})=>{
+      assert.equal(await page.evaluate(()=>testFilter.get('sort').length),1);
+      assert.deepEqual(calls,['rc.bwa.ad/lite/events','rc.bwa.ad/b']);
+    },
+    aliases:async ({page})=>{
+      await wait(300);
+      assert.deepEqual(await page.evaluate(()=>testFilter.get('sort').filter(x=>!x.manual).map(x=>x.source).sort()),['cdnvideohub','rutubemovie']);
+    },
+    zhttp:async ctx=>{await play(ctx);assert.ok(ctx.calls.includes('http://z01.online/lite/cdnvideohub'));},
+    mod:async ({page})=>{
+      assert.equal(await page.evaluate(()=>testFilter.get('sort').filter(x=>(x.provider||x.source)==='cdnvideohub').length),1);
+      await select(page,'VideoHUB');
+      await select(page,'Поиск через Online MOD',false);
+      await page.waitForFunction(()=>Lampa.Activity.active().component==='online_mod');
+      assert.equal(await page.evaluate(()=>localStorage.online_mod_balanser),'cdnvideohub');
+      if(!process.env.MOD_FIXTURE) assert.deepEqual(await page.evaluate(()=>window.searches),['cdnvideohub']);
+      else assert.equal(await page.evaluate(()=>testFilter.get('sort').find(s=>s.selected).source),'cdnvideohub');
+    },
     manual:async ({page})=>{
       await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='b'));
       await page.evaluate(()=>{
@@ -198,7 +345,7 @@ async function suite() {
       assert.ok(!calls.includes('/video.webm'));
     },
     mirror: async ctx => {
-      assert.deepEqual(await ctx.page.evaluate(()=>testFilter.get('sort').map(x=>x.source)),['a']);
+      assert.deepEqual(await ctx.page.evaluate(()=>testFilter.get('sort').filter(x=>!x.manual).map(x=>x.source)),['a']);
       assert.equal(ctx.calls.filter(x=>x.endsWith('/a')).length,1);
       assert.ok(ctx.calls.includes('rc.bwa.ad/b'));
       await play(ctx);

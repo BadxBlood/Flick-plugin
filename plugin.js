@@ -1,5 +1,5 @@
 /**
- * Flick 0.2.1 — Lampa Online Plugin
+ * Flick 0.3.0 — Lampa Online Plugin
  * Multi-server Lampac client
  */
 (function () {
@@ -24,13 +24,28 @@
   // CONFIG
   // ============================================================
   var PLUGIN_NAME    = 'Flick';
-  var PLUGIN_VERSION = '0.2.1';
+  var PLUGIN_VERSION = '0.3.0';
   var COMPONENT_ID   = 'flick';
   var STORAGE_CUSTOM = 'flick_custom_server';
 
   var DEFAULT_SERVERS = ['https://z01.online', 'https://rc.bwa.ad'];
 
   var WTCH = 'http://wtch.ch';
+  var ZHTTP = 'http://z01.online';
+  var WTCH_CHOICES = { cdnvideohub: 'VideoHUB', hdvb: 'HDVB', rutubemovie: 'Rutube', rezka: 'Rezka', vibix: 'Vibix' };
+
+  // Named shortcuts are tied to the verified Online MOD manifest and component API.
+  var MOD_CHOICES = {
+    cdnvideohub: 'VideoHUB', lumex: 'Lumex', rezka2: 'HDrezka', kinobase: 'Kinobase',
+    collaps: 'Collaps', cdnmovies: 'CDNMovies', filmix: 'Filmix', zetflix: 'Zetflix',
+    fancdn: 'FanCDN', fanserials: 'FanSerials', videoseed: 'VideoSeed', vibix: 'Vibix',
+    redheadsound: 'RedHeadSound', anilibria: 'AniLibria', anilibria2: 'AniLibria.top',
+    animelib: 'AnimeLib', kodik: 'Kodik', alloha: 'Alloha', kinopub: 'KinoPub'
+  };
+
+  function plainServer(server) {
+    return server === WTCH || server === ZHTTP;
+  }
 
   function canUseWtch() {
     return location.protocol === 'http:' || Lampa.Platform.is('android');
@@ -73,12 +88,15 @@
   }
 
   function apiUrl(value, server) {
-    if (server === WTCH && canUseWtch() && typeof value === 'string') {
+    if (plainServer(server) && canUseWtch() && typeof value === 'string') {
       try {
         var candidate = new URL(value, server + '/');
-        if (candidate.origin === WTCH && !candidate.username && !candidate.password &&
+        if (candidate.origin === server && !candidate.username && !candidate.password &&
             /^\/lite\//.test(candidate.pathname)) return candidate.href;
       } catch (e) { return ''; }
+    }
+    if (server === DEFAULT_SERVERS[0] && typeof value === 'string') {
+      value = value.replace(/^http:\/\/z01\.online\/lite\//i, server + '/lite/');
     }
     var url = https(value, server + '/');
     if (!url || new URL(url).origin !== new URL(server).origin) return '';
@@ -89,6 +107,9 @@
     var id = label(item.balanser || item.balancer || item.name)
       .toLowerCase().replace(/\s*(?:[~|([]| - |\s+\d{3,4}p\b).*$/i, '')
       .replace(/[^a-z0-9а-яёіїє]+/gi, '');
+    if (id === 'videohub' || id === 'videohub4k') id = 'cdnvideohub';
+    if (id === 'rutube') id = 'rutubemovie';
+    if (id === 'hdrezka' || id === 'rezka2') id = 'rezka';
     if (id === 'filmixrezka') id = 'rezka';
     if (id === 'fxapi') id = 'filmix';
     if (id === 'vkвидео' || id === 'vkvideo') id = 'vkmovie';
@@ -98,14 +119,23 @@
   // Group by provider, keep independent mirrors. A URL may appear under several labels.
   function catalog() {
     var groups = Object.create(null), routes = [], seen = Object.create(null);
-    function add(server, rows) {
+    function add(server, rows, manual) {
       rows.forEach(function (row) {
         if (!row || row.show === false || row.show === 0 || row.show === 'false') return;
         var id = identity(row), url = apiUrl(row.url, server);
-        if (!url || !id || seen[url] || routes.length >= 60) return;
-        seen[url] = true;
+        if (!url || !id) return;
+        var known = seen[url];
+        if (known) {
+          if (known.id === id && known.manual && !manual) {
+            known.manual = false;
+            known.rch = !!row.rch;
+          }
+          return;
+        }
+        if (routes.length >= 60) return;
         if (!groups[id]) groups[id] = { name: label(row.name) || id, routes: [] };
-        var route = { id: id, url: url, server: server, rch: !!row.rch };
+        var route = { id: id, url: url, server: server, rch: !!row.rch, manual: !!manual };
+        seen[url] = route;
         groups[id].routes.push(route);
         routes.push(route);
       });
@@ -125,6 +155,7 @@
   function mediaUrl(raw, server) {
     if (typeof raw !== 'string') return '';
     return raw.split(' or ').map(function (v) {
+      if (plainServer(server) && /^(http:\/\/|\/)/i.test(v.trim())) return apiUrl(v.trim(), server);
       return /^(https?:\/\/|\/)/i.test(v.trim()) ? https(v, server + '/') : '';
     }).filter(Boolean).join(' or ');
   }
@@ -173,7 +204,7 @@
   function register(scope, route, address) {
     return new Promise(function (resolve, reject) {
       var base = route.server.replace(/^https:/, 'wss:');
-      if (route.server === WTCH || scope.closed || !address || address !== base + '/nws') return reject();
+      if (plainServer(route.server) || scope.closed || !address || address !== base + '/nws') return reject();
       var id = Lampa.Utils.uid(32).toLowerCase();
       var socket = new WebSocket(address + '?id=' + id + '&ver=1');
       var timer = setTimeout(close, 3500), ready = false;
@@ -310,32 +341,134 @@
     var preferred = Lampa.Storage.cache('online_last_balanser', 3000, {})[object.movie.id];
     var custom = String(Lampa.Storage.get(STORAGE_CUSTOM, '') || '');
     var hosts = servers(custom);
-    if (!custom.trim() && canUseWtch() && String(Lampa.Storage.get('flick_wtch', 'false')) === 'true') hosts.push(WTCH);
+    var allowHttp = !custom.trim() && canUseWtch();
+    if (allowHttp && String(Lampa.Storage.get('flick_wtch', 'false')) === 'true') hosts.push(WTCH);
+    if (allowHttp && String(Lampa.Storage.get('flick_z01_http', 'false')) === 'true') hosts.push(ZHTTP);
+    var kp = String(object.movie.kinopoisk_id || object.movie.kp_id || (object.movie.external_ids || {}).kinopoisk_id || '');
+    var kpMatch = /^KP_(\d+)$/i.exec(object.movie.id);
+    if (!/^[1-9]\d*$/.test(kp)) kp = kpMatch ? kpMatch[1] : '';
+    var resolving = false, wtchPending = false, serverIds = Object.create(null), requestedName = '', cancelMod;
     var imdb = object.movie.imdb_id || (object.movie.external_ids || {}).imdb_id;
     var recovering = null, previousList, statusByRoute = Object.create(null);
     function tr(key) { return Lampa.Lang.translate('flick_' + key); }
 
     // Only the user can launch an already installed extension. Never load a third-party script here.
-    function extensions() {
+    function movieCard() {
+      var card = Object.assign({}, object.movie);
+      if (imdb) card.imdb_id = imdb;
+      if (kp || serverIds[DEFAULT_SERVERS[0]]) card.kinopoisk_id = kp || serverIds[DEFAULT_SERVERS[0]];
+      return card;
+    }
+
+    // Only intercept the first search on the specific card we handed to Online MOD.
+    // Its own changeBalanser method applies the user's choice and remembers it.
+    function launchMod(plugin, key) {
+      if (cancelMod) cancelMod();
+      var card = movieCard();
+      function cleanup() {
+        clearTimeout(timer);
+        Lampa.Listener.remove('activity', onInit);
+        cancelMod = null;
+      }
+      function onInit(e) {
+        if (e.type !== 'init' || e.component !== 'online_mod' || e.object.movie !== card) return;
+        cleanup();
+        var mod = e.object.activity.component;
+        if (!mod || typeof mod.changeBalanser !== 'function' || typeof mod.search !== 'function') {
+          return Lampa.Noty.show(tr('unavailable'));
+        }
+        var original = mod.search;
+        mod.search = function () {
+          mod.search = original;
+          mod.changeBalanser(key);
+        };
+      }
+      cancelMod = cleanup;
+      var timer = setTimeout(cleanup, 30000);
+      Lampa.Listener.follow('activity', onInit);
+      try { plugin.onContextLauch(card); }
+      catch (err) { cleanup(); throw err; }
+    }
+
+    function chooseRoute(id, mod) {
+      if (destroyed) return;
+      var title = sources[id] ? sources[id].name : WTCH_CHOICES[id];
+      var hasSecure = !!sources[id];
+      function enable() {
+        if (!active()) return;
+        if (hosts.indexOf(WTCH) < 0) {
+          Lampa.Storage.set('flick_wtch', 'true');
+          hosts.push(WTCH);
+          discover(WTCH);
+        }
+        requestedName = title;
+        begin({}, id);
+      }
+      var choices = [];
+      if (hasSecure) choices.push({ title: 'z01.online (HTTPS)', subtitle: tr('manual'), secure: true, selected: true });
+      if (mod) choices.push({ title: tr('via_mod'), mod: true });
+      if (!hasSecure) choices.push({ title: Lampa.Lang.translate('cancel'), selected: true });
+      if (allowHttp && WTCH_CHOICES[id] && hosts.indexOf(WTCH) < 0) {
+        choices.push({ title: tr('connect'), subtitle: 'wtch.ch (HTTP) · ' + tr('wtch_info'), enable: true });
+      }
+      if (hasSecure) choices.push({ title: Lampa.Lang.translate('cancel') });
+      Lampa.Select.show({
+        title: title,
+        items: choices,
+        onSelect: function (item) {
+          Lampa.Select.close();
+          if (item.secure) begin({}, id);
+          else if (item.mod) {
+            try { mod(); } catch (e) { Lampa.Noty.show(tr('unavailable')); }
+          } else if (item.enable) enable();
+          else self.start();
+        },
+        onBack: function () { self.start(); }
+      });
+    }
+
+    function extensions(alternatives) {
       var seen = Object.create(null), result = [];
       (Lampa.Manifest.plugins || []).forEach(function (plugin) {
         if (plugin.type !== 'video' || typeof plugin.onContextLauch !== 'function') return;
         var id = String(plugin.component || plugin.name || '').toLowerCase();
         if (!id || seen[id] || id === COMPONENT_ID || plugin.name === PLUGIN_NAME) return;
         seen[id] = true;
+        if (!custom.trim() && id === 'online_mod' && plugin.version === '10.10.2026' &&
+            Lampa.Component.get && Lampa.Component.get(id)) {
+          Object.keys(MOD_CHOICES).forEach(function (key) {
+            var provider = identity({ balanser: key });
+            if (seen['mod:' + provider]) return;
+            seen['mod:' + provider] = true;
+            if (sources[provider]) {
+              if (alternatives) alternatives[provider] = function () { launchMod(plugin, key); };
+              return;
+            }
+            result.push({ title: MOD_CHOICES[key], provider: provider, subtitle: tr('via_mod'), noselect: true,
+              launch: function () { launchMod(plugin, key); } });
+          });
+        }
         result.push({ title: tr('open_in') + ' ' + label(plugin.name || id), noselect: true,
-          launch: function () {
-            var card = Object.assign({}, object.movie);
-            if (imdb) card.imdb_id = imdb;
-            plugin.onContextLauch(card);
-          } });
+          launch: function () { plugin.onContextLauch(movieCard()); } });
       });
+      if (allowHttp && hosts.indexOf(WTCH) < 0) {
+        Object.keys(WTCH_CHOICES).reverse().forEach(function (id) {
+          if (sources[id] || seen['mod:' + id]) return;
+          result.unshift({ title: WTCH_CHOICES[id], provider: id, subtitle: tr('connect_hint'), noselect: true,
+            launch: function () { chooseRoute(id); } });
+        });
+      }
       return result;
+    }
+
+    function manualOnly(id) {
+      return sources[id].routes.every(function (route) { return route.manual; });
     }
 
     function sourceStatus(id) {
       var routes = sources[id].routes;
-      if (routes.some(function (r) { return !statusByRoute[r.url]; })) return '';
+      if (routes.some(function (r) { return !r.manual && !statusByRoute[r.url]; })) return '';
+      if (routes.some(function (r) { return r.manual && !statusByRoute[r.url]; })) return tr('manual');
       return tr(routes.some(function (r) { return statusByRoute[r.url] === 'blocked'; }) ? 'blocked' : 'unavailable');
     }
     var didRespond = false, autoItem = null, playToken = 0;
@@ -347,24 +480,49 @@
     }
 
     function updateSources() {
-      filter_sources = Object.keys(sources);
+      var ids = Object.keys(sources);
+      filter_sources = ids.filter(function (id) { return !manualOnly(id); }).concat(ids.filter(manualOnly));
+      var alternatives = Object.create(null), extra = extensions(alternatives);
       filter.set('sort', filter_sources.map(function (id) {
-        return { title: sources[id].name, source: id, subtitle: sourceStatus(id), selected: id === balanser };
-      }).concat(extensions()));
-      filter.chosen('sort', sources[balanser] ? [sources[balanser].name] : []);
+        return { title: sources[id].name, source: id, manual: manualOnly(id), subtitle: sourceStatus(id),
+          selected: id === balanser, mod: alternatives[id] };
+      }).concat(extra));
+      var name = sources[balanser] ? sources[balanser].name : requestedName;
+      filter.chosen('sort', name ? [name] : []);
+    }
+
+    // The short events query lists providers. Only a separate title lookup may
+    // promote one of these routes into automatic search and playback recovery.
+    function directory(server) {
+      var serial = object.movie.name ? 1 : 0;
+      var id = kp || serverIds[server];
+      var path = server + '/lite/events?life=true&' + (id ? 'kinopoisk_id=' + id + '&' : '') + 'serial=' + serial;
+      function list(body) {
+        if (discovery.closed) return;
+        var rows = parseJson(body);
+        if (!Array.isArray(rows)) return;
+        pool.add(server, rows.filter(function (r) {
+          return r && /^\/lite\/[a-z0-9_-]+$/i.test((apiUrl(r.url, server) || '').slice(server.length));
+        }), true);
+        updateSources();
+        if (search && search.only) pump();
+      }
+      request(discovery, path, 3800).then(list, function () {});
     }
 
     function discover(server) {
-      var until = Date.now() + 10500, polls = 0;
+      var until, polls = 0;
       pending++;
+      if (server === WTCH) wtchPending = true;
       function done() {
+        if (server === WTCH) wtchPending = false;
         pending--;
         pump();
       }
       function ask(key) {
         if (discovery.closed) return;
         var path = key ? 'lifeevents?memkey=' + encodeURIComponent(key) : 'lite/events?life=true';
-        request(discovery, self.requestParams(server + '/' + path), Math.min(5500, Math.max(100, until - Date.now())))
+        request(discovery, self.requestParams(server + '/' + path, server), Math.min(5500, Math.max(100, until - Date.now())))
           .then(function (body) {
             if (discovery.closed) return;
             var data = parseJson(body);
@@ -382,7 +540,29 @@
             } else done();
           }, done);
       }
-      ask('');
+      function start(body) {
+        if (discovery.closed) return;
+        var ids = parseJson(body);
+        if (ids && !ids.accsdb && (!imdb || !ids.imdb_id || ids.imdb_id === imdb)) {
+          if (/^[1-9]\d{0,11}$/.test(ids.kinopoisk_id)) serverIds[server] = String(ids.kinopoisk_id);
+        }
+        if (!custom.trim() && server === DEFAULT_SERVERS[0]) {
+          resolving = false;
+          directory(server);
+          if (search && search.only) pump();
+        }
+        until = Date.now() + 10500;
+        ask('');
+      }
+      // The fast default HTTPS mirror also resolves TMDB -> KP for z01.
+      // Never reuse a result from a plaintext server on a different host.
+      if (!kp && !custom.trim() && server !== DEFAULT_SERVERS[1] &&
+          (imdb || (object.movie.source === 'tmdb' && /^\d+$/.test(object.movie.id)))) {
+        var resolver = server === DEFAULT_SERVERS[0] ? DEFAULT_SERVERS[1] : server;
+        var path = resolver + '/externalids?id=' + encodeURIComponent(object.movie.id) + '&serial=' + (object.movie.name ? 1 : 0);
+        if (imdb) path += '&imdb_id=' + encodeURIComponent(imdb);
+        request(discovery, path, 2300).then(start, function () { start(); });
+      } else start();
     }
 
     function titleNumber(item) {
@@ -451,6 +631,7 @@
       if (activeScope && activeScope !== job.scope) activeScope.close();
       activeScope = job.scope;
       current = job.route;
+      current.manual = false;
       delete statusByRoute[current.url];
       balanser = current.id;
       filter_find = { season: job.seasons, voice: job.voices };
@@ -511,7 +692,7 @@
         var empty = Lampa.Template.get('flick_empty', {});
         var reason = run.blocked ? tr('blocked') : tr(didRespond ? 'no_results' : 'no_server');
         empty.find('.flick-empty__title').text(reason);
-        if (run.only) empty.find('.flick-empty__time').text(sources[run.only].name);
+        if (run.only) empty.find('.flick-empty__time').text(sources[run.only] ? sources[run.only].name : requestedName);
         var retry = $('<div class="flick-empty__btn selector"></div>').text(Lampa.Lang.translate('flick_retry'));
         retry.on('hover:enter', function () { Lampa.Activity.replace(); });
         empty.find('.flick-empty__buttons').append(retry);
@@ -533,7 +714,7 @@
         choice: self.getChoice(route.id), seasons: direct ? filter_find.season : [], season: direct ? self.getChoice(route.id).season : 0
       };
       run.jobs.push(job);
-      readRoute(job, direct || self.requestParams(route.url), 0).then(function () {
+      readRoute(job, direct || self.requestParams(route.url, route.server), 0).then(function () {
         if (search !== run || destroyed) return;
         // Give a parallel HD result a short chance to beat a fast SD listing.
         var height = resolution(job);
@@ -562,10 +743,11 @@
       if (!search || destroyed) return;
       var run = search;
       var available = pool.routes.filter(function (r) {
-        return !tried[r.url] && (!run.only || run.only === r.id);
+        if (r.manual && (resolving || (wtchPending && WTCH_CHOICES[r.id]))) return false;
+        return !tried[r.url] && (run.only ? run.only === r.id : !r.manual);
       });
       function rank(r) {
-        return (r.id === run.prefer ? 0 : 4) + (r.rch ? 2 : 0) +
+        return (r.manual ? 8 : 0) + (r.id === run.prefer ? 0 : 4) + (r.rch ? 2 : 0) +
           (r.server === Lampa.Storage.get('flick_active_server', '') ? 0 : 1);
       }
       available.sort(function (a,b) { return rank(a) - rank(b); });
@@ -592,6 +774,7 @@
         previousList = null;
         if (!direct) {
           balanser = only || '';
+          if (!only || sources[only]) requestedName = '';
           current = null;
           filter_find = { season: [], voice: [] };
           filter.set('filter', []);
@@ -621,6 +804,13 @@
         if (started || destroyed) return;
         started = true;
         if (id) imdb = id;
+        if (!custom.trim() && !object.movie.name) {
+          // Verified film search endpoints remain visible while metadata is loading.
+          resolving = true;
+          pool.add(DEFAULT_SERVERS[0], ['cdnvideohub', 'hdvb', 'rutubemovie'].map(function (key) {
+            return { name: WTCH_CHOICES[key], balanser: key, url: '/lite/' + key };
+          }), true);
+        }
         hosts.forEach(discover);
         begin({});
       }
@@ -639,7 +829,7 @@
       badMedia[item.url] = true;
       statusByRoute[current.url] = 'failed';
       var voice = self.getChoice().voice_name || item.sourceVoice || '';
-      if (pending || pool.routes.some(function (route) { return !tried[route.url]; })) Lampa.Noty.show(tr('next'));
+      if (pending || pool.routes.some(function (route) { return !route.manual && !tried[route.url]; })) Lampa.Noty.show(tr('next'));
       begin({ play: true, season: item.season, episode: item.episode, voice: voice });
     }
 
@@ -692,12 +882,13 @@
     }
 
     // --- Request params ---
-    this.requestParams = function (url) {
+    this.requestParams = function (url, server) {
       var query = [];
       var card_source = object.movie.source || 'tmdb';
       query.push('id=' + encodeURIComponent(object.movie.id));
       if (imdb) query.push('imdb_id=' + encodeURIComponent(imdb));
-      if (object.movie.kinopoisk_id) query.push('kinopoisk_id=' + (object.movie.kinopoisk_id || ''));
+      var kinopoisk = kp || serverIds[server];
+      if (kinopoisk) query.push('kinopoisk_id=' + encodeURIComponent(kinopoisk));
       if (object.movie.tmdb_id)      query.push('tmdb_id=' + (object.movie.tmdb_id || ''));
       if (object.movie.keywords && object.movie.keywords.results) {
         for (var i = 0, a = object.movie.keywords.results; i < a.length; i++) {
@@ -759,6 +950,10 @@
             updateSources();
             try { a.launch(); } catch (e) { Lampa.Noty.show(tr('unavailable')); }
             return;
+          }
+          if (manualOnly(a.source) && (a.mod || (allowHttp && hosts.indexOf(WTCH) < 0 && WTCH_CHOICES[a.source]))) {
+            updateSources();
+            return chooseRoute(a.source, a.mod);
           }
           var old = _this.getChoice();
           begin({ voice: old.voice_name }, a.source);
@@ -1383,6 +1578,7 @@
       playToken++;
       stopSearch();
       discovery.close();
+      if (cancelMod) cancelMod();
       if (activeScope) activeScope.close();
       if (playback) playback.close();
       Lampa.Player.listener.remove('close', cancelRecovery);
@@ -1435,6 +1631,11 @@
       component: COMPONENT_ID,
       param: { name: 'flick_wtch', type: 'trigger', default: false },
       field: { name: 'wtch.ch (HTTP)', description: Lampa.Lang.translate('flick_wtch_info') }
+    });
+    if (canUseWtch()) api.addParam({
+      component: COMPONENT_ID,
+      param: { name: 'flick_z01_http', type: 'trigger', default: false },
+      field: { name: 'z01.online (HTTP)', description: Lampa.Lang.translate('flick_wtch_info') }
     });
     api.addParam({
       component: COMPONENT_ID, param: { name: 'flick_reset', type: 'button' },
@@ -1544,7 +1745,11 @@
       flick_blocked: { ru: 'Видео заблокировано правообладателем', en: 'Blocked by the rights holder', uk: 'Заблоковано правовласником' },
       flick_no_spare: { ru: 'Запустить видео не удалось. Выберите другой источник или озвучку.', en: 'Playback failed. Select another source or audio track.', uk: 'Не вдалося відтворити. Виберіть інше джерело чи озвучення.' },
       flick_open_in: { ru: 'Открыть в', en: 'Open in', uk: 'Відкрити в' },
-      flick_wtch_info: { ru: 'Добавить к стандартным серверам. Название и ID передаются без шифрования.', en: 'Add to defaults. Title and IDs are sent unencrypted.', uk: 'Додати до стандартних. Назва та ID передаються без шифрування.' },
+      flick_manual: { ru: 'Поиск вручную · наличие не проверено', en: 'Manual search · availability unknown', uk: 'Ручний пошук · наявність не перевірено' },
+      flick_via_mod: { ru: 'Поиск через Online MOD', en: 'Search via Online MOD', uk: 'Пошук через Online MOD' },
+      flick_connect_hint: { ru: 'Подключить wtch.ch (HTTP)', en: 'Connect wtch.ch (HTTP)', uk: 'Підключити wtch.ch (HTTP)' },
+      flick_connect: { ru: 'Подключить и искать', en: 'Connect and search', uk: 'Підключити та шукати' },
+      flick_wtch_info: { ru: 'Добавить к стандартным серверам. Название, ID и видео могут передаваться без шифрования.', en: 'Add to defaults. Title, IDs and video may travel unencrypted.', uk: 'Додати до стандартних. Назва, ID та відео можуть передаватися без шифрування.' },
       flick_retry: { ru: 'Повторить поиск', en: 'Try again', uk: 'Повторити пошук' },
       flick_next: { ru: 'Ищем другой источник…', en: 'Trying another source…', uk: 'Шукаємо інше джерело…' },
       flick_choose_version: { ru: 'Точного совпадения нет. Выберите вариант', en: 'No exact match. Choose a version', uk: 'Оберіть інший варіант' },
