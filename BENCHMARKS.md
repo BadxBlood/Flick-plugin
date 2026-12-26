@@ -62,8 +62,8 @@ Wall-clock включает запуск двух процессов FFmpeg, loc
 - VERIFIED: файлы получены по GitHub SHA и совпадают по blob hash; syntax checks проходят; Playwright 1.62.1 доступен.
 - FAILED: попытка `LAMPA_DIR=... TEST_VIDEO=... node tests/lampa.cjs`: browserType.launch, executable chromium_headless_shell-1234 не найден. Системный /usr/bin/chromium — оболочка, отсутствует /usr/lib/chromium/chromium.
 - FAILED: установка браузера через Playwright CLI; Chromium download HTTP 403 (среда запретила host). Не отключалась TLS-проверка. Попытка git clone Lampa через shell также не прошла проверку сертификата; исходники получены через GitHub connector, точный blob подтвержден.
-- UNTESTED: 32/32 сценария не начались; 0 успешных / 0 неуспешных сценариев / 32 не выполнено. Отдельно FAILED launcher. Физические Smart TV, Android, внешний плеер, HLS, звук, DRM, actual UI focus, возврат, resume, playback events и реальные источники — UNTESTED.
-- Тест play в исходном стенде проверяет currentTime > 0.15 и storage; он действительно проверял бы больше, чем HTTP, но только локальный VP8 в современном Chromium. Никаких запросов к реальным каталогам: route intercept подменяет все.
+- Исторический локальный прогон: 32/32 не начались; 0 успешных / 0 неуспешных сценариев / 32 не выполнено. Этот результат заменен успешным CI-прогоном ниже. Отдельно FAILED launcher. Физические Smart TV, Android, внешний плеер, HLS, звук, DRM, actual UI focus, возврат, resume, playback events и реальные источники — UNTESTED.
+- Тест play в исходном стенде проверяет currentTime > 0.15 и storage; он проверяет больше, чем HTTP, но только локальный VP8 в современном Chromium. Никаких запросов к реальным каталогам: route intercept подменяет все.
 
 Повторить на машине с рабочим Chromium:
 
@@ -112,3 +112,43 @@ API URL для Commons — `https://commons.wikimedia.org/w/api.php`, парам
 | Cost / availability | сутки/квоты на 50 пользователей, региональная доступность, upstream 429, деградация |
 
 Не публиковать оценки превосходства до таких проверок. Текущий результат: **BLOCKED** для перехода к рефакторингу.
+
+## Дополнительный CI-прогон — 27.12.2026
+
+**VERIFIED: 32 PASS / 0 FAIL / 0 UNTESTED** для существующих E2E. [GitHub Actions run 52023737697](https://github.com/BadxBlood/Flick-plugin/actions/runs/52023737697), job 160853820514, workflow commit `c86bcbaeb2c9e279cc493b2736f91896446e0b36`, Ubuntu 24.04, Node 24.22.3, Playwright 1.62.1, Chromium установлен Playwright. Lampa SHA и blob, plugin.js blob проверены перед запуском. Все шаги job success. Стандартный GitHub-hosted runner публичного репозитория не требует обязательных расходов ([GitHub billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)). Workflow только для рабочей ветки; permissions contents: read.
+
+Проверено по фактическому логу job, а не только по общему статусу: timeout, directory, promote, decline, absent, jurassic, zhttp, aliases, private, history, manual, mod, external, blocked, hd, wtch, quality, metadata, tv-fail, mirror, tv-stop, server, no-url, poll, tv-exact, tv-voice, fatal, empty, offline, rch, settings, cancel. Интервал от первой до последней строки PASS около 38 с; это не TTFF и не поисковая задержка продукта. Реальные каталоги подменены; MOD fixture синтетический; некоторые сценарии подтверждают устаревшие требования manual/external. Тесты не изменялись. Ни один результат не подтверждает физические TV.
+
+## Дополнительный независимый live PoC (Wikimedia Commons)
+
+Файл: [NASA, Roman Integration Mezzinine View, no audio](https://commons.wikimedia.org/wiki/File:Integrating_The_Nancy_Grace_Roman_Space_Telescope%27s_Two_Halves_(SVS14948_-_Footage_-_Roman_Integration_Mezzinine_View_-_no_audio).webm). Public domain согласно карточке и API; [NASA media usage](https://www.nasa.gov/nasa-brand-center/images-and-media/). Скрипт tests/authorized-source.py фиксирует файл, ограничивает чтение 4 MiB, проверяет ID/точное имя/лицензию/MIME/host и отсутствие аудио на уровне stream probe, удаляет временный файл. Python 3 + ffprobe + ffmpeg, никаких ключей или инфраструктуры. Команда `python3 tests/authorized-source.py`.
+
+| Метрика / операция | Фактический результат | Статус |
+|---|---|---|
+| Точное имя, imageinfo | HTTP 200, 2305 мс | VERIFIED |
+| ID lookup | pageid 181913874, exact match, HTTP 200, 2269 мс | VERIFIED |
+| License | Public domain, silent NASA sample | VERIFIED |
+| Range GET | HTTP 206, bytes 0–4194303/61565343, 4194304 bytes, 2708 мс | VERIFIED |
+| ffprobe | VP8, 4096×2160, единственный video stream | VERIFIED |
+| FFmpeg decode | 30 кадров, exit 0; 4084 мс от начала GET до проверки decode | VERIFIED |
+| Озвучки / сезоны / серии | У этого образца отсутствуют; коммерческий каталог не проверен | UNTESTED |
+| Native Flick/Lampa и TV playback | Не выполнялись на этом реальном URL | UNTESTED |
+
+n=1, измерения wall-clock из среды аудита. Это не TTFF, не CORS browser check и не streaming benchmark всего файла. Реальный источник проверен независимым скриптом, не адаптером Flick; прежний неудачный общий metadata search не отменяется.
+
+## TV diagnostic — воспроизводимость
+
+Строгий ES5 parse скрипта в tests/tv-probe.html — VERIFIED; физическое исполнение — UNTESTED. Для локальной проверки на разрешенной сети с телевизором:
+
+```sh
+dir=$(mktemp -d)
+cp tests/tv-probe.html "$dir/index.html"
+ffmpeg -f lavfi -i testsrc2=size=320x180:rate=15 -t 10 -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$dir/probe.mp4"
+ffmpeg -f lavfi -i testsrc2=size=320x180:rate=15 -t 10 -an -c:v libvpx "$dir/probe.webm"
+# Заменить LAN_IP на адрес компьютера в доверенной локальной сети.
+python3 -m http.server 8765 --bind LAN_IP --directory "$dir"
+# На ТВ открыть http://LAN_IP:8765/, проверить обе кнопки, записать UA и журнал.
+# Остановить сервер Ctrl+C, затем удалить только этот временный каталог.
+```
+
+Не открывать порт наружу. Страница фиксирует ES5 runtime APIs, capability hints, реальное продвижение currentTime и размеры, ошибки, timeout, key events. Это не эмуляция Lampa, не D-pad acceptance test и не доказательство целевого device support. Источники таблиц рантайма в STATUS.md. Stage 1 overall: **BLOCKED** (browser gate PASS; independent live PoC PASS; real Flick provider/physical device gates UNTESTED).

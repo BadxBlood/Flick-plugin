@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flick — Smart TV runtime diagnostic</title>
+<style>
+body{background:#161616;color:white;font:18px Arial,sans-serif;margin:24px}button{background:#303030;color:white;font-size:18px;padding:12px;border:2px solid #666;margin:6px}button:focus{border-color:#9fdcff;outline:2px solid #9fdcff}pre{white-space:pre-wrap;word-wrap:break-word;background:#252525;padding:14px}video{display:block;width:360px;max-width:100%;margin:12px 0}
+</style>
+</head>
+<body>
+<h1>Flick — проверка среды Smart TV</h1>
+<p>Изолированная локальная страница, не плагин Lampa. Перемещайтесь пультом между кнопками, нажмите Enter, проверьте обе тестовые записи.</p>
+<button id="h264">Тест MP4 / H.264</button>
+<button id="vp8">Тест WebM / VP8</button>
+<button id="stop">Остановить</button>
+<button id="reset">Повторить проверку API</button>
+<video id="video" muted playsinline></video>
+<pre id="report"></pre>
+<script>
+(function(){
+  'use strict';
+  var el=document.getElementById('report'),v=document.getElementById('video'), lines=[], token=0, timer=null, started=0, active='', moving=false;
+  function msg(s){lines.push(s);if(lines.length>100)lines.shift();el.textContent=lines.join('\n');}
+  function test(label,fn){try{msg(label+': '+String(fn()));}catch(e){msg(label+': ERROR '+String(e.message||e));}}
+  function report(){
+    lines=[];msg('UA: '+navigator.userAgent);msg('URL: '+location.protocol+'//'+location.host);
+    test('Promise',function(){return typeof Promise==='function';});
+    test('URL constructor',function(){return new URL('/probe','https://fixture.invalid').href==='https://fixture.invalid/probe';});
+    test('Object.assign',function(){return typeof Object.assign==='function';});
+    test('Array.find / findIndex',function(){return typeof Array.prototype.find==='function'&&typeof Array.prototype.findIndex==='function';});
+    test('HTMLTemplateElement.content',function(){var t=document.createElement('template');t.innerHTML='<i>ok</i>';return !!t.content&&!!t.content.querySelector('i');});
+    test('classList',function(){return !!document.documentElement.classList;});
+    test('WebSocket',function(){return typeof WebSocket==='function';});
+    test('XMLHttpRequest',function(){return typeof XMLHttpRequest==='function';});
+    test('localStorage write/remove',function(){var k='flick_audit_tv_tmp';if(localStorage.getItem(k)!==null)return 'SKIP existing key';try{localStorage.setItem(k,'1');return localStorage.getItem(k)==='1';}finally{localStorage.removeItem(k);}});
+    test('MediaSource',function(){return typeof MediaSource==='function';});
+    test('MP4 AVC/AAC capability',function(){return v.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"')||'unsupported';});
+    test('WebM VP8 capability',function(){return v.canPlayType('video/webm; codecs="vp8"')||'unsupported';});
+    test('WebM VP9 capability',function(){return v.canPlayType('video/webm; codecs="vp9"')||'unsupported';});
+    test('HLS capability',function(){return v.canPlayType('application/vnd.apple.mpegurl')||'unsupported';});
+    test('AV1 capability',function(){return v.canPlayType('video/mp4; codecs="av01.0.04M.08"')||'unsupported';});
+    test('HEVC capability',function(){return v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"')||'unsupported';});
+    msg('Capability hints are not a playback guarantee. Current test: local real media.');
+  }
+  function stop(){
+    ++token;clearTimeout(timer);active='';moving=false;
+    try{v.pause();v.removeAttribute('src');v.load();}catch(e){msg('stop: '+e.message);}
+  }
+  function play(url){
+    stop();var own=token;active=url;started=Date.now();v.muted=true;
+    msg('Loading '+url);
+    try{v.src=url;v.load();var p=v.play();if(p&&typeof p.catch==='function')p.catch(function(e){if(token===own&&active)msg('play rejected: '+e.message);});}
+    catch(e){msg('play threw: '+e.message);}
+    timer=setTimeout(function(){if(token===own&&!moving)msg('FAIL no advancing time within 15s: '+url);},15000);
+  }
+  v.addEventListener('timeupdate',function(){
+    if(active&&!moving&&v.currentTime>0.15){
+      moving=true;clearTimeout(timer);msg('PASS advancing video '+active+' '+Math.round(Date.now()-started)+' ms; '+v.videoWidth+'x'+v.videoHeight+'; currentTime='+v.currentTime);
+    }
+  });
+  v.addEventListener('error',function(){if(active){clearTimeout(timer);msg('FAIL media error '+active+' code='+(v.error?v.error.code:'unknown'));}});
+  v.addEventListener('ended',function(){if(active)msg('ENDED '+active);});
+  document.addEventListener('keydown',function(e){msg('KEY '+(e.key||e.keyCode)+' focus='+(document.activeElement&&document.activeElement.id));});
+  document.getElementById('h264').onclick=function(){play('probe.mp4');};
+  document.getElementById('vp8').onclick=function(){play('probe.webm');};
+  document.getElementById('stop').onclick=function(){stop();msg('STOP');};
+  document.getElementById('reset').onclick=report;
+  report();
+}());
+</script>
+</body>
+</html>
