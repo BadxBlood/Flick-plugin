@@ -60,3 +60,13 @@ jobs:
           node -v
           node -p "require('playwright/package.json').version"
           node tests/lampa.cjs
+
+      - name: Run Stage 2 target contract diagnostics
+        if: always()
+        env:
+          LAMPA_DIR: ${{ github.workspace }}/.audit-lampa
+          TEST_VIDEO: /tmp/flick-audit-test.webm
+          BENCH_N: '5'
+        run: |
+          node --check tests/regression.cjs
+          node tests/regression.cjs

@@ -1,0 +1,224 @@
+/* Stage 2: target-contract probes against untouched plugin.js and pinned Lampa.
+ * All network is intercepted; no real providers or external scripts.
+ * Baseline mode records target failures; STRICT=1 also fails on target failures.
+ * Harness errors always fail. Run from repo root with LAMPA_DIR/TEST_VIDEO.
+ */
+'use strict';
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(process.env.LAMPA_DIR);
+const video=fs.readFileSync(process.env.TEST_VIDEO);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const base='https://media.test/';
+const hosts=['a.test','b.test','c.test'];
+const card=(id=33,serial=false)=>serial?{id,name:'Fixture Show',original_name:'Fixture Show',number_of_seasons:2,source:'local'}:{id,title:'Fixture '+id,original_title:'Fixture '+id,release_date:'2020-01-01',source:'local',runtime:100};
+const item=(name,quality='',extra={})=>{
+  const url=base+name+'.webm';
+  const data={method:'play',url,title:name,...(quality?{quality:{[quality]:url}}:{}),...extra};
+  return '<div class="videos__item" data-json=\''+JSON.stringify(data)+'\'>'+name+'</div>';
+};
+const source=(name,url='/list')=>({name,balanser:name,url,show:true});
+const html=body=>({body,contentType:'text/html'});
+const response=(body,delay=0)=>({...html(body),delay});
+const defaultRoutes=[source('A'),source('B'),source('C')];
+const config=(routes,lists,extra={})=>({routes,lists,...extra});
+const cases={
+  'race-720-1080-2160':config(defaultRoutes,[response(item('A720','720p'),30),response(item('B1080','1080p'),500),response(item('C2160','2160p'),750)]),
+  'race-480-720':config(defaultRoutes.slice(0,2),[response(item('A480','480p'),30),response(item('B720','720p'),230)]),
+  'unknown-quality':config(defaultRoutes.slice(0,2),[response(item('Aunknown'),30),response(item('B1080','1080p'),500)]),
+  'declared-vs-decoded':config(defaultRoutes.slice(0,1),[response(item('claimed2160','2160p'))]),
+  'wrong-title':config(defaultRoutes.slice(0,2),[response(item('Wrong title','1080p',{year:'1999'}),20),response(item('Fixture 33','720p',{year:'2020'}),500)]),
+  'same-provider-mirrors':config([source('A'),source('A'),source('B')],[response('',20),response(item('Mirror A','720p'),50),response('',100)]),
+  'duplicate-variant':config(defaultRoutes.slice(0,1),[response(item('Alias one','720p',{url:base+'same.webm',voice_name:'Studio'})+item('Alias two','720p',{url:base+'same.webm',voice_name:'Studio'}))]),
+  'empty-vs-timeout':config(defaultRoutes,[response('',20),{delay:6000,status:504},response(item('C valid','720p'),5700)]),
+  'changed-format':config(defaultRoutes.slice(0,2),[{delay:20,json:{schema:2,entries:[{id:33}]}},response(item('B valid','720p'),280)]),
+  'one-error':config(defaultRoutes.slice(0,2),[{status:503,delay:20},response(item('B valid','720p'),250)]),
+  'all-offline':config(defaultRoutes.slice(0,2),[],{offline:true}),
+  'empty':config(defaultRoutes.slice(0,2),[response(''),response('')]),
+  'source-ui':config(defaultRoutes.slice(0,2),[response(item('A result','720p'),20),response(item('B result','720p'),250)]),
+  'switch-card':config(defaultRoutes.slice(0,1),[response(item('initial','720p'))],{byId:true}),
+  'reload':config(defaultRoutes.slice(0,1),[response(item('A result','720p'))]),
+  'playback-return':config(defaultRoutes.slice(0,1),[response(item('A result','720p'))]),
+  'startup-failure':config(defaultRoutes.slice(0,2),[response(item('missing','720p'),20),response(item('B valid','720p'),300)]),
+  'after-start-failure':config(defaultRoutes.slice(0,2),[response(item('A result','720p'),20),response(item('B valid','720p'),300)]),
+  'episode-voice-fallback':config(defaultRoutes.slice(0,2),[response(item('missing','720p',{season:2,episode:3,voice_name:'Studio'}),20),response(item('Other episode','2160p',{season:2,episode:2,voice_name:'Studio'})+item('Other voice','2160p',{season:2,episode:3,voice_name:'Other'})+item('Exact','720p',{season:2,episode:3,voice_name:'Studio'}),300)],{serial:true}),
+  'series-controls':config(defaultRoutes.slice(0,1),[],{serial:true,series:true}),
+  'benchmark':config(defaultRoutes.slice(0,1),[response(item('Fixture 33','720p',{year:'2020'}),100)])
+};
+function seriesPage(u){
+  const button=(name,url,active)=>'<div class="videos__button '+(active?'active':'')+'" data-json=\''+JSON.stringify({method:'link',url})+'\'>'+name+'</div>';
+  if(u.pathname==='/list')return html(item('Season 1','',{method:'link',url:'/season1',season:1})+item('Season 2','',{method:'link',url:'/season2',season:2}));
+  const season=u.pathname.includes('2')?2:1,voice=u.pathname.includes('other')?'Other':'Studio';
+  return html(button('Studio','/season'+season,voice==='Studio')+button('Other','/season'+season+'other',voice==='Other')+
+    item('Episode 1 '+voice,'720p',{season,episode:1,voice_name:voice})+item('Episode 2 '+voice,'720p',{season,episode:2,voice_name:voice}));
+}
+async function run(browser,name,cfg,iteration=0){
+  const page=await browser.newPage({serviceWorkers:'block'});page.setDefaultTimeout(8500);
+  const calls=[],errors=[],checks=[],routeErrors=[]; let start=0, first=null, playback=null;
+  const now=()=>Math.round(performance.now()-start);
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.routeWebSocket('**/*',ws=>ws.close());
+  await page.route('**/*',async r=>{
+    try{
+      const u=new URL(r.request().url()),i=hosts.indexOf(u.host);
+      if(u.host==='lampa.test'){
+        if(u.pathname==='/plugin.js')return await r.fulfill({path:'plugin.js'});
+        const file=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':u.pathname));
+        if(file.startsWith(root+path.sep)&&fs.existsSync(file)&&/\.(js|html|css)$/.test(file))return await r.fulfill({path:file});
+        return await r.abort();
+      }
+      const headers={'access-control-allow-origin':'*'};
+      if(u.host==='media.test'){
+        calls.push({type:'media',path:u.pathname,t:now()});
+        if(u.pathname==='/missing.webm')return await r.fulfill({status:404,headers});
+        const from=Number(r.request().headers().range?.match(/\d+/)?.[0]||0);
+        return await r.fulfill({status:206,body:video.subarray(from),contentType:'video/webm',headers:{...headers,'accept-ranges':'bytes','content-range':`bytes ${from}-${video.length-1}/${video.length}`}});
+      }
+      if(i<0||i>=cfg.routes.length)return await r.abort();
+      const entry={type:u.pathname==='/lite/events'?'discovery':'route',host:u.host,path:u.pathname,id:u.searchParams.get('id'),t:now()};calls.push(entry);
+      let spec;
+      if(u.pathname==='/lite/events')spec=cfg.offline?{status:503}:{json:[cfg.routes[i]]};
+      else if(cfg.series)spec=seriesPage(u);
+      else if(cfg.byId)spec=response(item('Card '+entry.id,'720p'),entry.id==='33'?950:40);
+      else spec=cfg.lists[i]||{status:404};
+      await wait(spec.delay||0);entry.responseT=now();entry.status=spec.status||200;
+      if(!page.isClosed())await r.fulfill({...spec,delay:undefined,headers});
+    }catch(e){if(!page.isClosed()&&!/Target closed|intercept|already handled|cancelled/i.test(e.message))routeErrors.push(e.message);}
+  });
+  await page.addInitScript(()=>{localStorage.language='ru';});
+  const capture=()=>page.evaluate(()=>({
+    items:Array.from(document.querySelectorAll('.flick-item')).map(el=>({title:el.querySelector('.flick-item__title')?.textContent,quality:el.querySelector('.flick-item__quality')?.textContent,info:el.querySelector('.flick-item__info')?.textContent})),
+    sources:window.testFilter?.get('sort').map(x=>({id:x.source,title:x.title,subtitle:x.subtitle,selected:!!x.selected})),
+    controller:Lampa.Controller.enabled()?.name,active:Lampa.Activity.active()?.component,card:Lampa.Activity.active()?.movie?.id,
+    menu:Array.from(document.querySelectorAll('.selectbox-item__title')).map(x=>x.textContent),
+    empty:document.querySelector('.flick-empty__title')?.textContent||null,
+    focus:document.querySelectorAll('.flick-item.focus').length
+  }));
+  function check(id,ok,detail){checks.push({id,status:ok?'PASS':'TARGET_FAIL',detail});}
+  const open=async c=>page.evaluate(c=>{
+    const root=$('<div><div class="view--torrent"></div></div>').appendTo('body');
+    Lampa.Listener.send('full',{type:'complite',object:{activity:{render:()=>root}},data:{movie:c}});
+    root.find('.flick--button').trigger('hover:enter');
+    return root.find('.flick--button').length;
+  },c);
+  const itemReady=()=>page.waitForSelector('.flick-item',{state:'attached'});
+  const settled=()=>page.waitForSelector('.flick-item,.flick-empty',{state:'attached'});
+  const choose=async label=>page.evaluate(label=>{
+    const row=$('.selectbox-item__title').filter(function(){return $(this).text()===label;}).last().closest('.selectbox-item');
+    if(!row.length)return false;row.trigger('hover:enter');return true;
+  },label);
+  const openSources=async()=>page.evaluate(()=>$('.filter--sort').last().trigger('hover:enter').length);
+  async function play(index=0){
+    const t=performance.now();await page.evaluate(i=>$('.flick-item').eq(i).trigger('hover:enter'),index);
+    try{await page.waitForFunction(()=>Array.from(document.querySelectorAll('video')).some(v=>v.currentTime>0.15&&v.videoWidth>0),{},{timeout:6500});
+      playback={ms:Math.round(performance.now()-t),...await page.evaluate(()=>{const v=Array.from(document.querySelectorAll('video')).find(v=>v.currentTime>0.15&&v.videoWidth>0);return {width:v.videoWidth,height:v.videoHeight,time:v.currentTime,url:Lampa.Player.playdata()?.url,episode:Lampa.Player.playdata()?.episode,voice:Lampa.Player.playdata()?.voice_name};})};return true;
+    }catch(e){playback={error:e.message};return false;}
+  }
+  let outcome={};
+  try{
+    await page.goto('https://lampa.test/');await page.waitForFunction(()=>window.appready);await wait(1200);
+    await page.evaluate(h=>{Lampa.Storage.set('flick_custom_server',h.map(x=>'https://'+x).join(', '));const F=Lampa.Filter;Lampa.Filter=function(obj){window.testFilter=new F(obj);return window.testFilter;};},hosts.slice(0,cfg.routes.length));
+    await page.addScriptTag({url:'/plugin.js'});
+    start=performance.now();assert.equal(await open(card(33,cfg.serial)),1);
+    if(name==='switch-card'){
+      await wait(150);await page.evaluate(()=>Lampa.Activity.backward());await open(card(34));
+      await itemReady();await wait(1100);const s=await capture();
+      check('late-response-isolation',s.card===34&&s.items.length===1&&s.items[0].title==='Card 34',s);
+      await page.evaluate(()=>Lampa.Activity.backward());await wait(200);const closed=await capture();
+      check('exit-clears-view',closed.active!=='flick'&&closed.items.length===0,closed);
+      await open(card(35));await itemReady();const reopened=await capture();
+      check('reopen-new-card',reopened.card===35&&reopened.items[0].title==='Card 35',reopened);
+    }else{
+      await settled();first=now();const initial=await capture();
+      if(name==='race-720-1080-2160'||name==='unknown-quality'||name==='race-480-720'){
+        await wait(1100);const s=await capture();const target=name==='race-720-1080-2160'?'2160p':name==='unknown-quality'?'1080p':'720p';
+        check('best-known-quality',s.items.some(x=>x.quality===target),s.items);
+        const reached=new Set(calls.filter(x=>x.type==='route').map(x=>x.host));
+        check('all-eligible-probed',reached.size===cfg.routes.length,[...reached]);
+        // Each labeled route is one distinct fixture result; displayed distinct fixture titles only.
+        const expected=name==='race-720-1080-2160'?['A720','B1080','C2160']:name==='unknown-quality'?['Aunknown','B1080']:['A480','B720'];
+        const seen=new Set(s.items.map(x=>x.title).filter(x=>expected.includes(x)));
+        outcome.recall={found:seen.size,expected:expected.length,scope:'distinct fixture results in automatic visible list at final observation'};
+      }else if(name==='wrong-title'){
+        await wait(650);const s=await capture();const accepted=s.items.filter(x=>x.title==='Fixture 33').length;
+        check('reject-explicit-wrong-title-year',accepted===s.items.length&&accepted>0,s.items);outcome.precision={exact:accepted,total:s.items.length};
+      }else if(name==='declared-vs-decoded'){
+        const ok=await play();check('real-fixture-plays',ok,playback);
+        if(ok)check('quality-label-matches-decoded-height',initial.items[0].quality===playback.height+'p',{label:initial.items[0].quality,decoded:playback.height});
+      }else if(name==='duplicate-variant'){
+        check('deduplicate-same-url-voice',initial.items.length===1,initial.items);
+      }else if(name==='same-provider-mirrors'){
+        check('one-logical-provider',initial.sources.filter(x=>x.id==='a').length===1,initial.sources);
+        check('mirror-after-empty',initial.items.some(x=>x.title==='Mirror A'),initial.items);
+      }else if(name==='empty-vs-timeout'){
+        const statuses=initial.sources;
+        check('empty-distinct-from-timeout',statuses.find(x=>x.id==='a')?.subtitle!==statuses.find(x=>x.id==='b')?.subtitle,statuses);
+        check('confirmed-empty-not-main',!statuses.some(x=>x.id==='a'),statuses);
+      }else if(name==='changed-format'||name==='one-error'){
+        check('other-source-survives',initial.items.some(x=>x.title==='B valid'),initial);
+        check('not-misclassified-as-empty',initial.sources.find(x=>x.id==='a')?.subtitle!==undefined&&!/нет|недоступ/i.test(initial.sources.find(x=>x.id==='a').subtitle||''),initial.sources);
+      }else if(name==='empty'||name==='all-offline'){
+        check('empty-screen',!!initial.empty&&initial.items.length===0,initial);
+      }else if(name==='source-ui'){
+        await wait(350);
+        for(let i=0;i<3;i++){await openSources();await wait(100);const s=await capture();check('open-'+i,s.menu.includes('A')&&s.menu.includes('B'),s);await page.evaluate(()=>Lampa.Select.close());await wait(100);const closed=await capture();check('back-'+i,closed.controller==='content',closed);}
+        await openSources();check('select-B',await choose('B'),await capture());await itemReady();await wait(350);
+        const b=await capture();check('switch-B',b.items.some(x=>x.title==='B result')&&b.controller==='content',b);
+        await openSources();await openSources();await wait(100);const rapid=await capture();check('rapid-reopen',rapid.menu.includes('A'),rapid);
+        check('select-A',await choose('A'),await capture());await itemReady();await wait(200);const a=await capture();check('switch-A',a.items.some(x=>x.title==='A result')&&a.controller==='content',a);
+      }else if(name==='reload'){
+        await page.addScriptTag({url:'/plugin.js'});const count=await page.evaluate(()=>{const el=$('<div><div class="view--torrent"></div></div>').appendTo('body');Lampa.Listener.send('full',{type:'complite',object:{activity:{render:()=>el}},data:{movie:{id:99,title:'Reload',original_title:'Reload'}}});return el.find('.flick--button').length;});
+        check('no-duplicate-button',count===1,count);
+      }else if(name==='playback-return'||name==='startup-failure'||name==='after-start-failure'||name==='episode-voice-fallback'||name==='benchmark'){
+        const ok=await play();check('advancing-video',ok,playback);
+        if(ok&&name==='episode-voice-fallback')check('same-episode-voice-reserve',playback.episode===3&&playback.voice==='Studio'&&playback.url===base+'Exact.webm',playback);
+        if(ok&&name==='after-start-failure'){
+          // Inject the documented fatal callback boundary only, not a real corrupted media event.
+          const injected=await page.evaluate(()=>{const work=Lampa.Player.playdata();if(typeof work?.error!=='function')return false;work.error(work,()=>{});return true;});
+          check('fatal-boundary-injected',injected,injected);if(injected){await wait(1500);check('after-start-reserve',await page.evaluate(()=>Lampa.Player.playdata()?.url==='https://media.test/B%20valid.webm'||Lampa.Player.playdata()?.url==='https://media.test/B valid.webm'),await page.evaluate(()=>Lampa.Player.playdata()?.url));}
+        }
+        if(ok&&name==='playback-return'){await page.evaluate(()=>Lampa.Player.close());await wait(250);const s=await capture();check('return-state',s.active==='flick'&&s.items.length===initial.items.length&&s.controller==='content',s);}
+        if(name==='benchmark'){
+          if(ok)await page.evaluate(()=>Lampa.Player.close());
+          await page.evaluate(()=>Lampa.Activity.backward());await wait(150);const startWarm=performance.now();
+          await open(card());await itemReady();const warmFirst=Math.round(performance.now()-startWarm);
+          const warmOk=await play();outcome.warm={firstMs:warmFirst,playback,ok:warmOk};
+        }
+      }else if(name==='series-controls'){
+        // Real nested Select filter contract. Select by subtitles/labels discovered from current Filter data.
+        const filter=async type=>page.evaluate(type=>{
+          const f=window.testFilter;const arr=f.get('filter');const row=arr.find(x=>x.stype===type);if(!row)return null;
+          f.show('Filter','filter');return {title:row.title,items:row.items.map(x=>x.title)};
+        },type);
+        const selectFilter=async(type,label)=>{const f=await filter(type);if(!f)return false;await wait(100);if(!await choose(f.title))return false;await wait(100);return choose(label);};
+        check('choose-season2',await selectFilter('season','Season 2'),await capture());await wait(400);
+        const s=await capture();check('season2-request',calls.some(x=>x.path==='/season2'),s);
+        check('choose-other-voice',await selectFilter('voice','Other'),await capture());await wait(400);
+        check('voice-request',calls.some(x=>x.path==='/season2other'),await capture());
+        const ok=await play(1);check('episode2-other',ok&&playback.episode===2&&playback.voice==='Other',playback);
+      }
+    }
+    outcome.final=await capture();
+  }catch(e){outcome.harnessError=e.stack||e.message;try{outcome.final=await capture();}catch{}}
+  finally{
+    outcome={name,iteration,...outcome,firstMs:first,playback,checks,calls,errors,routeErrors};
+    // Save cold playback before overwriting for warm: check detail retains cold playback.
+    console.log('REGRESSION '+JSON.stringify(outcome));await page.close();
+  }
+  return outcome;
+}
+async function main(){
+  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--disable-gpu','--autoplay-policy=no-user-gesture-required']});
+  const results=[];
+  try{
+    const names=Object.keys(cases).filter(n=>!process.env.ONLY||process.env.ONLY.split(',').includes(n));
+    const regular=names.filter(n=>n!=='benchmark');
+    for(let i=0;i<regular.length;i+=3)results.push(...await Promise.all(regular.slice(i,i+3).map(n=>run(browser,n,cases[n]))));
+    if(names.includes('benchmark'))for(let i=0;i<Number(process.env.BENCH_N||5);i++)results.push(await run(browser,'benchmark',cases.benchmark,i));
+  }finally{await browser.close();}
+  const summary={scenarios:results.length,checks:results.flatMap(x=>x.checks).length,targetFailures:results.flatMap(x=>x.checks).filter(x=>x.status==='TARGET_FAIL').length,harnessErrors:results.filter(x=>x.harnessError||x.routeErrors.length).length,uncaught:results.reduce((a,x)=>a+x.errors.length,0)};
+  console.log('REGRESSION_SUMMARY '+JSON.stringify(summary));
+  if(summary.harnessErrors||summary.uncaught||(process.env.STRICT==='1'&&summary.targetFailures))process.exitCode=1;
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});
