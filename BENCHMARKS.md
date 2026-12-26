@@ -239,3 +239,21 @@ CDP Performance.getMetrics snapshots after advancing video, includes Lampa, plug
 | external target | 60 | 1 / 1 / 1 | launch entries present, native A moving video 201 ms |
 
 UI assertion failures 0/11 в source-ui (не гарантирует физический focus), необработанных browser exceptions 0. Ни одна synthetic latency не является real provider performance. Search completion / точный first decoded frame / физический focus/resume / real after-start decoder failure / CPU/RSS и сравнительный live baseline — UNTESTED. Исходные данные предыдущих запусков сохранены выше как история диагностики, но финальные показатели — только эта таблица. Готовность к дальнейшему этапу BLOCKED, см. STATUS.md; функциональный код не изменен.
+
+## Stage 3 — reproducible build and regression parity
+
+Stage 2 baseline commit fd435cda4013467b19379e5eacd8dc253cf1a962, signature из job 160861917880. Сравниваем exact assertion names/status per scenario/iteration, count and zero harness/page/route errors, не пытаемся исправить known target failures структурным переносом. Никаких live provider calls.
+
+| Проверка | Исходный artifact / structural extract | Contract binding artifact |
+|---|---|---|
+| Байт | 92023 | 97812 |
+| SHA256 | 20f4c587170d3004df68690543e2f9f1ff420c63c4fe81fb74a984d534bf9c88 | 30d050f971cb89800e98231e65567e3bd59795b6f2ee48635c7a9bd52275733a |
+| Git blob | 8e96c4b8351f453c8ceb5bdad4d0d9417a2ce74d | 216a94147c033f9c0154264f73d1a63fec32723d |
+| Строгий ES5 local (Acorn 8.19.0) | PASS | PASS |
+| Local feasibility.cjs | 13/13 | 13/13 |
+| Domain contracts | not yet present | 8/8 |
+| Единственный output | VERIFIED | VERIFIED |
+
+Первый commit 22d1aa468a08fd01520b4453b5ae8b7574a56420, [run 52027341883](https://github.com/BadxBlood/Flick-plugin/actions/runs/52027341883), job 160865309558: BUILD exact original SHA256, CI Acorn pinned 8.15.0 PASS, 32 legacy PASS, 27 executions / 61 assertions / 11 known TARGET_FAIL / 0 harness errors / 0 pageerror, BASELINE MATCH по логу. Это доказывает неизменность устанавливаемого JS в первом переносе. Второй commit 74e03e888aa8cea2a0a8f69325a2929724d57eb4 проверяется отдельно. Не сравнивать скорость при искусственных задержках как производительность реальных источников; +6.29% размера — измеренный overhead, не измерение CPU.
+
+Второй CI run 52027654151 / job 160866288854: BUILD 97812 exact SHA256, Acorn 8.15.0 PASS, 8 contract PASS, 13 feasibility VERIFIED; 27/61 exact BASELINE MATCH, 11 known TARGET_FAIL, 0 harness errors, 0 pageerror. Job FAILED из-за нового runtime probe (timeout window.appready 30s), 32 legacy сценария были SKIPPED, не считать PASS. Runtime probe исправлен настройкой языка из старого E2E до goto и ожиданием стабилизации приложения; suite теперь всегда запускается, включая случай неудачи probe.

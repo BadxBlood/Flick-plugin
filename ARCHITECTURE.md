@@ -1,4 +1,104 @@
-# Flick — архитектура на исходной точке 0.3.0
+# Flick — архитектура Stage 3 и исторический baseline 0.3.0
+
+## Stage 3: controlled refactoring (27.12.2026)
+
+Начальный commit `fd435cda4013467b19379e5eacd8dc253cf1a962`, версия 0.3.0. Stage 1/2 остаются BLOCKED в части реального источника и физического TV; этап начат по явному поручению пользователя и ограничен структурой, моделями и диагностикой, не релиз.
+
+### ADR-03: минимальная структура и сборка
+
+Доказан браузерный стенд на модельном Lampac и независимый decode разрешенного видео вне Flick. Нет доказанной потребности в backend, CDN-прокси, новом runtime framework или искусственных адаптерах. Сохраняем один JS, одну IIFE, существующий Lampa API и Lampac. Выбираем ordered source fragments + чистые доменные функции + byte concatenation. FlickComponent остается общей lexical closure; это промежуточный физический перенос, не утверждение, что вся UI/поисковая логика уже независимо заменяема. Выделение функций по контрактам выполняется постепенно после тестирования, отдельно от поисковой политики.
+
+`src/manifest.json` — явный упорядоченный список. `src/parts/*.jsfrag` — авторитетные исходники, фрагменты могут открывать/закрывать общую scope и не являются standalone scripts. `plugin.js` — единственный устанавливаемый, коммитящийся build output. Не редактировать generated output напрямую.
+
+| Зона | Фактическое расположение и ответственность |
+|---|---|
+| Bootstrap | bootstrap-open, bootstrap-registration; IIFE, legacy Array polyfills, одноразовая регистрация |
+| Platform | activity-state, platform-lifecycle, ui-initialize; Activity, Controller, Filter, Player listener ownership |
+| Domain | domain-contracts; 8 независимых record factories, result status, adapter binding, legacy projections |
+| Adapters | config, adapter-catalog, adapter-rch-and-parse, search-discovery-and-ui, playback-resolution; Lampac, нормализация и разбор |
+| Transport | transport; Scope, request, timer, отмена callbacks; реальный abort не гарантирован |
+| Search | search-discovery-and-ui, search-execution; очередь/first result/commit, без изменения политики |
+| Playback | playback-resolution, playback-player; URL, playToken, fallback, playlist |
+| Storage | storage-and-request-params, ui-similar-and-storage, ui-render-and-platform, settings; прежние ключи, настройки и история |
+| UI | ui-format, ui-initialize, ui-similar-and-storage, ui-render-and-platform, ui-templates-and-css, ui-language; нативные события, фильтр, фокус |
+| Legacy shortcut | legacy-external-ui; сохраненный F5, не целевой адаптер и не самостоятельный поиск |
+
+22 ordered fragments (21 исходная lexical граница плюс domain fragment) — результат фактических разрывов, не 22 runtime modules. Search/playback/storage еще используют shared activity state. Это ограничение намеренно сохранено, чтобы не менять semantics до отдельной миграции.
+
+### Модели: исполняемые record factories
+
+Определены в domain-contracts.jsfrag как внутренний FlickModels, ES5, без глобального экспорта, без Lampa/DOM/сети. Проверены tests/contracts.cjs. ID opaque, непустая строка, вызывающий код обязан сохранить namespace; неизвестное значение null. Наличие модели не доказывает доступность источника.
+
+| Модель | Поля и ответственность |
+|---|---|
+| ContentIdentity | namespace, id, kind movie/series, imdbId?, kinopoiskId?, title?, year?; ID разных каталогов/типов не равны, title/year не доказательство точности |
+| Provider | id, name; логический provider/catalog label, не доказательство правообладания |
+| Server | id, baseUrl; хост, не разрешение на контент |
+| Route | id, providerId, serverId, endpoint, rch, manual; зеркала имеют свои id/serverId |
+| SearchResult | routeId, status, items, evidence; явный исход операции |
+| Episode | id, contentId, season (>=0, specials), number (>=1) |
+| AudioTrack | id, providerId, name, language?; ID scoped to provider, название озвучки не глобальный ID |
+| StreamCandidate | id, routeId, contentId, episodeId?, audioTrackId?, url?, claimedHeight?, measuredHeight?, codec?, expiresAt?; неподтвержденное качество не становится измеренным, unresolved URL может отсутствовать |
+| PlaybackSession | id, activityId, candidateId, generation; владелец, токен, выбранный поток; модель пока не заменяет playToken |
+
+Фактическая миграция Stage 3: Provider, Server и Route используются при добавлении каталога; legacyProvider/legacyRoute возвращают ровно исходные поля текущим consumers (legacy route.id = providerId, server = baseUrl). Не заменяем мутабельную route/socket/connection ссылку или dedup map. Canonical route.id=endpoint для текущего каталога, не глобальный ID media. Остальные модели реализованы и протестированы как domain contracts, но **не подключены к legacy search/playback data flow**. Это намеренный барьер, чтобы не смешать перенос с коррекцией F2/F3/F4/F6/F10/F11.
+
+### Контракты адаптера
+
+bindAdapter(id, operations, resultContract) возвращает ссылки на реальные функции и явные boolean capabilities. Неподдерживаемая операция отсутствует, флаг false, не empty mock. Целевой normalized контракт: scope + identity / route / result (по стадии), SearchResult или для resolution/validation соответствующий StreamCandidate и SearchResult; scope.cancelled приводит к cancelled, error taxonomy сохраняется. Объединенная операция может вернуть варианты сразу; повторный enumeration не обязателен. Реальный Lampac в данном этапе имеет resultContract: legacy-v0.3, без ложной нормализации.
+
+| Операция | Legacy binding сейчас | Capability | Граница |
+|---|---|---|---|
+| discovery | discover(server) + внутренний directory(server) | true | существующие events/ID/poll; обнаруженный маршрут не значит, что видео существует |
+| enumeration | readRoute(job,url,depth) | true | inert HTML, navigation, рекурсия; часть ответов уже содержит play URL |
+| resolution | resolveFile(file) | true | direct play возвращает file, call разрешает URL; новых запросов нет |
+| validation | отсутствует | false | label сортировка и URL allowlist не доказывают resolution, codec, право, playable |
+
+hosts.forEach(adapter.discovery), adapter.enumeration(...), adapter.resolution(...) вызывают тот же код, с прежними аргументами. Условия/таймеры, число запросов, recovery, сортировка, HTML parsing сохранены. Для будущих источников требуется реальный разрешенный API и доказательство возможности, а не запись названия в реестр.
+
+### Статусы результатов
+
+Исполняемый конструктор SearchResult допускает строго: pending, available, not_found, timeout, network_error, access_denied, restricted, invalid_response, parse_error, identity_mismatch, unsupported, cancelled, playback_error. available требует непустого items; во всех остальных статусах items пустой, но status различает причины. not_found требует evidence=explicit_absence; вызывающий адаптер обязан доказать семантику ответа, флаг сам по себе не доказательство. access/restricted никогда не обходятся; invalid_response (структура протокола), parse_error (разбор), identity_mismatch (достоверно другая запись) отдельны. Неизвестный результат не исчезает как not_found; cancelled не изменяет state.
+
+Реальные legacy request/readRoute все еще теряют причину и присваивают empty (F3). Stage 3 не исправляет это и не выдает новый конструктор за внедренную классификацию в UI. Условие следующей миграции — тесты, где ошибка и отсутствие различаются на подтвержденном контракте источника.
+
+### Жизненные циклы и ownership
+
+| Lifecycle | Активная реализация | Инвариант / граница |
+|---|---|---|
+| Lampa activity | owner, destroyed, active() | только текущая component activity; destroy закрывает scopes/listeners, физический focus еще не доказан |
+| Discovery | discovery Scope, pending, serverIds | одна card activity; callback закрытой discovery не должен менять результат; underlying network может продолжаться (F8) |
+| Search | search object identity, run.jobs scopes, stopSearch/accept | только matching run, guard destroyed; сохранили два jobs/first result, F2 |
+| Manual selection | begin(wanted,only,direct) закрывает прежний search/activeScope/playback, увеличивает playToken | новая search session, отдельная независимая state machine пока не введена |
+| Enumeration | job.scope, visited | belongs to run, direct navigation использует тот же readRoute; scope closed guard |
+| Playback/resolution | playback Scope, playToken, active(), destroyed, entry.flickOwner | только matching token и active; URL validation не decoded playback |
+| Recovery | recovering, badMedia, wanted season/episode/voice, work identity | error callback проверяет active/current/playdata; close cancels recovery; точность resume и реальные decoder failures UNTESTED |
+
+PlaybackSession предложен для последующего постепенного переноса с сохранением generation guard. Scope не обещает физическую HTTP отмену; нельзя утверждать, что все операции уже независимы или что все stale callbacks исключены на физических TV.
+
+### Воспроизводимая сборка и проверки
+
+```sh
+node scripts/build.cjs
+node scripts/build.cjs --check
+npm install --no-save --package-lock=false acorn@8.15.0
+REQUIRE_PINNED_ACORN=1 node scripts/check-es5.cjs
+node tests/contracts.cjs
+node tests/feasibility.cjs
+```
+
+Сборка использует Node fs/path/crypto, без npm deps, timestamp, minification, remote code, eval, new Function или внешней сети. ES5 grammar — отдельный Acorn 8.15.0 в CI; локальный offline diagnostic допускает bundled parser Node (версия логируется, не равна pinned CI). Browser/runtime tests требуют только dev/test dependencies из закрепленных версий CI. tests/runtime-capabilities.cjs проверяет required APIs на реальной pinned Lampa 3.5.5 и Chromium, отдельно conditional APIs и canPlayType hints. tests/tv-probe.html сохраняется для физических устройств. Не добавлено новых полифиллов и не меняли существующие Array.find/findIndex; F7 остается неподтвержденным на старом hardware. ES5 грамматика не гарантирует Promise, URL, template.content, WebSocket, Object.assign, Lampa, jQuery, Navigator, кодеки. Runtime probe не выполняется при обычной загрузке plugin и не меняет поведение.
+
+CI scripts/compare-baseline.cjs сверяет точные identities/outcomes 61 assertions с наблюденной Stage 2 signature на финальном run 52026280365: 50 PASS / 11 TARGET_FAIL, отсутствие errors. Новые failures, отсутствующий сценарий, duplicate, изменившийся known outcome — ошибка controlled refactor. Historical 32 suite сохраняется только пока политика не меняется. При будущей функциональной работе заменить устаревшие B assertions и frozen baseline gate документированными target acceptance tests, не ослаблять их для зеленого CI.
+
+### Установочный артефакт и откат
+
+Рабочая ветка, один plugin.js; не публиковать в main до отдельной приёмки. Не меняем 0.3.0, нет заявления о продуктовой новой версии. Для воспроизведения исходного бандла: checkout commit 22d1aa468a08fd01520b4453b5ae8b7574a56420 в отдельную ветку/worktree, build --check; исходный blob 8e96c4b8351f453c8ceb5bdad4d0d9417a2ce74d. Не перезаписывать main и не делать force-push.
+
+---
+
+## Исторический аудит (Stage 1, сохраняется для сравнения)
+
 
 Аудит 27.12.2026. Исходная рабочая ветка `work/flick-engineering-baseline`, SHA `ed281e14b45c591df0345ac312ca5e03bacb452d`; код соответствует `main` `f9278746dad60c7e14afb823c779da67bc88061a`. Это описание фактической реализации и ограничений, не план рефакторинга. Обозначения: VERIFIED — эксперимент; DOCUMENTED — документ или статически проверенный исходник (не запуск); ASSUMED — гипотеза/оценка; FAILED — конкретная проверка не удалась; UNTESTED — не проверено. Подробнее в STATUS.md и BENCHMARKS.md.
 

@@ -17,7 +17,10 @@ async function main(){
       if(f.startsWith(root+path.sep)&&fs.existsSync(f)&&/\.(js|html|css)$/.test(f))return r.fulfill({path:f});
       return r.abort();
     });
+    // Same deterministic initial language used by the passing Lampa E2E fixtures.
+    await page.addInitScript(()=>{localStorage.language='ru';});
     await page.goto('https://lampa.test/');await page.waitForFunction(()=>window.appready);
+    await new Promise(resolve=>setTimeout(resolve,1200));
     const probe=()=>page.evaluate(function(){
       var report={required:{},conditional:{},hints:{},ua:navigator.userAgent};
       function check(group,key,fn){try{report[group][key]=!!fn();}catch(e){report[group][key]=false;}}

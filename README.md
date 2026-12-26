@@ -69,3 +69,17 @@ ffmpeg -f lavfi -i testsrc2=size=320x180:rate=15 -t 10 -an -c:v libvpx /tmp/flic
 node --check plugin.js
 LAMPA_DIR=/tmp/flick-lampa TEST_VIDEO=/tmp/flick-test.webm node tests/lampa.cjs
 ```
+
+## Сборка из исходников (рабочая audit-ветка)
+
+plugin.js — единственный устанавливаемый бандл. Исходники в src/parts, порядок в src/manifest.json. Фрагменты сохраняют общий lexical scope и не устанавливаются по отдельности. Не редактировать generated plugin.js напрямую.
+
+```sh
+node scripts/build.cjs
+node scripts/build.cjs --check
+npm install --no-save --package-lock=false acorn@8.15.0
+REQUIRE_PINNED_ACORN=1 node scripts/check-es5.cjs
+node tests/contracts.cjs
+```
+
+Сборка без npm-зависимостей; Acorn — отдельная проверка ES5; браузерный стенд в workflow. Состояние требований и границы переходной архитектуры — ARCHITECTURE.md / STATUS.md / BENCHMARKS.md. Audit-ветка не является релизом.

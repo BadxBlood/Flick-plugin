@@ -62,3 +62,7 @@ Baseline mode печатает отдельные `TARGET_FAIL` (не PASS), п�
 ## Финальный результат
 
 Run [52026280365](https://github.com/BadxBlood/Flick-plugin/actions/runs/52026280365), 32/32 original, 22 уникальных target probes и 5 benchmark repeats, 50 PASS / 11 TARGET_FAIL / 0 harness errors / 0 pageerror. Cold/warm 5/5 каждый после исправления scope test click; прежнее подозрение F14 закрыто как ошибка измерителя. Неосуществленные проверки как D/UNTESTED указаны выше. Достоверные измерения в BENCHMARKS.md, дефекты в STATUS.md.
+
+## Stage 3 frozen parity gate
+
+tests/stage2-signature.json извлечен из фактического финального Stage 2 browser log job 160861917880. scripts/compare-baseline.cjs проверяет все 61 identity/status и 27 executions, включая 11 known TARGET_FAIL и ноль harness/page/route errors. Historical B tests не являются будущими product requirements, но в контролируемом переносе все старые 32 остаются как guard неизменности. После утвержденной смены политики раздельно заменить B assertions целевыми и убрать exact frozen failure signature как production acceptance gate. tests/contracts.cjs — восемь проверок pure моделей и binding. tests/runtime-capabilities.cjs — отдельная проверка runtime API pinned Lampa/Chromium, не физический TV.

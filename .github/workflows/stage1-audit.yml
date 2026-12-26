@@ -63,6 +63,7 @@ jobs:
           node tests/feasibility.cjs
           node tests/runtime-capabilities.cjs
       - name: Run existing 32 scenarios without modifications
+        if: always()
         env:
           LAMPA_DIR: ${{ github.workspace }}/.audit-lampa
           TEST_VIDEO: /tmp/flick-audit-test.webm
