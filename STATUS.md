@@ -1,4 +1,6 @@
-# Flick — Stage 1: Technical Feasibility Audit
+# Flick — текущий статус аудита
+
+## Stage 1: Technical Feasibility Audit
 
 Дата: 27.12.2026. **BLOCKED**: статический аудит, 32/32 браузерных E2E в настоящей Lampa на Chromium и независимый эксперимент с открытым видео завершены; физические TV и полный цикл разрешенного поставщика внутри Flick не проверены. Не рефакторить, не принимать это за PASS продукта.
 
@@ -154,3 +156,25 @@ CI run 52025194604 / job 160858469432. 32/32 старых PASS (лог пров�
 Остальные подтвержденные границы: повторные 3 открытия, 3 закрытия, выбор B/A, двойное быстрое открытие в source-ui — 11/11 утверждений PASS, но проверены DOM entries и Controller, не реальная видимость overlay и физический D-pad. Финальный snapshot имеет controller content, focus=0 для .flick-item.focus; это не доказывает потерю общего фокуса (фокус может быть на другом selector). Конкретное подвисание кнопки не воспроизведено в данном тесте. switch-card (late answer/exit/reopen) 3/3 PASS. Reload: одна кнопка после повторного script load. Playback return: список и controller восстановлены; позиция не измерялась. Начальный 404 → B реально движется. После старта: инъекция fatal callback → новый URL B и запрос медиа; именно advancing time резерва не измерено в этом сценарии. Сезон 2, voice Other, episode 2 воспроизвелись; fallback сохранил S2E3 Studio, проигнорировал высокое качество другой серии/voice.
 
 В первом benchmark ошибочно наблюдался старый DOM при reopen: warm first 15–19 ms раньше, чем новый ответ примерно +100 ms, ни одного второго media request. Warm метрики признаны невалидными, не записывать это как подтвержденный дефект. В исправленном только тестовом коде отмечается старый DOM, ожидается другая активность, новая выдача и новый route response. Второй прогон также добавляет target проверки directory и external. 
+
+### Второй фактический прогон
+
+[CI run 52025751882](https://github.com/BadxBlood/Flick-plugin/actions/runs/52025751882) / job 160860209174, commit `c2e2e6b2c423885a3664f1487fc7f25e1c38924b`: старый E2E 32/32, 27 executions (22 уникальных + 5 benchmark repeats), 61 утверждение, 45 PASS, 16 TARGET_FAIL, 0 ошибок стенда, 0 pageerror, 0 route errors. Повторены все 9 первоначальных TARGET_FAIL. Две новые проверки подтвердили F1 и F5; пять новых TARGET_FAIL — повторный запуск после закрытия/выхода/возврата в ту же карточку.
+
+| Дефект | Приоритет | Доказательство второго run |
+|---|---|---|
+| F1 | P0 VERIFIED | directory-target: A в каталоге и доступен в fixture, 1080p, но не запрошен; B 720p показан, A остался «Поиск вручную · наличие не проверено». |
+| F5 | P0 VERIFIED (mock manifests) | external-target: в основной выдаче launch entries «Открыть в online_mod», «Открыть в cinema»; собственный A успешно воспроизведен. Сторонний код не запускался. Старые mod/external тесты подтверждают dispatch через fixture. Named MOD специальная ветка отдельно не проверена новым target; direct launch forbidden by AGENTS. |
+| F14 | P1 OBSERVED / root cause UNCONFIRMED | 5/5 новый результат после отката/возврата в ту же карточку, затем 0/5 повторных запусков; 6.5s timeout, без нового media request. В первом run был stale DOM; во втором проверены новая выдача и новый route response, но клик еще глобальный. Не объявлять root cause в production до проверки click target активного компонента. |
+
+Следующая дополнительная проверка в test commit `0f16a027ee8ce855d728f13e58051a337351827e`: все play clicks scoped к `Lampa.Activity.active().activity.render()`, warm clicks только fresh element; сохраняются подробности target, открытый Player, media state при timeout, CDP heap. Изменения только в tests/regression.cjs.
+
+### Финальный проверенный прогон Stage 2 / решение по F14
+
+[CI run 52026280365](https://github.com/BadxBlood/Flick-plugin/actions/runs/52026280365) / job 160861917880, commit `0f16a027ee8ce855d728f13e58051a337351827e`. По фактическому логу: 32/32 legacy PASS, 27 executions (22 уникальных сценария + 5 benchmark repeats), 61 target assertion: **50 PASS / 11 TARGET_FAIL**, 0 harness errors, 0 pageerror, 0 route errors. 11 нарушений повторены, соответствуют F1/F2/F3/F4/F5/F6. F14 **снят как неподтвержденный продуктовый дефект**: после scoping playback trigger к active component и fresh node все 5/5 warm воспроизведены и получен новый media request. До этого глобальный selector выбирал потенциально неактивный DOM; изменен только harness, не plugin.js. Ни одного исправления продукта не заявлено.
+
+Подтверждено на контролируемых fixture: F1, F2, F3, F4, F5, F6; P0/P1 приоритеты выше. F3 при blank HTML: fixture имеет известную истину, но реальный интерфейс не доказывает absence. F7/F8 изолированные runtime/helper/mocked результаты предыдущего этапа остаются ограниченными. F9 (физический focus, подвисание источника), F10 (точность resume и реальный decoder failure после старта), F11 (коллизия состояния), F8 (утечка памяти) — ASSUMED или UNTESTED в заявленных границах. P3 не подтверждены. Heap snapshot не измеряет leak.
+
+Результаты 5 cold/5 warm, метрики, request counts, 3 размеченных recall cases и precision negative example — BENCHMARKS.md. Матрица [TEST_COVERAGE.md](TEST_COVERAGE.md) отражает A/B/C/D, named MOD и реальные физические focus/позиция остаются отдельными пробелами. Старые B-тесты документированно исторические, новые target checks намеренно фиксируют FAIL. Никаких изменений main, plugin.js, servers.json и tests/lampa.cjs; новый workflow продолжает проверять старый точный blob. Перед началом будущего production refactor заменить устаревшие исторические assertions соответствующими полными target acceptance tests и изменить pinned baseline gate в отдельном этапе.
+
+**Итог Stage 2:** диагностический стенд PASS (все запуски выполнены, нет ошибок стенда); целевой контракт текущего Flick FAIL (11 утверждений, 6 групп дефектов); готовность к следующему этапу **BLOCKED**. Не считать 11 TARGET_FAIL препятствием, требующим их исправления *на этапе 2*: они являются ожидаемыми доказательствами для будущей работы. Причина gate — незакрытые Stage 1 реальные поставщики внутри Flick, физические TV, а также неполное покрытие действительного focus/resume и post-start media failure, отсутствие независимой метрики полного search completion. Сравнение конкурентов UNTESTED при несопоставимых разрешенных данных. Рефакторинг не начат; следующие этапы не запускаются автоматически.

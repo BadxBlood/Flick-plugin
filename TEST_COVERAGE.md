@@ -58,3 +58,7 @@ LAMPA_DIR=/tmp/flick-lampa TEST_VIDEO=/tmp/flick-audit-test.webm BENCH_N=5 node 
 ```
 
 Baseline mode печатает отдельные `TARGET_FAIL` (не PASS), падает при ошибках стенда/необработанных исключениях. STRICT=1 падает также при TARGET_FAIL. Все внешние маршруты в Chromium перехватываются, видео — generated silent VP8 fixture, никакие third-party scripts не исполняются. Измерения на синтетической выборке не эквивалентны реальному продукту.
+
+## Финальный результат
+
+Run [52026280365](https://github.com/BadxBlood/Flick-plugin/actions/runs/52026280365), 32/32 original, 22 уникальных target probes и 5 benchmark repeats, 50 PASS / 11 TARGET_FAIL / 0 harness errors / 0 pageerror. Cold/warm 5/5 каждый после исправления scope test click; прежнее подозрение F14 закрыто как ошибка измерителя. Неосуществленные проверки как D/UNTESTED указаны выше. Достоверные измерения в BENCHMARKS.md, дефекты в STATUS.md.

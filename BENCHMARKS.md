@@ -186,3 +186,56 @@ python3 -m http.server 8765 --bind LAN_IP --directory "$dir"
 | source UI | 76 | 2 / 4 / 0 | 11 assertions PASS, физический focus UNTESTED |
 
 Холодный benchmark, n=5: first observable (ms) 212,216,210,212,215, p50=212; advancing proxy 182,180,186,185,175, p50=182; 5/5 cold успешных. p95 не вычислен. Warm измерение первого прогона INVALID (пойман прежний DOM, 15–19 ms до нового ответа; нет второго запроса media). Не считать 0/5 warm реальным дефектом. Второе исполнение тестирует исправленный диагностический метод. Search completion, CPU/RSS/heap и физические TV не измерены. 
+
+### Второй CI run 52025751882
+
+Commit `c2e2e6b2c423885a3664f1487fc7f25e1c38924b`, job 160860209174. 32/32 original, 27 executions, 61 assertion (45 PASS, 16 TARGET_FAIL). Ошибок стенда/uncaught/route errors — 0. 53 discovery + 56 route + 17 media = 126 запросов fixture. В race 720/1080/2160 запросы к A/B, C не проверен (первый прогон проверял A/C: discovery порядок влиял на состав jobs). Видимая recall 1/3, unknown→1080 recall 1/2, 480→720 recall 1/2. wrong-title precision 0/1.
+
+| Метрика benchmark (n=5) | Cold fresh browser context | Warm same context / reopen |
+|---|---|---|
+| First result, ms samples | 212, 211, 210, 215, 215 | 124, 125, 124, 123, 128 |
+| p50 first result | 212 | 124 |
+| Advancing video proxy, ms | 178, 186, 188, 182, 186 | 0/5 successes, timeout 6500 each |
+| p50 advancing proxy | 186 | не определен |
+| Запросы discovery/route/media на запуск | 1/1/1 | 1/1/0 |
+| Успех воспроизведения | 5/5 | 0/5 |
+| p95 | n=5 недостаточно | n=5 недостаточно |
+
+Warm first result во втором run валиден по новому DOM и route response. Не утверждать, что warm playback failure доказан на физических устройствах: пока click глобальный, подтвержденное наблюдение в стенде, причина требует уточнения. Следующая версия диагностического кода использует active component root и собирает состояние Player/Video при timeout. 
+
+### Финальный валидный baseline — CI run 52026280365
+
+Commit `0f16a027ee8ce855d728f13e58051a337351827e`, job 160861917880. 32/32 original PASS, 27 executions, 61 assertion: 50 PASS / 11 TARGET_FAIL, 0 harness errors, 0 uncaught, 0 route errors. Discovery 53 + route 56 + media 22 = 131 fixture requests total. Исправлен исключительно селектор в harness: клик scoped к активному component render, warm исключает прежние узлы; все 10 benchmark playback подтвердили advancing time, первичные warm failures больше не воспроизводятся и не считаются дефектом плагина.
+
+| Показатель (n=5 в каждом режиме) | Cold fresh context | Warm previous app state, reopen |
+|---|---|---|
+| First result samples, ms | 228, 226, 230, 224, 225 | 142, 125, 133, 139, 131 |
+| p50 first result, ms | 226 | 133 |
+| Advancing-video proxy samples, ms | 197, 185, 189, 201, 192 | 188, 193, 186, 177, 174 |
+| p50 advancing-video proxy, ms | 192 | 186 |
+| Successful play | 5/5 | 5/5 |
+| Discovery / route / media per attempt | 1 / 1 / 1 | 1 / 1 / 1 |
+| p95 | UNTESTED — n=5 | UNTESTED — n=5 |
+| JSHeapUsedSize bytes | 11434196, 11408116, 11376056, 11609324, 11529976 | 12283104, 12291592, 12225140, 7614020, 12378304 |
+| p50 JSHeapUsedSize bytes | 11434196 | 12283104 |
+
+CDP Performance.getMetrics snapshots after advancing video, includes Lampa, plugin, test browser context; no forced GC, variation includes normal GC (one warm ~7.6 MB). Это не RSS, CPU, peak или retained heap/leak. Warm означает сохраненный app state и тот же browser context, а не HTTP cache, поскольку Playwright route перехватывает сеть.
+
+| Последний прогон (размеченные fixtures) | First observable ms | Discovery / route / media | Evidence |
+|---|---:|---|---|
+| 720 → 1080 → 2160 | 155 | 3 / 2 / 0 | 720p, видимая recall 1/3 |
+| unknown → 1080 | 110 | 2 / 2 / 0 | unknown, recall 1/2 |
+| 480 → 720 | 361 | 2 / 2 / 0 | 720p, recall 1/2 |
+| directory-target | 406 | 3 / 1 / 0 | применимый manual-only A не запрошен |
+| wrong title/year | 96 | 2 / 2 / 0 | precision 0/1 |
+| declared 2160p | 103 | 1 / 1 / 1 | actual 180p, advancing proxy 213 ms |
+| changed format | 388 | 2 / 2 / 0 | B найден, A misclassified |
+| one error | 334 | 2 / 2 / 0 | B найден, A misclassified |
+| timeout/empty | 5903 | 3 / 3 / 0 | empty screen, три одинаковые причины |
+| source UI | 106 | 2 / 4 / 0 | 11/11 assertions PASS |
+| startup failure | 103 | 2 / 3 / 3 | B advancing proxy 572 ms |
+| exact fallback | 101 | 2 / 3 / 3 | S2E3 Studio advancing proxy 560 ms |
+| season/voice episode | 83 | 1 / 4 / 1 | S2E2 Other advancing proxy 203 ms |
+| external target | 60 | 1 / 1 / 1 | launch entries present, native A moving video 201 ms |
+
+UI assertion failures 0/11 в source-ui (не гарантирует физический focus), необработанных browser exceptions 0. Ни одна synthetic latency не является real provider performance. Search completion / точный first decoded frame / физический focus/resume / real after-start decoder failure / CPU/RSS и сравнительный live baseline — UNTESTED. Исходные данные предыдущих запусков сохранены выше как история диагностики, но финальные показатели — только эта таблица. Готовность к дальнейшему этапу BLOCKED, см. STATUS.md; функциональный код не изменен.
