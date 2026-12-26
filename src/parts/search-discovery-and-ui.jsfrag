@@ -1,0 +1,104 @@
+    function manualOnly(id) {
+      return sources[id].routes.every(function (route) { return route.manual; });
+    }
+
+    function sourceStatus(id) {
+      var routes = sources[id].routes;
+      if (routes.some(function (r) { return !r.manual && !statusByRoute[r.url]; })) return '';
+      if (routes.some(function (r) { return r.manual && !statusByRoute[r.url]; })) return tr('manual');
+      return tr(routes.some(function (r) { return statusByRoute[r.url] === 'blocked'; }) ? 'blocked' : 'unavailable');
+    }
+    var didRespond = false, autoItem = null, playToken = 0;
+    var badMedia = Object.create(null);
+    var marked;
+
+    function active() {
+      return !destroyed && Lampa.Activity.active().activity === self.activity;
+    }
+
+    function updateSources() {
+      var ids = Object.keys(sources);
+      filter_sources = ids.filter(function (id) { return !manualOnly(id); }).concat(ids.filter(manualOnly));
+      var alternatives = Object.create(null), extra = extensions(alternatives);
+      filter.set('sort', filter_sources.map(function (id) {
+        return { title: sources[id].name, source: id, manual: manualOnly(id), subtitle: sourceStatus(id),
+          selected: id === balanser, mod: alternatives[id] };
+      }).concat(extra));
+      var name = sources[balanser] ? sources[balanser].name : requestedName;
+      filter.chosen('sort', name ? [name] : []);
+    }
+
+    // The short events query lists providers. Only a separate title lookup may
+    // promote one of these routes into automatic search and playback recovery.
+    function directory(server) {
+      var serial = object.movie.name ? 1 : 0;
+      var id = kp || serverIds[server];
+      var path = server + '/lite/events?life=true&' + (id ? 'kinopoisk_id=' + id + '&' : '') + 'serial=' + serial;
+      function list(body) {
+        if (discovery.closed) return;
+        var rows = parseJson(body);
+        if (!Array.isArray(rows)) return;
+        pool.add(server, rows.filter(function (r) {
+          return r && /^\/lite\/[a-z0-9_-]+$/i.test((apiUrl(r.url, server) || '').slice(server.length));
+        }), true);
+        updateSources();
+        if (search && search.only) pump();
+      }
+      request(discovery, path, 3800).then(list, function () {});
+    }
+
+    function discover(server) {
+      var until, polls = 0;
+      pending++;
+      if (server === WTCH) wtchPending = true;
+      function done() {
+        if (server === WTCH) wtchPending = false;
+        pending--;
+        pump();
+      }
+      function ask(key) {
+        if (discovery.closed) return;
+        var path = key ? 'lifeevents?memkey=' + encodeURIComponent(key) : 'lite/events?life=true';
+        request(discovery, self.requestParams(server + '/' + path, server), Math.min(5500, Math.max(100, until - Date.now())))
+          .then(function (body) {
+            if (discovery.closed) return;
+            var data = parseJson(body);
+            if (!data || data.accsdb) return done();
+            if (data.life && data.memkey && !key) return ask(data.memkey);
+            var rows = Array.isArray(data) ? data : data.online;
+            if (!Array.isArray(rows)) return done();
+            didRespond = true;
+            pool.add(server, rows);
+            updateSources();
+            if (key && !data.ready && ++polls < 9 && Date.now() < until) {
+              var timer = setTimeout(function () { ask(key); }, 850);
+              discovery.keep(function () { clearTimeout(timer); });
+              pump();
+            } else done();
+          }, done);
+      }
+      function start(body) {
+        if (discovery.closed) return;
+        var ids = parseJson(body);
+        if (ids && !ids.accsdb && (!imdb || !ids.imdb_id || ids.imdb_id === imdb)) {
+          if (/^[1-9]\d{0,11}$/.test(ids.kinopoisk_id)) serverIds[server] = String(ids.kinopoisk_id);
+        }
+        if (!custom.trim() && server === DEFAULT_SERVERS[0]) {
+          resolving = false;
+          directory(server);
+          if (search && search.only) pump();
+        }
+        until = Date.now() + 10500;
+        ask('');
+      }
+      // The fast default HTTPS mirror also resolves TMDB -> KP for z01.
+      // Never reuse a result from a plaintext server on a different host.
+      if (!kp && !custom.trim() && server !== DEFAULT_SERVERS[1] &&
+          (imdb || (object.movie.source === 'tmdb' && /^\d+$/.test(object.movie.id)))) {
+        var resolver = server === DEFAULT_SERVERS[0] ? DEFAULT_SERVERS[1] : server;
+        var path = resolver + '/externalids?id=' + encodeURIComponent(object.movie.id) + '&serial=' + (object.movie.name ? 1 : 0);
+        if (imdb) path += '&imdb_id=' + encodeURIComponent(imdb);
+        request(discovery, path, 2300).then(start, function () { start(); });
+      } else start();
+    }
+

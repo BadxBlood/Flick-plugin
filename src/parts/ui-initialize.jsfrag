@@ -1,0 +1,58 @@
+    // --- Initialize ---
+    this.initialize = function () {
+      var _this = this;
+      this.loading(true);
+
+      filter.onSearch = function (value) {
+        clarificationAdd(value);
+        Lampa.Activity.replace({ search: value, clarification: true, similar: true });
+      };
+      filter.onBack = function () { _this.start(); };
+      filter.render().find('.filter--search').appendTo(filter.render().find('.torrent-filter'));
+
+      filter.onSelect = function (type, a, b) {
+        if (type === 'filter') {
+          if (a.reset) {
+            clarificationDelete();
+            _this.replaceChoice({ season: 0, voice: 0, voice_url: '', voice_name: '' });
+            setTimeout(function () { Lampa.Select.close(); Lampa.Activity.replace({ clarification: 0, similar: 0 }); }, 10);
+
+          } else {
+            var chosen = filter_find[a.stype][b.index];
+            var choice = _this.getChoice();
+            choice[a.stype] = b.index;
+            if (a.stype === 'voice') choice.voice_name = chosen.text;
+            _this.saveChoice(choice);
+            setTimeout(Lampa.Select.close, 10);
+            begin({ voice: choice.voice_name }, balanser, chosen.url);
+          }
+        } else if (type === 'sort') {
+          Lampa.Select.close();
+          if (a.launch) {
+            if (recovering) { stopSearch(); finishRecovery(); }
+            updateSources();
+            try { a.launch(); } catch (e) { Lampa.Noty.show(tr('unavailable')); }
+            return;
+          }
+          if (manualOnly(a.source) && (a.mod || (allowHttp && hosts.indexOf(WTCH) < 0 && WTCH_CHOICES[a.source]))) {
+            updateSources();
+            return chooseRoute(a.source, a.mod);
+          }
+          var old = _this.getChoice();
+          begin({ voice: old.voice_name }, a.source);
+        }
+      };
+
+      if (filter.addButtonBack) filter.addButtonBack();
+      filter.render().find('.filter--sort span').text(Lampa.Lang.translate('flick_source'));
+      scroll.body().addClass('torrent-list');
+      files.appendFiles(scroll.render());
+      files.appendHead(filter.render());
+      scroll.minus(files.render().find('.explorer__files-head'));
+      scroll.body().append(Lampa.Template.get('flick_loading', {}));
+      Lampa.Controller.enable('content');
+      this.loading(false);
+
+      startDiscovery();
+    };
+

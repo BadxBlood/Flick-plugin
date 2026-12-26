@@ -1,0 +1,48 @@
+    // --- Lifecycle ---
+    this.create  = function () { return this.render(); };
+    this.render  = function () { return files.render(); };
+    this.back    = function () { Lampa.Activity.backward(); };
+    this.pause   = function () {};
+    this.stop    = function () {};
+
+    this.start = function () {
+      if (Lampa.Activity.active().activity !== this.activity) return;
+      if (!initialized) { initialized = true; this.initialize(); }
+      Lampa.Background.immediately(Lampa.Utils.cardImgBackgroundBlur(object.movie));
+      Lampa.Controller.add('content', {
+        toggle: function () {
+          Lampa.Controller.collectionSet(scroll.render(), files.render());
+          Lampa.Controller.collectionFocus(last || false, scroll.render());
+        },
+        up:    function () { Navigator.canmove('up') ? Navigator.move('up') : Lampa.Controller.toggle('head'); },
+        down:  function () { Navigator.move('down'); },
+        right: function () { Navigator.canmove('right') ? Navigator.move('right') : filter.show(Lampa.Lang.translate('title_filter'), 'filter'); },
+        left:  function () { Navigator.canmove('left') ? Navigator.move('left') : Lampa.Controller.toggle('menu'); },
+        back:  this.back.bind(this)
+      });
+      Lampa.Controller.toggle('content');
+    };
+
+    this.destroy = function () {
+
+      destroyed = true;
+      playToken++;
+      stopSearch();
+      discovery.close();
+      if (cancelMod) cancelMod();
+      if (activeScope) activeScope.close();
+      if (playback) playback.close();
+      Lampa.Player.listener.remove('close', cancelRecovery);
+      Lampa.PlayerVideo.listener.remove('canplay', onPlayable);
+      this.clearImages();
+      files.destroy();
+      scroll.destroy();
+    };
+
+    function onPlayable() {
+      var playing = Lampa.Player.playdata();
+      if (playing && playing.flickOwner === owner && active()) rememberSource(playing);
+    }
+    Lampa.Player.listener.follow('close', cancelRecovery);
+    Lampa.PlayerVideo.listener.follow('canplay', onPlayable);
+  }

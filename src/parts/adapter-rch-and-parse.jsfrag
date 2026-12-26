@@ -1,0 +1,104 @@
+  function clientType() {
+    return Lampa.Platform.is('android') ? 'apk' : Lampa.Platform.is('tizen') ? 'cors' : 'web';
+  }
+
+  // Scoped RCH handshake. No downloaded scripts, arbitrary device requests or remote code.
+  function register(scope, route, address) {
+    return new Promise(function (resolve, reject) {
+      var base = route.server.replace(/^https:/, 'wss:');
+      if (plainServer(route.server) || scope.closed || !address || address !== base + '/nws') return reject();
+      var id = Lampa.Utils.uid(32).toLowerCase();
+      var socket = new WebSocket(address + '?id=' + id + '&ver=1');
+      var timer = setTimeout(close, 3500), ready = false;
+      function close() {
+        clearTimeout(timer);
+        socket.onmessage = socket.onerror = socket.onclose = null;
+        scope.release(close);
+        try { socket.close(); } catch (e) {}
+        if (route.socket === socket) { route.socket = null; route.connection = ''; }
+        reject();
+      }
+      scope.keep(close);
+      socket.onclose = socket.onerror = close;
+      socket.onmessage = function (event) {
+        var msg = parseJson(event.data);
+        if (!msg || scope.closed) return;
+        if (msg.method === 'Connected') {
+          id = (msg.args && msg.args[0]) || id;
+          socket.send(JSON.stringify({ method: 'RchRegistry', args: [{
+            version: 154, host: location.host, rchtype: clientType(), player: Lampa.Storage.field('player')
+          }] }));
+        } else if (msg.method === 'RchRegistry' && !ready) {
+          ready = true;
+          clearTimeout(timer);
+          route.socket = socket;
+          route.connection = id;
+          resolve();
+        } else if (msg.method === 'RchClient') {
+          // A provider that needs a client-side proxy must be skipped.
+          close();
+        }
+      };
+    });
+  }
+
+  function fetchPage(scope, route, url, retried) {
+    var target = apiUrl(url, route.server);
+    if (!target || scope.closed) return Promise.reject();
+    if (route.connection) target = Lampa.Utils.addUrlComponent(target, 'nws_id=' + encodeURIComponent(route.connection));
+    return request(scope, target, 5500).then(function (body) {
+      var data = parseJson(body);
+      if (data && data.accsdb) throw new Error('restricted');
+      if (!data || !data.rch) return body;
+      if (retried) throw new Error('RCH unavailable');
+      if (route.socket) route.socket.close();
+      return register(scope, route, data.nws).then(function () {
+        return fetchPage(scope, route, url, true);
+      });
+    });
+  }
+
+  // Parse inert HTML. Never insert provider markup into the application.
+  function readItems(body, route, movie) {
+    var doc = document.createElement('template');
+    doc.innerHTML = typeof body === 'string' ? body : '';
+    var blocked = false;
+    function list(selector) {
+      var result = [], seen = Object.create(null);
+      Array.prototype.forEach.call(doc.content.querySelectorAll(selector), function (node) {
+        var data = parseJson(node.getAttribute('data-json'));
+        if (!data) return;
+        if (unavailable([node.textContent, data.title, data.translate, data.msg, data.voice_name].join(' '))) {
+          blocked = true;
+          return;
+        }
+        if (!data.url) return;
+        var text = label(node.textContent || data.title);
+        var voice = label(data.voice_name || data.translate);
+        if (!voice && !movie.name && text !== movie.title && text !== data.title) voice = text;
+        if (/^(\d+p|4k|по умолчанию|неизвестно)$/i.test(voice)) voice = '';
+        var url = data.method === 'play' ? mediaUrl(data.url, route.server) : apiUrl(data.url, route.server);
+        var season = parseInt(node.getAttribute('s') || data.season, 10) || undefined;
+        var episode = parseInt(node.getAttribute('e') || data.episode, 10) || undefined;
+        var key = [url, season, episode, data.method, data.voice_name || data.translate || ''].join('|');
+        if (!url || seen[key]) return;
+        seen[key] = true;
+        var quality = qualityMap(data.quality, route.server);
+        if (!movie.name && data.method === 'play' && /^\d+p$/i.test(text) && !Object.keys(quality).length) {
+          quality[text] = url;
+          text = label(movie.title);
+        }
+        result.push({
+          url: url, method: data.method, similar: !!data.similar, text: text,
+          active: node.classList.contains('active'), season: season, episode: episode,
+          title: label(data.title || text), voice_name: voice, sourceVoice: voice,
+          quality: quality, subtitles: data.subtitles, segments: data.segments, date: label(data.date),
+          stream: mediaUrl(data.stream, route.server), year: label(data.year), details: label(data.details),
+          img: https(data.img, route.server + '/')
+        });
+      });
+      return result;
+    }
+    return { items: list('.videos__item'), buttons: list('.videos__button'), blocked: blocked };
+  }
+

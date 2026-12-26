@@ -1,0 +1,20 @@
+  function getBestQuality(quality) {
+    if (!quality || typeof quality !== 'object') return '';
+    var keys = Object.keys(quality);
+    if (!keys.length) return '';
+    // Сортируем по числу (4K > 1080 > 720 > 480)
+    keys.sort(function (a, b) {
+      return (/^4k$/i.test(b) ? 2160 : parseInt(b) || 0) - (/^4k$/i.test(a) ? 2160 : parseInt(a) || 0);
+    });
+    return keys[0];
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    try {
+      var d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    } catch (e) { return dateStr; }
+  }
+

@@ -1,0 +1,408 @@
+[
+  {
+    "name": "after-start-failure",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "advancing-video",
+        "status": "PASS"
+      },
+      {
+        "id": "fatal-boundary-injected",
+        "status": "PASS"
+      },
+      {
+        "id": "after-start-reserve",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "all-offline",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "empty-screen",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "benchmark",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "advancing-video",
+        "status": "PASS"
+      },
+      {
+        "id": "warm-advancing-video",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "benchmark",
+    "iteration": 1,
+    "checks": [
+      {
+        "id": "advancing-video",
+        "status": "PASS"
+      },
+      {
+        "id": "warm-advancing-video",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "benchmark",
+    "iteration": 2,
+    "checks": [
+      {
+        "id": "advancing-video",
+        "status": "PASS"
+      },
+      {
+        "id": "warm-advancing-video",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "benchmark",
+    "iteration": 3,
+    "checks": [
+      {
+        "id": "advancing-video",
+        "status": "PASS"
+      },
+      {
+        "id": "warm-advancing-video",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "benchmark",
+    "iteration": 4,
+    "checks": [
+      {
+        "id": "advancing-video",
+        "status": "PASS"
+      },
+      {
+        "id": "warm-advancing-video",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "changed-format",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "other-source-survives",
+        "status": "PASS"
+      },
+      {
+        "id": "not-misclassified-as-empty",
+        "status": "TARGET_FAIL"
+      }
+    ]
+  },
+  {
+    "name": "declared-vs-decoded",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "real-fixture-plays",
+        "status": "PASS"
+      },
+      {
+        "id": "quality-label-matches-decoded-height",
+        "status": "TARGET_FAIL"
+      }
+    ]
+  },
+  {
+    "name": "directory-target",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "applicable-directory-route-auto-probed",
+        "status": "TARGET_FAIL"
+      }
+    ]
+  },
+  {
+    "name": "duplicate-variant",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "deduplicate-same-url-voice",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "empty",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "empty-screen",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "empty-vs-timeout",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "empty-distinct-from-timeout",
+        "status": "TARGET_FAIL"
+      },
+      {
+        "id": "confirmed-empty-not-main",
+        "status": "TARGET_FAIL"
+      }
+    ]
+  },
+  {
+    "name": "episode-voice-fallback",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "advancing-video",
+        "status": "PASS"
+      },
+      {
+        "id": "same-episode-voice-reserve",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "external-target",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "no-third-party-launch-entries",
+        "status": "TARGET_FAIL"
+      },
+      {
+        "id": "own-playback-with-external-plugin-present",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "one-error",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "other-source-survives",
+        "status": "PASS"
+      },
+      {
+        "id": "not-misclassified-as-empty",
+        "status": "TARGET_FAIL"
+      }
+    ]
+  },
+  {
+    "name": "playback-return",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "advancing-video",
+        "status": "PASS"
+      },
+      {
+        "id": "return-state",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "race-480-720",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "best-known-quality",
+        "status": "PASS"
+      },
+      {
+        "id": "all-eligible-probed",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "race-720-1080-2160",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "best-known-quality",
+        "status": "TARGET_FAIL"
+      },
+      {
+        "id": "all-eligible-probed",
+        "status": "TARGET_FAIL"
+      }
+    ]
+  },
+  {
+    "name": "reload",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "no-duplicate-button",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "same-provider-mirrors",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "one-logical-provider",
+        "status": "PASS"
+      },
+      {
+        "id": "mirror-after-empty",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "series-controls",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "choose-season2",
+        "status": "PASS"
+      },
+      {
+        "id": "season2-request",
+        "status": "PASS"
+      },
+      {
+        "id": "choose-other-voice",
+        "status": "PASS"
+      },
+      {
+        "id": "voice-request",
+        "status": "PASS"
+      },
+      {
+        "id": "episode2-other",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "source-ui",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "open-0",
+        "status": "PASS"
+      },
+      {
+        "id": "back-0",
+        "status": "PASS"
+      },
+      {
+        "id": "open-1",
+        "status": "PASS"
+      },
+      {
+        "id": "back-1",
+        "status": "PASS"
+      },
+      {
+        "id": "open-2",
+        "status": "PASS"
+      },
+      {
+        "id": "back-2",
+        "status": "PASS"
+      },
+      {
+        "id": "select-B",
+        "status": "PASS"
+      },
+      {
+        "id": "switch-B",
+        "status": "PASS"
+      },
+      {
+        "id": "rapid-reopen",
+        "status": "PASS"
+      },
+      {
+        "id": "select-A",
+        "status": "PASS"
+      },
+      {
+        "id": "switch-A",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "startup-failure",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "advancing-video",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "switch-card",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "late-response-isolation",
+        "status": "PASS"
+      },
+      {
+        "id": "exit-clears-view",
+        "status": "PASS"
+      },
+      {
+        "id": "reopen-new-card",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "unknown-quality",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "best-known-quality",
+        "status": "TARGET_FAIL"
+      },
+      {
+        "id": "all-eligible-probed",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "name": "wrong-title",
+    "iteration": 0,
+    "checks": [
+      {
+        "id": "reject-explicit-wrong-title-year",
+        "status": "TARGET_FAIL"
+      }
+    ]
+  }
+]

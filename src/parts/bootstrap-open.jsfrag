@@ -1,0 +1,22 @@
+/**
+ * Flick 0.3.0 — Lampa Online Plugin
+ * Multi-server Lampac client
+ */
+(function () {
+  'use strict';
+
+  // ============================================================
+  // POLYFILLS (for old Tizen/WebOS)
+  // ============================================================
+  if (!Array.prototype.find) {
+    Array.prototype.find = function (cb) {
+      for (var i = 0; i < this.length; i++) if (cb(this[i], i, this)) return this[i];
+    };
+  }
+  if (!Array.prototype.findIndex) {
+    Array.prototype.findIndex = function (cb) {
+      for (var i = 0; i < this.length; i++) if (cb(this[i], i, this)) return i;
+      return -1;
+    };
+  }
+

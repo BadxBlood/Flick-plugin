@@ -1,0 +1,43 @@
+    function fallback(item) {
+      if (!active() || search || !current) return;
+      badMedia[item.url] = true;
+      statusByRoute[current.url] = 'failed';
+      var voice = self.getChoice().voice_name || item.sourceVoice || '';
+      if (pending || pool.routes.some(function (route) { return !route.manual && !tried[route.url]; })) Lampa.Noty.show(tr('next'));
+      begin({ play: true, season: item.season, episode: item.episode, voice: voice });
+    }
+
+    function resolveFile(file) {
+      if (file.method === 'play') return Promise.resolve(file);
+      if (file.stream && Lampa.Platform.is('apple') && Lampa.Storage.field('player') !== 'inner') {
+        return Promise.resolve({ url: file.stream });
+      }
+      return fetchPage(playback, current, file.url).then(function (body) {
+        var json = parseJson(body);
+        var url = json && !json.accsdb && mediaUrl(json.url, current.server);
+        if (!url || badMedia[url] || unavailable(json.title) || unavailable(json.msg)) throw new Error('missing media');
+        return { url: url, quality: qualityMap(json.quality, current.server), subtitles: json.subtitles,
+          subtitles_call: apiUrl(json.subtitles_call, current.server), segments: json.segments, headers: json.headers };
+      });
+    }
+
+    this.getFileUrl = function (file, callback) {
+      if (playback) playback.close();
+      playback = new Scope();
+      var token = ++playToken;
+      var loading = file.method !== 'play';
+      if (loading) Lampa.Loading.start(function () {
+        playToken++;
+        playback.close();
+        Lampa.Loading.stop();
+        if (active()) Lampa.Controller.toggle('content');
+      });
+      function finish(result) {
+        if (destroyed || token !== playToken) return;
+        if (loading) Lampa.Loading.stop();
+        if (!active()) return;
+        callback(result, result && file.method !== 'play' ? result : {});
+      }
+      resolveFile(file).then(finish, function () { finish(false); });
+    };
+

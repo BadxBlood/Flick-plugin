@@ -1,0 +1,117 @@
+  function plainServer(server) {
+    return server === WTCH || server === ZHTTP;
+  }
+
+  function canUseWtch() {
+    return location.protocol === 'http:' || Lampa.Platform.is('android');
+  }
+
+  function unavailable(text) {
+    return /заблокирован[аоы]?\s+(?:по требованию |правообладател)|удален[аоы]? по требованию|видео (?:удалено|недоступно)|blocked by (?:the )?(?:copyright|rights)|video (?:is )?(?:unavailable|removed)/i.test(String(text || '').replace(/ё/g, 'е'));
+  }
+
+  function parseJson(data) {
+    try { return typeof data === 'string' ? JSON.parse(data) : data; }
+    catch (e) { return null; }
+  }
+
+  function label(value) {
+    return String(value || '').replace(/[<>{}]/g, '').trim().slice(0, 180);
+  }
+
+  function https(value, base) {
+    if (typeof value !== 'string' || !value.trim()) return '';
+    try {
+      var u = new URL(value.trim(), base || undefined);
+      if (u.protocol !== 'https:' || u.username || u.password) return '';
+      u.hash = '';
+      return u.href;
+    } catch (e) { return ''; }
+  }
+
+  function servers(value) {
+    var result = [];
+    if (!value.trim()) return DEFAULT_SERVERS.slice();
+    value.split(/[\s,;]+/).forEach(function (item) {
+      if (!item) return;
+      var url = https(item.indexOf('://') < 0 ? 'https://' + item : item);
+      if (!url || /[?#]/.test(url)) return;
+      url = url.replace(/\/+$/, '');
+      if (result.indexOf(url) < 0 && result.length < 5) result.push(url);
+    });
+    return result;
+  }
+
+  function apiUrl(value, server) {
+    if (plainServer(server) && canUseWtch() && typeof value === 'string') {
+      try {
+        var candidate = new URL(value, server + '/');
+        if (candidate.origin === server && !candidate.username && !candidate.password &&
+            /^\/lite\//.test(candidate.pathname)) return candidate.href;
+      } catch (e) { return ''; }
+    }
+    if (server === DEFAULT_SERVERS[0] && typeof value === 'string') {
+      value = value.replace(/^http:\/\/z01\.online\/lite\//i, server + '/lite/');
+    }
+    var url = https(value, server + '/');
+    if (!url || new URL(url).origin !== new URL(server).origin) return '';
+    return url;
+  }
+
+  function identity(item) {
+    var id = label(item.balanser || item.balancer || item.name)
+      .toLowerCase().replace(/\s*(?:[~|([]| - |\s+\d{3,4}p\b).*$/i, '')
+      .replace(/[^a-z0-9а-яёіїє]+/gi, '');
+    if (id === 'videohub' || id === 'videohub4k') id = 'cdnvideohub';
+    if (id === 'rutube') id = 'rutubemovie';
+    if (id === 'hdrezka' || id === 'rezka2') id = 'rezka';
+    if (id === 'filmixrezka') id = 'rezka';
+    if (id === 'fxapi') id = 'filmix';
+    if (id === 'vkвидео' || id === 'vkvideo') id = 'vkmovie';
+    return id;
+  }
+
+  // Group by provider, keep independent mirrors. A URL may appear under several labels.
+  function catalog() {
+    var groups = Object.create(null), routes = [], seen = Object.create(null);
+    function add(server, rows, manual) {
+      rows.forEach(function (row) {
+        if (!row || row.show === false || row.show === 0 || row.show === 'false') return;
+        var id = identity(row), url = apiUrl(row.url, server);
+        if (!url || !id) return;
+        var known = seen[url];
+        if (known) {
+          if (known.id === id && known.manual && !manual) {
+            known.manual = false;
+            known.rch = !!row.rch;
+          }
+          return;
+        }
+        if (routes.length >= 60) return;
+        if (!groups[id]) groups[id] = { name: label(row.name) || id, routes: [] };
+        var route = { id: id, url: url, server: server, rch: !!row.rch, manual: !!manual };
+        seen[url] = route;
+        groups[id].routes.push(route);
+        routes.push(route);
+      });
+    }
+    return { groups: groups, routes: routes, add: add };
+  }
+
+  function qualityMap(map, server) {
+    var out = {};
+    if (map && typeof map === 'object') Object.keys(map).forEach(function (key) {
+      var value = mediaUrl(map[key], server);
+      if (value && !(key in Object.prototype) && /^[a-z0-9 ._-]{1,30}$/i.test(key)) out[key] = value;
+    });
+    return out;
+  }
+
+  function mediaUrl(raw, server) {
+    if (typeof raw !== 'string') return '';
+    return raw.split(' or ').map(function (v) {
+      if (plainServer(server) && /^(http:\/\/|\/)/i.test(v.trim())) return apiUrl(v.trim(), server);
+      return /^(https?:\/\/|\/)/i.test(v.trim()) ? https(v, server + '/') : '';
+    }).filter(Boolean).join(' or ');
+  }
+

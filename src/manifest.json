@@ -1,0 +1,23 @@
+[
+  "parts/bootstrap-open.jsfrag",
+  "parts/config.jsfrag",
+  "parts/adapter-catalog.jsfrag",
+  "parts/transport.jsfrag",
+  "parts/adapter-rch-and-parse.jsfrag",
+  "parts/ui-format.jsfrag",
+  "parts/activity-state.jsfrag",
+  "parts/legacy-external-ui.jsfrag",
+  "parts/search-discovery-and-ui.jsfrag",
+  "parts/search-execution.jsfrag",
+  "parts/playback-resolution.jsfrag",
+  "parts/storage-and-request-params.jsfrag",
+  "parts/ui-initialize.jsfrag",
+  "parts/playback-player.jsfrag",
+  "parts/ui-similar-and-storage.jsfrag",
+  "parts/ui-render-and-platform.jsfrag",
+  "parts/platform-lifecycle.jsfrag",
+  "parts/settings.jsfrag",
+  "parts/ui-templates-and-css.jsfrag",
+  "parts/ui-language.jsfrag",
+  "parts/bootstrap-registration.jsfrag"
+]

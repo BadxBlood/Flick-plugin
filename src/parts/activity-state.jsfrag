@@ -1,0 +1,32 @@
+  // ============================================================
+  // COMPONENT — основной компонент
+  // ============================================================
+  function FlickComponent(object) {
+    var scroll  = new Lampa.Scroll({ mask: true, over: true });
+    var files   = new Lampa.Explorer(object);
+    var filter  = new Lampa.Filter(object);
+    // Each activity has its own discovery, current search and set of failed routes.
+    var owner = Lampa.Utils.uid(12);
+    var self = this, pool = catalog(), sources = pool.groups;
+    var current, balanser, filter_sources = [];
+    var discovery = new Scope(), search, playback, pending = 0, destroyed = false;
+    var tried = Object.create(null), activeScope, last, initialized, images = [];
+    var filter_find = { season: [], voice: [] };
+    var filter_translate = {
+      season: Lampa.Lang.translate('torrent_serial_season'),
+      voice: Lampa.Lang.translate('torrent_parser_voice')
+    };
+    var preferred = Lampa.Storage.cache('online_last_balanser', 3000, {})[object.movie.id];
+    var custom = String(Lampa.Storage.get(STORAGE_CUSTOM, '') || '');
+    var hosts = servers(custom);
+    var allowHttp = !custom.trim() && canUseWtch();
+    if (allowHttp && String(Lampa.Storage.get('flick_wtch', 'false')) === 'true') hosts.push(WTCH);
+    if (allowHttp && String(Lampa.Storage.get('flick_z01_http', 'false')) === 'true') hosts.push(ZHTTP);
+    var kp = String(object.movie.kinopoisk_id || object.movie.kp_id || (object.movie.external_ids || {}).kinopoisk_id || '');
+    var kpMatch = /^KP_(\d+)$/i.exec(object.movie.id);
+    if (!/^[1-9]\d*$/.test(kp)) kp = kpMatch ? kpMatch[1] : '';
+    var resolving = false, wtchPending = false, serverIds = Object.create(null), requestedName = '', cancelMod;
+    var imdb = object.movie.imdb_id || (object.movie.external_ids || {}).imdb_id;
+    var recovering = null, previousList, statusByRoute = Object.create(null);
+    function tr(key) { return Lampa.Lang.translate('flick_' + key); }
+

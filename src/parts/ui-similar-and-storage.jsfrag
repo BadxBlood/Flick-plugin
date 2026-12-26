@@ -1,0 +1,49 @@
+    // --- Similars ---
+    this.similars = function (json) {
+      var _this = this;
+      scroll.clear();
+      json.forEach(function (elem) {
+        var info = [];
+        var year = ((elem.start_date || elem.year || object.movie.release_date || object.movie.first_air_date || '') + '').slice(0, 4);
+        if (year) info.push(year);
+        if (elem.details) info.push(elem.details);
+        elem.title = elem.title || elem.text;
+        elem.time  = elem.time || '';
+        elem.info  = info.join('<span class="flick-split">●</span>');
+        var item = Lampa.Template.get('flick_folder', { title: label(elem.title), info: elem.info, time: elem.time });
+        if (elem.img) {
+          var image = $('<img style="height:7em;width:7em;border-radius:0.3em;"/>');
+          item.find('.flick-folder__icon').empty().append(image);
+          Lampa.Utils.imgLoad(image, elem.img);
+        }
+        item.on('hover:enter', function () { begin({}, balanser, elem.url); })
+            .on('hover:focus', function (e) { last = e.target; scroll.update($(e.target), true); });
+        scroll.append(item);
+      });
+      this.filter({
+        season: filter_find.season.map(function (s) { return s.text; }),
+        voice:  filter_find.voice.map(function (b) { return b.text; })
+      }, this.getChoice());
+      Lampa.Controller.enable('content');
+    };
+
+    // --- Choice ---
+    this.getChoice = function (for_balanser) {
+      var data = Lampa.Storage.cache('online_choice_' + (for_balanser || balanser), 3000, {});
+      var save = data[object.movie.id] || {};
+      Lampa.Arrays.extend(save, { season: 0, voice: 0, voice_name: '', voice_id: 0, episodes_view: {}, movie_view: '' });
+      return save;
+    };
+
+    this.saveChoice = function (choice, for_balanser) {
+      var data = Lampa.Storage.cache('online_choice_' + (for_balanser || balanser), 3000, {});
+      data[object.movie.id] = choice;
+      Lampa.Storage.set('online_choice_' + (for_balanser || balanser), data);
+    };
+
+    this.replaceChoice = function (choice, for_balanser) {
+      var to = this.getChoice(for_balanser);
+      Lampa.Arrays.extend(to, choice, true);
+      this.saveChoice(to, for_balanser);
+    };
+

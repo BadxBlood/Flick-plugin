@@ -1,0 +1,39 @@
+  // ============================================================
+  // LANG
+  // ============================================================
+  function initLang() {
+    Lampa.Lang.add({
+
+      flick_history: { ru: 'Последний просмотр', en: 'Last watched', uk: 'Останній перегляд' },
+      flick_unavailable: { ru: 'Нет доступного видео', en: 'No video available', uk: 'Немає доступного відео' },
+      flick_blocked: { ru: 'Видео заблокировано правообладателем', en: 'Blocked by the rights holder', uk: 'Заблоковано правовласником' },
+      flick_no_spare: { ru: 'Запустить видео не удалось. Выберите другой источник или озвучку.', en: 'Playback failed. Select another source or audio track.', uk: 'Не вдалося відтворити. Виберіть інше джерело чи озвучення.' },
+      flick_open_in: { ru: 'Открыть в', en: 'Open in', uk: 'Відкрити в' },
+      flick_manual: { ru: 'Поиск вручную · наличие не проверено', en: 'Manual search · availability unknown', uk: 'Ручний пошук · наявність не перевірено' },
+      flick_via_mod: { ru: 'Поиск через Online MOD', en: 'Search via Online MOD', uk: 'Пошук через Online MOD' },
+      flick_connect_hint: { ru: 'Подключить wtch.ch (HTTP)', en: 'Connect wtch.ch (HTTP)', uk: 'Підключити wtch.ch (HTTP)' },
+      flick_connect: { ru: 'Подключить и искать', en: 'Connect and search', uk: 'Підключити та шукати' },
+      flick_wtch_info: { ru: 'Добавить к стандартным серверам. Название, ID и видео могут передаваться без шифрования.', en: 'Add to defaults. Title, IDs and video may travel unencrypted.', uk: 'Додати до стандартних. Назва, ID та відео можуть передаватися без шифрування.' },
+      flick_retry: { ru: 'Повторить поиск', en: 'Try again', uk: 'Повторити пошук' },
+      flick_next: { ru: 'Ищем другой источник…', en: 'Trying another source…', uk: 'Шукаємо інше джерело…' },
+      flick_choose_version: { ru: 'Точного совпадения нет. Выберите вариант', en: 'No exact match. Choose a version', uk: 'Оберіть інший варіант' },
+      flick_invalid: { ru: 'Укажите до пяти адресов HTTPS', en: 'Enter up to five HTTPS addresses', uk: 'Введіть до п’яти адрес HTTPS' },
+      flick_watch:          { ru: 'Смотреть онлайн',     en: 'Watch online',          uk: 'Дивитися онлайн' },
+      flick_video:          { ru: 'Видео',                en: 'Video',                 uk: 'Відео' },
+      flick_no_history:     { ru: 'Нет истории просмотра', en: 'No watch history',     uk: 'Немає історії перегляду' },
+      flick_nolink:         { ru: 'Не удалось получить ссылку', en: 'Failed to get link', uk: 'Не вдалося отримати посилання' },
+      flick_source:         { ru: 'Источник',             en: 'Source',                uk: 'Джерело' },
+      flick_no_results:     { ru: 'Поиск не дал результатов', en: 'No results found',  uk: 'Пошук не дав результатів' },
+      flick_change_source:  { ru: 'Изменить источник',   en: 'Change source',          uk: 'Змінити джерело' },
+      flick_no_server:      { ru: 'Не удалось подключиться к серверу', en: 'Could not connect to server', uk: 'Не вдалося підключитися до сервера' },
+      flick_clear_marks:    { ru: 'Очистить все метки',  en: 'Clear all marks',        uk: 'Очистити всі мітки' },
+      flick_clear_timecodes:{ ru: 'Очистить все тайм-коды', en: 'Clear all timecodes', uk: 'Очистити всі тайм-коди' },
+      flick_custom_server:  { ru: 'Свой Lampac-сервер',  en: 'Custom Lampac server',   uk: 'Власний Lampac-сервер' },
+      flick_reset_server:   { ru: 'Сбросить кэш сервера', en: 'Reset server cache',    uk: 'Скинути кеш сервера' },
+
+      flick_server_hint: { ru: 'До пяти HTTPS-серверов через запятую вместо стандартных. Очистите поле для автовыбора.', en: 'Up to five HTTPS servers, comma separated. Leave empty for defaults.', uk: 'До п’яти HTTPS-серверів через кому. Очистіть для автовибору.' },
+      flick_server_auto:    { ru: 'Автовыбор',           en: 'Auto-select',            uk: 'Автовибір' },
+      title_online:         { ru: 'Онлайн',              en: 'Online',                 uk: 'Онлайн' }
+    });
+  }
+

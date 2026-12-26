@@ -1,0 +1,48 @@
+    function clarificationId() {
+      return Lampa.Utils.hash(object.movie.number_of_seasons ? object.movie.original_name : object.movie.original_title);
+    }
+    function clarificationAdd(value) {
+      var all = parseJson(Lampa.Storage.get('clarification_search', '{}')) || {};
+      all[clarificationId()] = value;
+      Lampa.Storage.set('clarification_search', JSON.stringify(all));
+    }
+    function clarificationDelete() {
+      var all = parseJson(Lampa.Storage.get('clarification_search', '{}')) || {};
+      delete all[clarificationId()];
+      Lampa.Storage.set('clarification_search', JSON.stringify(all));
+    }
+
+    // --- Request params ---
+    this.requestParams = function (url, server) {
+      var query = [];
+      var card_source = object.movie.source || 'tmdb';
+      query.push('id=' + encodeURIComponent(object.movie.id));
+      if (imdb) query.push('imdb_id=' + encodeURIComponent(imdb));
+      var kinopoisk = kp || serverIds[server];
+      if (kinopoisk) query.push('kinopoisk_id=' + encodeURIComponent(kinopoisk));
+      if (object.movie.tmdb_id)      query.push('tmdb_id=' + (object.movie.tmdb_id || ''));
+      if (object.movie.keywords && object.movie.keywords.results) {
+        for (var i = 0, a = object.movie.keywords.results; i < a.length; i++) {
+          if (a[i].name === 'anime') { query.push('anime=1'); break; }
+        }
+      }
+      query.push('title=' + encodeURIComponent(object.clarification ? object.search : (object.movie.title || object.movie.name)));
+      query.push('original_title=' + encodeURIComponent(object.movie.original_title || object.movie.original_name || ''));
+      query.push('serial=' + (object.movie.name ? 1 : 0));
+      query.push('original_language=' + (object.movie.original_language || ''));
+      query.push('year=' + ((object.movie.release_date || object.movie.first_air_date || '0000') + '').slice(0, 4));
+      query.push('source=' + card_source);
+      query.push('clarification=' + (object.clarification ? 1 : 0));
+      query.push('similar=' + (object.similar ? 'true' : 'false'));
+      query.push('rchtype=' + clientType());
+      return url + (url.indexOf('?') >= 0 ? '&' : '?') + query.join('&');
+    };
+
+
+    // --- Balanser tracking ---
+    this.updateBalanser = function (name) {
+      var last_select = Lampa.Storage.cache('online_last_balanser', 3000, {});
+      last_select[object.movie.id] = name;
+      Lampa.Storage.set('online_last_balanser', last_select);
+    };
+
