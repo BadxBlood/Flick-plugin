@@ -55,6 +55,13 @@ jobs:
           test "$(git hash-object .audit-lampa/app.min.js)" = ae8eccfd8297fc2bbe0935a95f0c83b18cc1f5b2
           if ! command -v ffmpeg; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
           ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=320x180:rate=15 -t 10 -an -c:v libvpx /tmp/flick-audit-test.webm
+      - name: Run domain contracts, offline feasibility and runtime capability probe
+        env:
+          LAMPA_DIR: ${{ github.workspace }}/.audit-lampa
+        run: |
+          node tests/contracts.cjs
+          node tests/feasibility.cjs
+          node tests/runtime-capabilities.cjs
       - name: Run existing 32 scenarios without modifications
         env:
           LAMPA_DIR: ${{ github.workspace }}/.audit-lampa

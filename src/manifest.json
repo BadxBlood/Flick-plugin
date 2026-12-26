@@ -1,5 +1,6 @@
 [
   "parts/bootstrap-open.jsfrag",
+  "parts/domain-contracts.jsfrag",
   "parts/config.jsfrag",
   "parts/adapter-catalog.jsfrag",
   "parts/transport.jsfrag",

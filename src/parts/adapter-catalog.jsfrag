@@ -88,8 +88,9 @@
           return;
         }
         if (routes.length >= 60) return;
-        if (!groups[id]) groups[id] = { name: label(row.name) || id, routes: [] };
-        var route = { id: id, url: url, server: server, rch: !!row.rch, manual: !!manual };
+        if (!groups[id]) groups[id] = FlickModels.legacyProvider(FlickModels.Provider(id, label(row.name) || id));
+        var host = FlickModels.Server(server, server);
+        var route = FlickModels.legacyRoute(FlickModels.Route(url, id, host.id, url, row.rch, manual), host);
         seen[url] = route;
         groups[id].routes.push(route);
         routes.push(route);

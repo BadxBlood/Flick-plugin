@@ -147,7 +147,7 @@
         choice: self.getChoice(route.id), seasons: direct ? filter_find.season : [], season: direct ? self.getChoice(route.id).season : 0
       };
       run.jobs.push(job);
-      readRoute(job, direct || self.requestParams(route.url, route.server), 0).then(function () {
+      adapter.enumeration(job, direct || self.requestParams(route.url, route.server), 0).then(function () {
         if (search !== run || destroyed) return;
         // Give a parallel HD result a short chance to beat a fast SD listing.
         var height = resolution(job);
@@ -244,7 +244,7 @@
             return { name: WTCH_CHOICES[key], balanser: key, url: '/lite/' + key };
           }), true);
         }
-        hosts.forEach(discover);
+        hosts.forEach(adapter.discovery);
         begin({});
       }
       var tmdb = Lampa.Api.sources.tmdb;

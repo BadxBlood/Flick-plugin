@@ -20,6 +20,95 @@
     };
   }
 
+  // Internal domain records. No Lampa, DOM, transport, permission or matching policy.
+  // Transitional legacy projections preserve v0.3.0's exact consumer record shapes.
+  var FlickModels = (function () {
+    var statuses = ['pending', 'available', 'not_found', 'timeout', 'network_error',
+      'access_denied', 'restricted', 'invalid_response', 'parse_error',
+      'identity_mismatch', 'unsupported', 'cancelled', 'playback_error'];
+
+    function key(value, name) {
+      if (typeof value !== 'string' || !value) throw new TypeError(name + ' must be a non-empty string');
+      return value;
+    }
+    function optional(value) { return value === undefined || value === null ? null : value; }
+    function integer(value, name, minimum) {
+      if (typeof value !== 'number' || !isFinite(value) || Math.floor(value) !== value || value < minimum)
+        throw new TypeError(name + ' must be an integer >= ' + minimum);
+      return value;
+    }
+
+    function ContentIdentity(namespace, id, kind, details) {
+      if (kind !== 'movie' && kind !== 'series') throw new TypeError('Unknown content kind');
+      details = details || {};
+      return { namespace: key(namespace, 'namespace'), id: key(id, 'content id'), kind: kind,
+        imdbId: optional(details.imdbId), kinopoiskId: optional(details.kinopoiskId),
+        title: optional(details.title), year: optional(details.year) };
+    }
+    function Provider(id, name) {
+      // A catalog label is a logical identifier, not proof of ownership or authorization.
+      return { id: key(id, 'provider id'), name: key(name, 'provider name') };
+    }
+    function Server(id, baseUrl) {
+      return { id: key(id, 'server id'), baseUrl: key(baseUrl, 'server base URL') };
+    }
+    function Route(id, providerId, serverId, endpoint, rch, manual) {
+      return { id: key(id, 'route id'), providerId: key(providerId, 'provider id'),
+        serverId: key(serverId, 'server id'), endpoint: key(endpoint, 'route endpoint'), rch: !!rch, manual: !!manual };
+    }
+    function Episode(id, contentId, season, number) {
+      return { id: key(id, 'episode id'), contentId: key(contentId, 'content id'),
+        season: integer(season, 'season', 0), number: integer(number, 'episode', 1) };
+    }
+    function AudioTrack(id, providerId, name, language) {
+      return { id: key(id, 'audio id'), providerId: key(providerId, 'provider id'),
+        name: key(name, 'audio name'), language: optional(language) };
+    }
+    function StreamCandidate(id, routeId, contentId, details) {
+      details = details || {};
+      return { id: key(id, 'candidate id'), routeId: key(routeId, 'route id'), contentId: key(contentId, 'content id'),
+        episodeId: optional(details.episodeId), audioTrackId: optional(details.audioTrackId),
+        url: optional(details.url), claimedHeight: optional(details.claimedHeight),
+        measuredHeight: optional(details.measuredHeight), codec: optional(details.codec),
+        expiresAt: optional(details.expiresAt) };
+    }
+    function PlaybackSession(id, activityId, candidateId, generation) {
+      return { id: key(id, 'playback id'), activityId: key(activityId, 'activity id'),
+        candidateId: key(candidateId, 'candidate id'), generation: integer(generation, 'generation', 0) };
+    }
+    function SearchResult(routeId, status, items, evidence) {
+      if (statuses.indexOf(status) < 0) throw new TypeError('Unknown result status');
+      if (!Array.isArray(items)) throw new TypeError('Result items must be an array');
+      if (status === 'available' ? !items.length : items.length) throw new TypeError('Items incompatible with result status');
+      if (status === 'not_found' && evidence !== 'explicit_absence') throw new TypeError('Absence requires explicit evidence');
+      return { routeId: key(routeId, 'route id'), status: status, items: items.slice(), evidence: optional(evidence) };
+    }
+
+    function legacyProvider(provider) { return { name: provider.name, routes: [] }; }
+    function legacyRoute(route, server) {
+      // Existing route.id means provider ID, and server is the base URL.
+      // Keep that projection only at the legacy boundary; canonical fields are distinct.
+      return { id: route.providerId, url: route.endpoint, server: server.baseUrl, rch: route.rch, manual: route.manual };
+    }
+    function bindAdapter(id, operations, resultContract) {
+      var names = ['discovery', 'enumeration', 'resolution', 'validation'];
+      var adapter = { id: key(id, 'adapter id'), resultContract: key(resultContract, 'result contract'), capabilities: {} };
+      names.forEach(function (name) {
+        var op = operations[name];
+        if (op !== undefined && typeof op !== 'function') throw new TypeError('Invalid adapter operation: ' + name);
+        adapter.capabilities[name] = typeof op === 'function';
+        if (adapter.capabilities[name]) adapter[name] = op;
+      });
+      return adapter;
+    }
+
+    return { ContentIdentity: ContentIdentity, Provider: Provider, Server: Server, Route: Route,
+      SearchResult: SearchResult, Episode: Episode, AudioTrack: AudioTrack,
+      StreamCandidate: StreamCandidate, PlaybackSession: PlaybackSession,
+      statuses: function () { return statuses.slice(); }, legacyProvider: legacyProvider,
+      legacyRoute: legacyRoute, bindAdapter: bindAdapter };
+  }());
+
   // ============================================================
   // CONFIG
   // ============================================================
@@ -133,8 +222,9 @@
           return;
         }
         if (routes.length >= 60) return;
-        if (!groups[id]) groups[id] = { name: label(row.name) || id, routes: [] };
-        var route = { id: id, url: url, server: server, rch: !!row.rch, manual: !!manual };
+        if (!groups[id]) groups[id] = FlickModels.legacyProvider(FlickModels.Provider(id, label(row.name) || id));
+        var host = FlickModels.Server(server, server);
+        var route = FlickModels.legacyRoute(FlickModels.Route(url, id, host.id, url, row.rch, manual), host);
         seen[url] = route;
         groups[id].routes.push(route);
         routes.push(route);
@@ -351,6 +441,11 @@
     var imdb = object.movie.imdb_id || (object.movie.external_ids || {}).imdb_id;
     var recovering = null, previousList, statusByRoute = Object.create(null);
     function tr(key) { return Lampa.Lang.translate('flick_' + key); }
+    // Bound operations retain their existing legacy result/signature; no extra requests.
+    // Validation is intentionally not declared: quality labels are not measured evidence.
+    var adapter = FlickModels.bindAdapter('lampac', {
+      discovery: discover, enumeration: readRoute, resolution: resolveFile
+    }, 'legacy-v0.3');
 
     // Only the user can launch an already installed extension. Never load a third-party script here.
     function movieCard() {
@@ -714,7 +809,7 @@
         choice: self.getChoice(route.id), seasons: direct ? filter_find.season : [], season: direct ? self.getChoice(route.id).season : 0
       };
       run.jobs.push(job);
-      readRoute(job, direct || self.requestParams(route.url, route.server), 0).then(function () {
+      adapter.enumeration(job, direct || self.requestParams(route.url, route.server), 0).then(function () {
         if (search !== run || destroyed) return;
         // Give a parallel HD result a short chance to beat a fast SD listing.
         var height = resolution(job);
@@ -811,7 +906,7 @@
             return { name: WTCH_CHOICES[key], balanser: key, url: '/lite/' + key };
           }), true);
         }
-        hosts.forEach(discover);
+        hosts.forEach(adapter.discovery);
         begin({});
       }
       var tmdb = Lampa.Api.sources.tmdb;
@@ -864,7 +959,7 @@
         if (!active()) return;
         callback(result, result && file.method !== 'play' ? result : {});
       }
-      resolveFile(file).then(finish, function () { finish(false); });
+      adapter.resolution(file).then(finish, function () { finish(false); });
     };
 
     function clarificationId() {

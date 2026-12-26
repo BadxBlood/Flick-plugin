@@ -38,6 +38,6 @@
         if (!active()) return;
         callback(result, result && file.method !== 'play' ? result : {});
       }
-      resolveFile(file).then(finish, function () { finish(false); });
+      adapter.resolution(file).then(finish, function () { finish(false); });
     };
 

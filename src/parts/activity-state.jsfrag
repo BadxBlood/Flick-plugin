@@ -29,4 +29,9 @@
     var imdb = object.movie.imdb_id || (object.movie.external_ids || {}).imdb_id;
     var recovering = null, previousList, statusByRoute = Object.create(null);
     function tr(key) { return Lampa.Lang.translate('flick_' + key); }
+    // Bound operations retain their existing legacy result/signature; no extra requests.
+    // Validation is intentionally not declared: quality labels are not measured evidence.
+    var adapter = FlickModels.bindAdapter('lampac', {
+      discovery: discover, enumeration: readRoute, resolution: resolveFile
+    }, 'legacy-v0.3');
 
