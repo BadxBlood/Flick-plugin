@@ -1,0 +1,62 @@
+name: Stage 1 offline browser audit
+
+on:
+  push:
+    branches:
+      - work/flick-engineering-baseline
+    paths:
+      - '.github/workflows/stage1-audit.yml'
+      - 'tests/**'
+      - 'plugin.js'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flick-stage1-audit
+  cancel-in-progress: false
+
+jobs:
+  browser-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Checkout Flick audit branch
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Node 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Verify unchanged plugin
+        run: |
+          test "$(git hash-object plugin.js)" = 8e96c4b8351f453c8ceb5bdad4d0d9417a2ce74d
+          node --check plugin.js
+          node --check tests/lampa.cjs
+          node --check tests/feasibility.cjs
+      - name: Install pinned browser test dependency
+        run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Checkout pinned Lampa distribution
+        uses: actions/checkout@v6
+        with:
+          repository: yumata/lampa
+          ref: 19027fa557f4497016f8ce0233bfee3003285b2f
+          path: .audit-lampa
+          persist-credentials: false
+      - name: Verify Lampa and generate silent local fixture
+        run: |
+          test "$(git -C .audit-lampa rev-parse HEAD)" = 19027fa557f4497016f8ce0233bfee3003285b2f
+          test "$(git hash-object .audit-lampa/app.min.js)" = ae8eccfd8297fc2bbe0935a95f0c83b18cc1f5b2
+          if ! command -v ffmpeg; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=320x180:rate=15 -t 10 -an -c:v libvpx /tmp/flick-audit-test.webm
+      - name: Run existing 32 scenarios without modifications
+        env:
+          LAMPA_DIR: ${{ github.workspace }}/.audit-lampa
+          TEST_VIDEO: /tmp/flick-audit-test.webm
+        run: |
+          node -v
+          node -p "require('playwright/package.json').version"
+          node tests/lampa.cjs
