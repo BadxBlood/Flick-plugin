@@ -62,6 +62,7 @@ jobs:
           node tests/contracts.cjs
           node tests/search-policy.cjs
           node tests/search-scheduler.cjs
+          node tests/playback-policy.cjs
           node tests/feasibility.cjs
           node tests/runtime-capabilities.cjs
       - name: Run 32 scenarios including replacement independence tests

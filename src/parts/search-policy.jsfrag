@@ -31,7 +31,7 @@
       if (serial && (item.season == null || item.episode == null)) return null;
       return { item: item, job: job, identity: item.identityEvidence || 0, height: height(item),
         season: serial ? item.season : 0, episode: serial ? item.episode : 0,
-        verified: 0, success: job.route.server === history ? 1 : 0,
+        verified: 0, success: (typeof history === 'function' ? history(job.route) : job.route.server === history) ? 1 : 0,
         dedup: JSON.stringify([job.route.id,item.url,audio(item,job),item.season,item.episode,Object.keys(item.quality || {}).sort().map(function (q) { return [q,item.quality[q]]; })]),
         key: JSON.stringify([job.route.id,job.route.url,item.url,audio(item,job),item.season,item.episode]) };
     }

@@ -39,17 +39,13 @@
       if (activeScope) activeScope.close();
       cancelResolution();
       Lampa.Player.listener.remove('close', cancelRecovery);
-      Lampa.PlayerVideo.listener.remove('canplay', onPlayable);
+      Lampa.PlayerVideo.listener.remove('timeupdate', onPlayable);
       this.clearImages();
       filter.destroy();
       files.destroy();
       scroll.destroy();
     };
 
-    function onPlayable() {
-      var playing = Lampa.Player.playdata();
-      if (playing && playing.flickOwner === owner && active()) rememberSource(playing);
-    }
     Lampa.Player.listener.follow('close', cancelRecovery);
-    Lampa.PlayerVideo.listener.follow('canplay', onPlayable);
+    Lampa.PlayerVideo.listener.follow('timeupdate', onPlayable);
   }

@@ -33,6 +33,10 @@ for(const run of reference)for(const check of run.checks){
   if(stage5[run.name]?.includes(check.id))check.status='PASS';
 }
 const additions={
+  's6-stable':['s6-advancing','s6-stable-interval'],
+  's6-reserve':['s6-recovered','s6-bounded-media'],
+  's6-chain':['s6-recovered','s6-bounded-media'],
+  's6-unknown':['s6-no-unverified-autoplay'],
   'ui-empty-discovery':['button-before-discovery','duplicate-card-entry-prevented','empty-menu-does-not-block-search'],
   'ui-independent-absent':['no-third-party-launch-entries','own-playback-without-external-plugin'],
   'ui-retry':['empty-before-retry','retry-recovers'],

@@ -1,0 +1,51 @@
+  // Pure bounded recovery, evidence and route-health policy. No media URLs persisted.
+  var PlaybackPolicy = (function () {
+    var MAX_ATTEMPTS = 6, MAX_MS = 45000, TTL = 7 * 86400000, MAX_ROUTES = 100;
+    function plan(now) { return {started:now, attempts:0, routes:Object.create(null), failed:Object.create(null), recovering:false}; }
+    function take(p, now) { if (!p || p.attempts >= MAX_ATTEMPTS || now-p.started >= MAX_MS) return false; p.attempts++; return true; }
+    function alternatives(primary, reserve, quality, stream) {
+      var rows = [reserve, stream].concat(Object.keys(quality || {}).sort(function(a,b) { return parseInt(b,10)-parseInt(a,10) || (a<b?-1:a>b?1:0); }).map(function(k){return quality[k];}));
+      var result = [];
+      rows.forEach(function(row){ if(typeof row==='string') row.split(' or ').forEach(function(url){ if(url && url!==primary && result.indexOf(url)<0) result.push(url); }); });
+      return result;
+    }
+    function exact(item, job, wanted, serial) {
+      if (!wanted || item.identityEvidence < 1 || wanted.identity < 1) return false;
+      var voice = SearchPolicy.norm(item.rawVoice || job.voiceName);
+      if (!wanted.voice || !voice || voice !== SearchPolicy.norm(wanted.voice)) return false;
+      if ((wanted.version || item.version) && SearchPolicy.norm(wanted.version) !== SearchPolicy.norm(item.version)) return false;
+      return !serial || (wanted.season != null && wanted.episode != null && item.season===wanted.season && item.episode===wanted.episode);
+    }
+    function sample(s, position, now, valid) {
+      if (!valid || !isFinite(position)) { s.last=null; s.run=0; s.wall=0; return s; }
+      if (s.last != null) {
+        var dt=(now-s.at)/1000, dp=position-s.last;
+        if (dt>0 && dt<=2 && dp>0 && dp<=Math.max(0.5,dt*2.5)) {
+          s.run=(s.run||0)+dp; s.wall=(s.wall||0)+dt;
+          if (s.run>=0.1) s.level=Math.max(s.level,4);
+          if (s.run>=3 && s.wall>=3) s.level=5;
+        } else if (dp<0 || dp>0 || dt>2) { s.run=0; s.wall=0; }
+      }
+      s.last=position; s.at=now; return s;
+    }
+    function clean(input, now) {
+      var rows = (Array.isArray(input)?input:[]).filter(function(r){return r && typeof r.key==='string' && typeof r.at==='number' && now-r.at<TTL && r.at<=now;});
+      rows.sort(function(a,b){return b.at-a.at;});
+      return rows.slice(0,MAX_ROUTES);
+    }
+    function record(input,key,kind,now) {
+      var rows=clean(input,now), row=rows.find(function(r){return r.key===key;});
+      if(!row){row={key:key,at:now,events:[],until:0};rows.unshift(row);}
+      row.at=now; row.events=(Array.isArray(row.events)?row.events:[]).concat([{kind:kind,at:now}]).slice(-12);
+      if(kind==='stable' || kind==='started') row.until=0;
+      else if(['network_error','timeout','stream_error','resolution_error','unsupported'].indexOf(kind)>=0) row.until=now+60000;
+      return clean(rows,now);
+    }
+    function cooling(input,key,now) {
+      return clean(input,now).some(function(r){return r.key===key && r.until>now;});
+    }
+    function recent(input,key,now) {
+      return clean(input,now).some(function(r){return r.key===key && (r.events||[]).some(function(e){return (e.kind==='started'||e.kind==='stable') && now-e.at<600000 && now>=e.at;}) && r.until<=now;});
+    }
+    return {recent:recent,plan:plan,take:take,alternatives:alternatives,exact:exact,sample:sample,record:record,cooling:cooling,clean:clean};
+  }());

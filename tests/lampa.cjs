@@ -80,7 +80,14 @@ async function scenario(browser, name, test) {
     calls.push(u.host + pathname);
     const first = u.origin === servers[0];
     const json = data => r.fulfill({json:data, headers});
-    const html = body => r.fulfill({body,headers,contentType:'text/html'});
+    const html = body => {
+      // Recovery fixtures explicitly establish same content and audio; old unverified cross-route auto-play no longer allowed.
+      if (['fatal','no-url','tv-exact','tv-fail','tv-stop','tv-voice'].includes(name)) body=body.replace(/data-json='([^']+)'/g,(_,raw)=>{
+        const j=JSON.parse(raw); j.imdb_id='tt0000033'; if(!j.voice_name) j.voice_name='Studio';
+        return "data-json='"+JSON.stringify(j)+"'";
+      });
+      return r.fulfill({body,headers,contentType:'text/html'});
+    };
     if (pathname === '/externalids') {
       if (['directory','promote','timeout','jurassic','absent'].includes(name)) return json({imdb_id:'tt0369610',kinopoisk_id:'594554'});
       return json({});
@@ -183,6 +190,7 @@ async function scenario(browser, name, test) {
       const serial = name.startsWith('tv');
       const card = serial ? {name:'Show',original_name:'Show',number_of_seasons:2,id:22,source:'local'}
         : {title:'Movie',original_title:'Movie',id:33,source:'tmdb',runtime:100};
+      if (['fatal','no-url','tv-exact','tv-fail','tv-stop','tv-voice'].includes(name)) card.imdb_id='tt0000033';
       if (['jurassic','absent','directory','promote','timeout'].includes(name)) Object.assign(card,{id:135397,imdb_id:'tt0369610',
         title:'Мир юрского периода',original_title:'Jurassic World',release_date:'2015-06-11',original_language:'en'});
       const root = $('<div><div class="view--torrent"></div></div>').appendTo('body');
@@ -207,7 +215,7 @@ async function scenario(browser, name, test) {
 async function play({page,click}) {
   await click();
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('video')).some(v=>v.currentTime>0.15));
-  assert.ok(await page.evaluate(()=>localStorage.flick_active_server));
+  await page.waitForFunction(()=>Lampa.Player.playdata()?.flickPlayback?.level>=4&&localStorage.flick_active_server);
 }
 
 async function suite() {

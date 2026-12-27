@@ -338,3 +338,6 @@ Single-route fixture (5 independent iterations each, then immediate repeat with 
 | Advancing local playback | 5/5 | 5/5 | 5/5 | 5/5 |
 
 n=5 insufficient for p95; memory snapshot is not a leak or peak measure. No material speed difference established in single-route test. This is measured browser fixture timing, not the virtual-time table above or a live provider benchmark. All links/time values refer to immutable tested functional commit; documentation-only follow-up does not alter plugin.js.
+
+## Stage 6 candidate
+Pure policy tests: 4 groups covering no motion/seek/pause, L4/L5 threshold, exact identity/episode/voice/version, six-attempt/45 s budget, alternate de-duplication, cooldown, TTL and no negative penalty. Full browser gate pending. New real provider coverage 0 confirmed; no live latency/quality/throughput measurements. Recovery fixtures use silent locally generated WebM. Any post-start injected fatal callback is not actual decoder failure; initial missing media requests use real HTTP fixture failures. Stable interval criterion 3 seconds of plausible advancing native position and at least 3 seconds wall time.

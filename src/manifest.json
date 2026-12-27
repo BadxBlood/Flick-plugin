@@ -7,6 +7,7 @@
   "parts/adapter-rch-and-parse.jsfrag",
   "parts/ui-format.jsfrag",
   "parts/search-policy.jsfrag",
+  "parts/playback-policy.jsfrag",
   "parts/activity-state.jsfrag",
   "parts/legacy-external-ui.jsfrag",
   "parts/search-discovery-and-ui.jsfrag",

@@ -1,23 +1,41 @@
-    function fallback(item) {
+    function fallback(item, reason, recorded) {
       if (!active() || search || !current) return;
+      if (!recoveryPlan) recoveryPlan = PlaybackPolicy.plan(Date.now());
+      if (!recoveryPlan.recovering) { recoveryPlan.started=Date.now(); recoveryPlan.recovering=true; }
+      recoveryPlan.routes[current.url]=true;
       badMedia[item.url] = true;
       statusByRoute[current.url] = 'playback_error';
-      var voice = self.getChoice().voice_name || item.sourceVoice || '';
-      if (pending || pool.routes.some(function (route) { return !route.manual && !tried[route.url]; })) Lampa.Noty.show(tr('next'));
-      begin({ play: true, season: item.season, episode: item.episode, voice: voice });
+      if (!recorded) recordHealth(current,reason || 'resolution_error');
+      var voice = item.rawVoice || self.getChoice().voice_name || '';
+      var wanted = {play:true, season:item.season, episode:item.episode, voice:voice, identity:item.identityEvidence || 0, version:item.version};
+      if (recoveryPlan.attempts >= 6 || Date.now()-recoveryPlan.started >= 45000 || !wanted.identity || !SearchPolicy.norm(voice)) {
+        finishRecovery();
+        Lampa.Noty.show(tr('no_spare'));
+        scroll.body().find('.flick-recovery').remove();
+        scroll.body().prepend($('<div class="flick-recovery"></div>').text(tr('no_spare')));
+        updateSources(); refreshContent();
+        return;
+      }
+      Lampa.Noty.show(tr('next'));
+      begin(wanted);
     }
 
     function resolveFile(file) {
-      if (file.method === 'play') return Promise.resolve(file);
+      var route=current, scope=playback;
+      if (file.method === 'play') {
+        var safe=mediaUrl(file.url,route.server);
+        if (!safe) return Promise.reject(searchError('resolution_error'));
+        return Promise.resolve(file);
+      }
       if (file.stream && Lampa.Platform.is('apple') && Lampa.Storage.field('player') !== 'inner') {
         return Promise.resolve({ url: file.stream });
       }
-      return fetchPage(playback, current, file.url).then(function (body) {
+      return fetchPage(scope, route, file.url).then(function (body) {
         var json = parseJson(body);
-        var url = json && !json.accsdb && mediaUrl(json.url, current.server);
-        if (!url || badMedia[url] || unavailable(json.title) || unavailable(json.msg)) throw new Error('missing media');
-        return { url: url, quality: qualityMap(json.quality, current.server), subtitles: json.subtitles,
-          subtitles_call: apiUrl(json.subtitles_call, current.server), segments: json.segments, headers: json.headers };
+        var url = json && !json.accsdb && mediaUrl(json.url, route.server);
+        if (!url || badMedia[url] || unavailable(json.title) || unavailable(json.msg)) throw searchError('resolution_error');
+        return { url: url, quality: qualityMap(json.quality, route.server), subtitles: json.subtitles,
+          subtitles_call: apiUrl(json.subtitles_call, route.server), segments: json.segments, headers: json.headers };
       });
     }
 
@@ -39,12 +57,12 @@
       // The global Loading controller can close somebody else's window and
       // blocks source selection. A local non-selectable indicator is sufficient.
       if (state.loading) scroll.body().prepend($('<div class="flick-recovery flick-resolving"></div>').text(Lampa.Lang.translate('loading')));
-      function finish(result) {
+      function finish(result, failure) {
         if (destroyed || token !== playToken || resolutionRequest !== state) return;
         resolutionRequest = null;
         if (state.loading) scroll.body().find('.flick-resolving').remove();
         if (!active() || Lampa.Select.opened()) return;
-        callback(result, result && file.method !== 'play' ? result : {});
+        callback(result, result && file.method !== 'play' ? result : {}, failure);
       }
-      adapter.resolution(file).then(finish, function () { finish(false); });
+      adapter.resolution(file).then(finish, function (error) { finish(false, error && error.status || 'resolution_error'); });
     };

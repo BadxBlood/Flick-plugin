@@ -12,12 +12,13 @@ const video=fs.readFileSync(process.env.TEST_VIDEO);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const base='https://media.test/';
 const hosts=['a.test','b.test','c.test'];
-const card=(id=33,serial=false)=>serial?{id,name:'Fixture Show',original_name:'Fixture Show',number_of_seasons:2,source:'local'}:{id,title:'Fixture '+id,original_title:'Fixture '+id,release_date:'2020-01-01',source:'local',runtime:100};
+const card=(id=33,serial=false)=>serial?{id,name:'Fixture Show',original_name:'Fixture Show',number_of_seasons:2,source:'local',imdb_id:'tt0000033'}:{id,title:'Fixture '+id,original_title:'Fixture '+id,release_date:'2020-01-01',source:'local',runtime:100,imdb_id:'tt0000033'};
 const item=(name,quality='',extra={})=>{
   const url=base+name+'.webm';
   const data={method:'play',url,title:name,...(quality?{quality:{[quality]:url}}:{}),...extra};
   return '<div class="videos__item" data-json=\''+JSON.stringify(data)+'\'>'+name+'</div>';
 };
+const recItem=(name,quality='',extra={})=>item(name,quality,{imdb_id:'tt0000033',voice_name:'Studio',...extra});
 const source=(name,url='/list')=>({name,balanser:name,url,show:true});
 const html=body=>({body,contentType:'text/html'});
 const response=(body,delay=0)=>({...html(body),delay});
@@ -40,9 +41,13 @@ const cases={
   'switch-card':config(defaultRoutes.slice(0,1),[response(item('initial','720p'))],{byId:true}),
   'reload':config(defaultRoutes.slice(0,1),[response(item('A result','720p'))]),
   'playback-return':config(defaultRoutes.slice(0,1),[response(item('A result','720p'))]),
-  'startup-failure':config(defaultRoutes.slice(0,2),[response(item('missing','720p'),20),response(item('B valid','720p'),300)]),
-  'after-start-failure':config(defaultRoutes.slice(0,2),[response(item('A result','720p'),20),response(item('B valid','720p'),300)]),
-  'episode-voice-fallback':config(defaultRoutes.slice(0,2),[response(item('missing','720p',{season:2,episode:3,voice_name:'Studio'}),20),response(item('Other episode','2160p',{season:2,episode:2,voice_name:'Studio'})+item('Other voice','2160p',{season:2,episode:3,voice_name:'Other'})+item('Exact','720p',{season:2,episode:3,voice_name:'Studio'}),300)],{serial:true}),
+  'startup-failure':config(defaultRoutes.slice(0,2),[response(recItem('missing','720p'),20),response(recItem('B valid','720p'),300)]),
+  'after-start-failure':config(defaultRoutes.slice(0,2),[response(recItem('A result','720p'),20),response(recItem('B valid','720p'),300)]),
+  'episode-voice-fallback':config(defaultRoutes.slice(0,2),[response(recItem('missing','720p',{season:2,episode:3,voice_name:'Studio'}),20),response(recItem('Other episode','2160p',{season:2,episode:2,voice_name:'Studio'})+recItem('Other voice','2160p',{season:2,episode:3,voice_name:'Other'})+recItem('Exact','720p',{season:2,episode:3,voice_name:'Studio'}),300)],{serial:true}),
+  's6-stable':config(defaultRoutes.slice(0,1),[response(recItem('stable','720p'))]),
+  's6-reserve':config(defaultRoutes.slice(0,1),[response(recItem('missing','720p',{url:base+'missing.webm or '+base+'backup.webm',quality:{'720p':base+'missing.webm'}}))]),
+  's6-unknown':config(defaultRoutes.slice(0,2),[response(item('missing','720p'),20),response(item('B valid','720p'),650)]),
+  's6-chain':config(defaultRoutes,[response(recItem('missing','720p'),20),response(recItem('missing2','720p'),250),response(recItem('C valid','720p'),700)]),
   'series-controls':config(defaultRoutes.slice(0,1),[],{serial:true,series:true}),
   'directory-target':config([source('A','/lite/a'),source('B')],[response(item('A result','1080p'),40),response(item('B result','720p'),200)],{directory:true}),
   'external-target':config([source('A')],[response(item('A result','720p'))],{external:true}),
@@ -86,7 +91,7 @@ async function run(browser,name,cfg,iteration=0){
       const headers={'access-control-allow-origin':'*'};
       if(u.host==='media.test'){
         calls.push({type:'media',path:u.pathname,t:now()});
-        if(u.pathname==='/missing.webm')return await r.fulfill({status:404,headers});
+        if(['/missing.webm','/missing2.webm'].includes(u.pathname))return await r.fulfill({status:404,headers});
         const from=Number(r.request().headers().range?.match(/\d+/)?.[0]||0);
         return await r.fulfill({status:206,body:video.subarray(from),contentType:'video/webm',headers:{...headers,'accept-ranges':'bytes','content-range':`bytes ${from}-${video.length-1}/${video.length}`}});
       }
@@ -310,6 +315,19 @@ async function run(browser,name,cfg,iteration=0){
       }else if(name==='reload'){
         await page.addScriptTag({url:'/plugin.js'});const count=await page.evaluate(()=>{const el=$('<div><div class="view--torrent"></div></div>').appendTo('body');Lampa.Listener.send('full',{type:'complite',object:{activity:{render:()=>el}},data:{movie:{id:99,title:'Reload',original_title:'Reload'}}});return el.find('.flick--button').length;});
         check('no-duplicate-button',count===1,count);
+      }else if(name==='s6-stable'){
+        const ok=await play();check('s6-advancing',ok,playback);
+        await page.waitForFunction(()=>Lampa.Player.playdata()?.flickPlayback?.level===5,{},{timeout:6500});
+        const proof=await page.evaluate(()=>{const e=Lampa.Player.playdata().flickPlayback;return {level:e.level,run:e.run,wall:e.wall,height:e.height,confirmation:e.confirmation}});
+        check('s6-stable-interval',proof.run>=3&&proof.wall>=3&&proof.height===180&&proof.confirmation==='STABLE',proof);
+      }else if(name==='s6-reserve'||name==='s6-chain'){
+        const ok=await play();check('s6-recovered',ok,playback);
+        const media=calls.filter(x=>x.type==='media').map(x=>x.path);
+        check('s6-bounded-media',media.includes('/missing.webm')&&media.includes(name==='s6-reserve'?'/backup.webm':'/C%20valid.webm')&&media.length<=6&&(name!=='s6-chain'||media.includes('/missing2.webm')),media);
+      }else if(name==='s6-unknown'){
+        await page.evaluate(()=>$('.flick-item').first().trigger('hover:enter'));
+        await page.waitForSelector('.flick-recovery');await wait(850);
+        check('s6-no-unverified-autoplay',!calls.some(x=>x.type==='media'&&x.path.includes('B%20valid'))&&!await page.evaluate(()=>Lampa.Player.opened()),calls);
       }else if(name==='playback-return'||name==='startup-failure'||name==='after-start-failure'||name==='episode-voice-fallback'||name==='benchmark'){
         const ok=await play();check('advancing-video',ok,playback);
         if(ok&&name==='episode-voice-fallback')check('same-episode-voice-reserve',playback.episode===3&&playback.voice==='Studio'&&playback.url===base+'Exact.webm',playback);

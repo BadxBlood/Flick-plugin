@@ -97,7 +97,7 @@
           identityData: { imdb: data.imdb_id, kp: data.kinopoisk_id || data.kp_id, tmdb: data.tmdb_id,
             year: data.year, title: data.movie_title || data.original_title || (data.year ? data.title : ''),
             kind: data.media_type === 'tv' ? 'series' : data.media_type === 'movie' ? 'movie' : '' },
-          rawVoice: data.voice_name || data.translate || '', language: data.language || null,
+          rawVoice: data.voice_name || data.translate || '', version: typeof data.version === 'string' ? label(data.version) : '', language: data.language || null,
           title: label(data.title || text), voice_name: voice, sourceVoice: voice,
           quality: quality, subtitles: data.subtitles, segments: data.segments, date: label(data.date),
           stream: mediaUrl(data.stream, route.server), year: label(data.year), details: label(data.details),

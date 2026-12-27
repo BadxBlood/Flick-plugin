@@ -30,7 +30,7 @@
     if (!/^[1-9]\d*$/.test(kp)) kp = kpMatch ? kpMatch[1] : '';
     var resolving = false, wtchPending = false, serverIds = Object.create(null), requestedName = '';
     var imdb = object.movie.imdb_id || (object.movie.external_ids || {}).imdb_id;
-    var recovering = null, previousList, statusByRoute = Object.create(null);
+    var recovering = null, recoveryPlan = null, routeHistory = PlaybackPolicy.clean(Lampa.Storage.get('flick_route_health', []), Date.now()), previousList, statusByRoute = Object.create(null);
     function tr(key) { return Lampa.Lang.translate('flick_' + key); }
     // Bound operations retain their existing legacy result/signature; no extra requests.
     // Validation is intentionally not declared: quality labels are not measured evidence.
