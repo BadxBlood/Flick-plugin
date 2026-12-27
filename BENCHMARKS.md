@@ -311,4 +311,30 @@ Reproduction: `BASELINE_FRAGMENT=/path/to/stage4/src/parts/search-execution.jsfr
 | Selected declared height | 720 | 2160 |
 | Peak simultaneous slots | 2 | 2 |
 
-B's late fake callback did not affect old search; C was never requested. New C starts at 30 ms as A releases its slot; B at 500 ms then C at 780 ms. No precision estimate for race (identity intentionally unverified); deterministic identity/season/voice tests separately reject explicit conflicts. Local policy 4 grouped tests, scheduler 6 scenarios (race, errors, advertised only, budget, cancellation, permutation). 8 domain contracts. No p50/p95 of virtual one-off runs; no live performance inference. The browser comparison must use identical intercepted fixtures and await CI. Real provider candidate recall, network time, first frame and decoded quality remain UNTESTED here.
+B's late fake callback did not affect old search; C was never requested. New C starts at 30 ms as A releases its slot; B at 500 ms then C at 780 ms. No precision estimate for race (identity intentionally unverified); deterministic identity/season/voice tests separately reject explicit conflicts. Local policy 4 grouped tests, scheduler 6 scenarios (race, errors, advertised only, budget, cancellation, permutation). 8 domain contracts. No p50/p95 of virtual one-off runs; no live performance inference. The browser comparison below uses identical intercepted fixtures. Real provider candidate recall, network time, first frame and decoded quality remain UNTESTED here.
+
+
+### Stage 5 pinned Lampa Chromium CI comparison
+
+Stage 4 run 52030171227, job 160874456832 vs Stage 5 run 52047219225, job 160929573138. Both on the same pinned Lampa distribution and fixture harness; separate hosted Linux Chromium runs, not an actual MacBook or external server benchmark. Stage 5: 32 existing browser scenarios passed; 35 regression executions, 86 assertions passed (25 UI); 0 target failures, harness errors, uncaught exceptions. Stage 4 was 76/86, 10 known target failures. Replacements for false old absence and decoded-equals-claimed expectations are documented in TEST_COVERAGE.md.
+
+| Browser scenario | Stage 4 first UI ms | Stage 5 first UI ms | Stage 4 route HTTP requests | Stage 5 route HTTP requests | Stage 4 selected | Stage 5 selected |
+|---|---:|---:|---:|---:|---|---|
+| 720 → 1080 → 2160 | 88 | 78 | 2 | 3 | 720p | 2160p claim |
+| 480 → 720 | 339 | 131 | 2 | 2 | 720p | 720p claim |
+| unknown → 1080 | 97 | 123 | 2 | 2 | unknown | 1080p claim |
+| explicit wrong title/year | 68 (wrong) | 833 (correct) | 2 | 2 | wrong 1080p | correct 720p |
+
+Stage 5 race: search session first 47 ms, complete 807 ms, three of three unique candidates, 6 total intercepted discovery+route requests. Stage 4 final UI incorporated only one of three; 5 intercepted requests (2 were route). Stage 5 mismatch test precision 1/1 vs Stage 4 0/1 on exactly one fixture; no real-world generalization. Empty-vs-timeout: 1 invalid_response, 2 timeout, zero false not_found, session partial (5544 ms). Label mismatch test verified actual local 320×180 playback without claiming decoded 2160p.
+
+Single-route fixture (5 independent iterations each, then immediate repeat with warm browser/storage; no new result cache):
+
+| Metric (p50, n=5 per run/cache state) | Stage 4 cold | Stage 5 cold | Stage 4 warm | Stage 5 warm |
+|---|---:|---:|---:|---:|
+| First UI result ms | 213 | 212 | 120 | 122 |
+| Click to advancing playback ms | 186 | 181 | 174 | 178 |
+| Intercepted requests per cycle | 3 | 3 | 3 | 3 |
+| JS heap used snapshot bytes | 11508260 | 11686980 | 12389272 | 10605524 |
+| Advancing local playback | 5/5 | 5/5 | 5/5 | 5/5 |
+
+n=5 insufficient for p95; memory snapshot is not a leak or peak measure. No material speed difference established in single-route test. This is measured browser fixture timing, not the virtual-time table above or a live provider benchmark. All links/time values refer to immutable tested functional commit; documentation-only follow-up does not alter plugin.js.
