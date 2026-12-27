@@ -10,7 +10,7 @@
         if (job.scope.closed) throw searchError('cancelled');
         var page = readItems(body, job.route, object.movie);
         if (page.blocked) job.blocked = true;
-        var card = SearchPolicy.content(object.movie, imdb, kp || serverIds[job.route.server]);
+        var card = SearchPolicy.content(object.movie, imdb, kp || serverIds[job.route.server], meta.tmdb);
         page.items = page.items.filter(function (item) {
           item.identityEvidence = SearchPolicy.evidence(card, item.identityData || {});
           if (item.identityEvidence < 0) { job.rejected++; job.mismatch = true; return false; }
@@ -127,6 +127,11 @@
       run.ended = Date.now();
       run.incomplete = !!(pending || discoveryIncomplete || pool.truncated);
       searchSummary = run;
+      if(typeof diag!=='undefined'&&diag) {
+        var applicableRoutes=pool.routes.filter(function(r){return applicable(run,r);});
+        var checked=applicableRoutes.filter(function(r){var v=run.results[r.url];return v&&v.status!=='pending'&&v.status!=='cancelled';}).length;
+        diag.event('search_end',{status:reason||'cancelled',duration:run.ended-run.started,routes:applicableRoutes.length,checked:checked,unchecked:applicableRoutes.length-checked,unique:Object.keys(run.candidates).length,rejected:run.rejected,firstMs:run.firstMs,bestMs:run.bestMs});
+      }
       publishSearchSummary();
     }
 
@@ -140,15 +145,22 @@
       run.rejected += job.rejected + job.videos.length - candidates.length;
       candidates.forEach(function (c) { if (!run.candidates[c.dedup] || SearchPolicy.compare(c,run.candidates[c.dedup]) < 0) run.candidates[c.dedup] = c; });
       if (run.firstMs == null) run.firstMs = Date.now()-run.started;
+      if(typeof diag!=='undefined'&&diag)diag.event('enumeration',{route:diag.route(job.route),provider:job.route.id,status:'available',count:job.videos.length,rejected:job.rejected+job.videos.length-candidates.length,level:candidates.some(function(c){return c.identity===2;})?1:0,height:candidates[0]?candidates[0].height:0,seasons:(job.seasons||[]).length,episodes:job.videos.filter(function(v){return v.episode!=null;}).length,voices:(job.voices||[]).length,seasonNumbers:job.videos.map(function(v){return v.season;}).concat((job.seasons||[]).map(titleNumber)),episodeNumbers:job.videos.map(function(v){return v.episode;}),voiceIds:(job.voices||[]).map(function(v){return diag.voice(v.text);}).concat(job.videos.map(function(v){return diag.voice(v.rawVoice||v.voice_name);}))});
       if (run.wanted.play) {
         if (candidates.length) job.target = candidates[0].item;
         if (!job.target) { job.manual = true; run.manual = job; job.scope.close(); return pump(); }
         stopSearch(job, 'playback');
         return commit(job);
       }
+      if(run.best && run.best.item.identityData && typeof meta!=='undefined'){
+        var fresh=SearchPolicy.evidence(SearchPolicy.content(object.movie,imdb,kp||serverIds[run.best.job.route.server],meta.tmdb),run.best.item.identityData);
+        if(fresh<0)run.best=null;
+        else run.best.identity=fresh;
+      }
       var better = candidates[0] && (!run.best || SearchPolicy.compare(candidates[0], run.best) < 0);
       if (better) {
         run.best = candidates[0];
+        run.bestMs=Date.now()-run.started;
         if (!object.movie.name) job.videos.sort(function (a,b) {
           var ca = SearchPolicy.candidate(a, job, run.wanted, run.history, false);
           var cb = SearchPolicy.candidate(b, job, run.wanted, run.history, false);
@@ -218,12 +230,23 @@
       }
     }
 
+    function attemptKey(run, route) {
+      return run.wanted.play ? route.url : self.requestParams(route.url,route.server);
+    }
+
     function launch(run, route, direct) {
-      tried[route.url] = true;
+      var key=direct || attemptKey(run,route);
+      tried[key]=true;
+      if(direct)tried[attemptKey(run,route)]=true;
       var job = {
         scope: new Scope(), route: route, wanted: run.wanted, visited: Object.create(null),
         rejected: 0, choice: self.getChoice(route.id), seasons: direct ? filter_find.season : [], season: direct ? self.getChoice(route.id).season : 0
       };
+      if(typeof diag!=='undefined'&&diag) {
+        job.scope.phase='enumeration';
+        job.scope.trace=function(phase,status,duration){diag.event('request',{route:diag.route(route),provider:route.id,phase:phase,status:status,duration:duration});};
+        diag.event('launch',{route:diag.route(route),provider:route.id});
+      }
       run.jobs.push(job);
       statusByRoute[route.url] = 'pending';
       run.results[route.url] = FlickModels.SearchResult(route.url, 'pending', []);
@@ -240,6 +263,7 @@
         var status = error && error.status || 'invalid_response';
         if (typeof recordHealth === 'function') recordHealth(route, status === 'invalid_response' || status === 'parse_error' ? 'resolution_error' : status);
         statusByRoute[route.url] = status;
+        if(typeof diag!=='undefined'&&diag)diag.event('enumeration',{route:diag.route(route),provider:route.id,status:status,rejected:job.rejected});
         run.results[route.url] = FlickModels.SearchResult(route.url, status, []);
         run.rejected += job.rejected;
         run.jobs.splice(run.jobs.indexOf(job), 1);
@@ -255,7 +279,7 @@
       var run = search;
       var available = pool.routes.filter(function (r) {
         if (r.manual && !r.advertised && (resolving || (wtchPending && WTCH_CHOICES[r.id]))) return false;
-        return !tried[r.url] && applicable(run,r);
+        return !tried[attemptKey(run,r)] && applicable(run,r);
       });
       // A known same-provider mirror gets its recovery chance before another provider.
       if (run.wanted.play) {
@@ -330,31 +354,33 @@
           if (current) { didRespond = true; return begin({}, current.id, url); }
         }
       }
-      var started = false;
-      function start(id) {
-        if (started || destroyed) return;
-        started = true;
-        if (id) imdb = id;
-        if (!custom.trim() && !object.movie.name) {
-          // Verified film search endpoints remain visible while metadata is loading.
-          resolving = true;
-          pool.add(DEFAULT_SERVERS[0], ['cdnvideohub', 'hdvb', 'rutubemovie'].map(function (key) {
-            return { name: WTCH_CHOICES[key], balanser: key, url: '/lite/' + key };
-          }), true);
-        }
-        hosts.forEach(adapter.discovery);
-        if (manualIntent) { updateSources(); pump(); }
-        else begin({});
+      var cached=FlickMetadata.recall(meta,Date.now());
+      if(cached)enrich(cached,'cache');
+      var tmdb=Lampa.Api.sources.tmdb;
+      if(!imdb&&meta.tmdb&&tmdb&&tmdb.external_imdb_id){
+        // No delay to first discovery; keep the run open for bounded late enrichment.
+        pending++;
+        var settled=false;
+        function done(){if(settled)return;settled=true;clearTimeout(timer);discovery.release(cancelMetadata);pending--;pump();}
+        function cancelMetadata(){clearTimeout(timer);settled=true;}
+        var timer=setTimeout(done,4500);
+        discovery.keep(cancelMetadata);
+        tmdb.external_imdb_id({type:object.movie.name?'tv':'movie',id:meta.tmdb},function(id){
+          if(settled||destroyed||discovery.closed)return;
+          id=FlickMetadata.id(id,true);
+          if(id&&!imdb){enrich({kind:meta.kind,tmdb:meta.tmdb,kp:meta.kp,imdb:id},'lampa');resolveMissing();}
+          done();
+        });
       }
-      var tmdb = Lampa.Api.sources.tmdb;
-      if (imdb || object.movie.source !== 'tmdb' || !object.movie.id || !tmdb || !tmdb.external_imdb_id) return start();
-      function cancelMetadata() { clearTimeout(timer); }
-      var timer = setTimeout(function () { discovery.release(cancelMetadata); start(); }, 1100);
-      discovery.keep(cancelMetadata);
-      tmdb.external_imdb_id({type: object.movie.name ? 'tv' : 'movie', id: object.movie.id}, function (id) {
-        cancelMetadata();
-        discovery.release(cancelMetadata);
-        start(id);
-      });
+      if(!custom.trim()&&!object.movie.name){
+        pool.add(DEFAULT_SERVERS[0],['cdnvideohub','hdvb','rutubemovie'].map(function(key){
+          return {name:WTCH_CHOICES[key],balanser:key,url:'/lite/'+key};
+        }),true);
+      }
+      metadataStarted=true;
+      hosts.forEach(discover);
+      resolveMissing();
+      if(manualIntent){updateSources();pump();}
+      else begin({});
     }
 

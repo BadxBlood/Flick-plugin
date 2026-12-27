@@ -1,0 +1,399 @@
+{
+  "scope": "public exact-ID metadata, not content availability",
+  "cards": [
+    {
+      "query_title": "Jurassic World",
+      "title_ru": "Мир юрского периода",
+      "type": "movie",
+      "year": 2015,
+      "imdb": [
+        "tt0369610"
+      ],
+      "kp": [
+        "594554"
+      ],
+      "tmdb_movie": [
+        "135397"
+      ],
+      "tmdb_tv": [],
+      "wikidata": "Q3512046",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt0369610",
+          "item": "http://www.wikidata.org/entity/Q3512046",
+          "kp": "594554",
+          "film": "135397"
+        }
+      ]
+    },
+    {
+      "query_title": "The Diamond Arm",
+      "title_ru": "Бриллиантовая рука",
+      "type": "movie",
+      "year": 1969,
+      "imdb": [
+        "tt0062759"
+      ],
+      "kp": [
+        "46225"
+      ],
+      "tmdb_movie": [
+        "20873"
+      ],
+      "tmdb_tv": [],
+      "wikidata": "Q1999930",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt0062759",
+          "item": "http://www.wikidata.org/entity/Q1999930",
+          "kp": "46225",
+          "film": "20873"
+        }
+      ]
+    },
+    {
+      "query_title": "Inception",
+      "title_ru": "Начало",
+      "type": "movie",
+      "year": 2010,
+      "imdb": [
+        "tt1375666"
+      ],
+      "kp": [
+        "447301"
+      ],
+      "tmdb_movie": [
+        "27205"
+      ],
+      "tmdb_tv": [],
+      "wikidata": "Q25188",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt1375666",
+          "item": "http://www.wikidata.org/entity/Q25188",
+          "kp": "447301",
+          "film": "27205"
+        }
+      ]
+    },
+    {
+      "query_title": "Interstellar (film)",
+      "title_ru": "Интерстеллар",
+      "type": "movie",
+      "year": 2014,
+      "imdb": [
+        "tt0816692"
+      ],
+      "kp": [
+        "258687"
+      ],
+      "tmdb_movie": [
+        "157336"
+      ],
+      "tmdb_tv": [],
+      "wikidata": "Q13417189",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt0816692",
+          "item": "http://www.wikidata.org/entity/Q13417189",
+          "kp": "258687",
+          "film": "157336"
+        }
+      ]
+    },
+    {
+      "query_title": "Oppenheimer (film)",
+      "title_ru": "Оппенгеймер",
+      "type": "movie",
+      "year": 2023,
+      "imdb": [
+        "tt15398776"
+      ],
+      "kp": [
+        "4664634"
+      ],
+      "tmdb_movie": [
+        "872585"
+      ],
+      "tmdb_tv": [],
+      "wikidata": "Q108839994",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt15398776",
+          "item": "http://www.wikidata.org/entity/Q108839994",
+          "kp": "4664634",
+          "film": "872585"
+        }
+      ]
+    },
+    {
+      "query_title": "Casablanca (film)",
+      "title_ru": "Касабланка",
+      "type": "movie",
+      "year": 1942,
+      "imdb": [
+        "tt0034583"
+      ],
+      "kp": [
+        "330"
+      ],
+      "tmdb_movie": [
+        "289"
+      ],
+      "tmdb_tv": [],
+      "wikidata": "Q132689",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt0034583",
+          "item": "http://www.wikidata.org/entity/Q132689",
+          "kp": "330",
+          "film": "289"
+        }
+      ]
+    },
+    {
+      "query_title": "Spirited Away",
+      "title_ru": "Унесённые призраками",
+      "type": "movie",
+      "year": 2001,
+      "imdb": [
+        "tt0245429"
+      ],
+      "kp": [
+        "370"
+      ],
+      "tmdb_movie": [
+        "129"
+      ],
+      "tmdb_tv": [],
+      "wikidata": "Q155653",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt0245429",
+          "item": "http://www.wikidata.org/entity/Q155653",
+          "kp": "370",
+          "film": "129"
+        }
+      ]
+    },
+    {
+      "query_title": "Free Solo",
+      "title_ru": "Фри-соло",
+      "type": "movie",
+      "year": 2018,
+      "imdb": [
+        "tt7775622"
+      ],
+      "kp": [
+        "1182400"
+      ],
+      "tmdb_movie": [
+        "515042"
+      ],
+      "tmdb_tv": [],
+      "wikidata": "Q58814632",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt7775622",
+          "item": "http://www.wikidata.org/entity/Q58814632",
+          "kp": "1182400",
+          "film": "515042"
+        }
+      ]
+    },
+    {
+      "query_title": "Dune (1984 film)",
+      "title_ru": "Дюна",
+      "type": "movie",
+      "year": 1984,
+      "imdb": [
+        "tt0087182"
+      ],
+      "kp": [
+        "2882"
+      ],
+      "tmdb_movie": [
+        "841"
+      ],
+      "tmdb_tv": [],
+      "wikidata": "Q114819",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt0087182",
+          "item": "http://www.wikidata.org/entity/Q114819",
+          "kp": "2882",
+          "film": "841"
+        }
+      ]
+    },
+    {
+      "query_title": "Dune (2021 film)",
+      "title_ru": "Дюна",
+      "type": "movie",
+      "year": 2021,
+      "imdb": [
+        "tt1160419"
+      ],
+      "kp": [
+        "409424"
+      ],
+      "tmdb_movie": [
+        "438631"
+      ],
+      "tmdb_tv": [],
+      "wikidata": "Q60834962",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt1160419",
+          "item": "http://www.wikidata.org/entity/Q60834962",
+          "kp": "409424",
+          "film": "438631"
+        }
+      ]
+    },
+    {
+      "query_title": "Kitchen (TV series)",
+      "title_ru": "Кухня",
+      "type": "tv",
+      "year": 2012,
+      "imdb": [
+        "tt2930610"
+      ],
+      "kp": [
+        "687595"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "45994"
+      ],
+      "wikidata": "Q4249828",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt2930610",
+          "item": "http://www.wikidata.org/entity/Q4249828",
+          "kp": "687595",
+          "tv": "45994"
+        }
+      ]
+    },
+    {
+      "query_title": "Sherlock (TV series)",
+      "title_ru": "Шерлок",
+      "type": "tv",
+      "year": 2010,
+      "imdb": [
+        "tt1475582"
+      ],
+      "kp": [
+        "502838"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "19885"
+      ],
+      "wikidata": "Q192837",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt1475582",
+          "item": "http://www.wikidata.org/entity/Q192837",
+          "kp": "502838",
+          "tv": "19885"
+        }
+      ]
+    },
+    {
+      "query_title": "Breaking Bad",
+      "title_ru": "Во все тяжкие",
+      "type": "tv",
+      "year": 2008,
+      "imdb": [
+        "tt0903747"
+      ],
+      "kp": [
+        "404900"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "1396"
+      ],
+      "wikidata": "Q1079",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt0903747",
+          "item": "http://www.wikidata.org/entity/Q1079",
+          "kp": "404900",
+          "tv": "1396"
+        }
+      ]
+    },
+    {
+      "query_title": "The Simpsons",
+      "title_ru": "Симпсоны",
+      "type": "tv",
+      "year": 1989,
+      "imdb": [
+        "tt0096697"
+      ],
+      "kp": [
+        "77164"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "456"
+      ],
+      "wikidata": "Q886",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt0096697",
+          "item": "http://www.wikidata.org/entity/Q886",
+          "kp": "77164",
+          "tv": "456"
+        }
+      ]
+    },
+    {
+      "query_title": "Neon Genesis Evangelion",
+      "title_ru": "Евангелион",
+      "type": "tv",
+      "year": 1995,
+      "imdb": [
+        "tt0112159"
+      ],
+      "kp": [
+        "95323"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "890"
+      ],
+      "wikidata": "Q662",
+      "metadata_match": true,
+      "rows": [
+        {
+          "imdb": "tt0112159",
+          "item": "http://www.wikidata.org/entity/Q662",
+          "kp": "95323",
+          "tv": "890"
+        }
+      ]
+    }
+  ],
+  "http": 200,
+  "cors": "*",
+  "ms": 4678,
+  "matched": 15
+}

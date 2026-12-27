@@ -1,0 +1,64 @@
+  // Positive-only, exact namespace anchors. Memory cache is bounded and expires.
+  var FlickMetadata = (function () {
+    var cache = [], ttl = 30 * 60 * 1000;
+    function id(value, imdb) {
+      var s = String(value == null ? '' : value);
+      return (imdb ? /^tt\d{7,12}$/ : /^[1-9]\d{0,11}$/).test(s) ? s : '';
+    }
+    function card(movie) {
+      var x = movie.external_ids || {}, source = movie.source || 'tmdb';
+      var nativeKp = /^KP_(\d+)$/i.exec(String(movie.id));
+      return {imdb:id(movie.imdb_id || x.imdb_id,true),kp:id(movie.kinopoisk_id || movie.kp_id || x.kinopoisk_id || (nativeKp && nativeKp[1])),
+        tmdb:id(movie.tmdb_id || x.tmdb_id || (source==='tmdb' ? movie.id : '')),kind:movie.name?'tv':'movie'};
+    }
+    function key(a) { return [a.kind,a.tmdb,a.imdb,a.kp].join('|'); }
+    function merge(a, response) {
+      if (!response || response.accsdb) return null;
+      var b = {imdb:id(response.imdb_id,true),kp:id(response.kinopoisk_id || response.kp_id),tmdb:id(response.tmdb_id)};
+      var matched = false, conflict = false, changed = false, result = {kind:a.kind};
+      ['imdb','kp','tmdb'].forEach(function(k) {
+        if (a[k] && b[k]) { if(a[k]===b[k]) matched=true; else conflict=true; }
+        result[k]=a[k]||b[k]||'';
+        if(result[k]!==a[k]) changed=true;
+      });
+      return matched && !conflict && changed ? result : null;
+    }
+    function recall(a, now) {
+      cache=cache.filter(function(x){return now-x.at<ttl && now>=x.at;});
+      // Exact full original key only; no title guesses or negative caching.
+      var row=cache.find(function(x){return x.key===key(a);});
+      return row ? merge(a,row.value) : null;
+    }
+    function remember(a,b,now) {
+      cache=cache.filter(function(x){return x.key!==key(a) && now-x.at<ttl && now>=x.at;});
+      cache.push({key:key(a),at:now,value:{imdb_id:b.imdb,kinopoisk_id:b.kp,tmdb_id:b.tmdb}});
+      if(cache.length>64)cache.shift();
+    }
+    function wikidataUrl(a) {
+      var property=a.imdb?'P345':a.tmdb?a.kind==='tv'?'P4983':'P4947':a.kp?'P2603':'';
+      var value=a.imdb||a.tmdb||a.kp;
+      if(!property||!value)return '';
+      var q='SELECT ?item ?imdb ?kp ?film ?tv WHERE { ?item wdt:'+property+' "'+value+'". OPTIONAL { ?item wdt:P345 ?imdb } OPTIONAL { ?item wdt:P2603 ?kp } OPTIONAL { ?item wdt:P4947 ?film } OPTIONAL { ?item wdt:P4983 ?tv } } LIMIT 12';
+      return 'https://query.wikidata.org/sparql?query='+encodeURIComponent(q)+'&format=json';
+    }
+    function wikidata(a,data) {
+      var rows=data&&data.results&&data.results.bindings;
+      if(!Array.isArray(rows)||!rows.length||rows.length>=12)return null;
+      var entity='', result={}, valid=true;
+      rows.forEach(function(r){
+        var entityValue=r.item&&r.item.value;
+        if(!/^https?:\/\/www\.wikidata\.org\/entity\/Q[1-9]\d*$/.test(entityValue||'')||(entity&&entity!==entityValue))valid=false;
+        entity=entityValue;
+        // A contradictory or mixed series/movie type is not an exact mapping.
+        if(a.kind==='tv'?(!r.tv||!!r.film):(!r.film||!!r.tv))valid=false;
+        [['imdb_id','imdb',true],['kinopoisk_id','kp',false],['tmdb_id',a.kind==='tv'?'tv':'film',false]].forEach(function(pair){
+          var v=id(r[pair[1]]&&r[pair[1]].value,pair[2]);
+          if(v&&result[pair[0]]&&result[pair[0]]!==v)valid=false;
+          if(v)result[pair[0]]=v;
+        });
+      });
+      return valid&&merge(a,result)?result:null;
+    }
+    return {id:id,card:card,key:key,merge:merge,recall:recall,remember:remember,wikidataUrl:wikidataUrl,wikidata:wikidata};
+  }());
+

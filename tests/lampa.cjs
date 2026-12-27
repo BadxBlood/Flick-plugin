@@ -26,7 +26,7 @@ async function select(page, label, open=true) {
 async function scenario(browser, name, test) {
   const page = await browser.newPage({serviceWorkers:'block'});
   page.setDefaultTimeout(5800);
-  const calls = [], errors = [];
+  const calls = [], errors = [], signatures = [];
   let sockets = 0, polls = 0;
   page.on('pageerror', e => errors.push(e.message));
   await page.routeWebSocket('**/*', ws => {
@@ -78,6 +78,7 @@ async function scenario(browser, name, test) {
     if (!servers.includes(u.origin)) return r.abort();
     if (u.searchParams.has('account_email') || u.searchParams.has('cub_id')) errors.push('account disclosure');
     calls.push(u.host + pathname);
+    signatures.push(u.href);
     const first = u.origin === servers[0];
     const json = data => r.fulfill({json:data, headers});
     const html = body => {
@@ -95,6 +96,7 @@ async function scenario(browser, name, test) {
     if (first && pathname==='/lite/events' && !u.searchParams.has('title')) {
       if (name==='timeout') return r.fulfill({status:504,headers});
       if (!['directory','promote'].includes(name)) return json([]);
+      if (!u.searchParams.has('kinopoisk_id')) return json([]); // Stage 6.2: initial directory precedes enrichment
       if (u.searchParams.get('kinopoisk_id') !== '594554') errors.push('directory KP');
       return json([source('CDNVideoHub','/lite/cdnvideohub'),source('HDVB','/lite/hdvb'),
         source('Rutube','/lite/rutubemovie'),source('LordFilm','/lite/lordfilm'),
@@ -102,6 +104,7 @@ async function scenario(browser, name, test) {
     }
     if (first && pathname==='/lite/cdnvideohub') {
       if (name==='absent') return html('');
+      if (!u.searchParams.has('kinopoisk_id')) return html(''); // before late enrichment, fixture has no matching content
       if (u.searchParams.get('kinopoisk_id') !== '594554') errors.push('query KP');
       return html(good);
     }
@@ -130,6 +133,7 @@ async function scenario(browser, name, test) {
     if (pathname === '/lifeevents') return json({ready: ++polls === 2, online:[source('A','/a',polls === 2)]});
     if (pathname === '/lite/a') return html(good);
     if (pathname === '/a') {
+      if(name==='late-metadata'&&u.searchParams.get('imdb_id')==='tt1234567')return html(item('https://media.test/video.webm').replace('>Test<','>1080p<'));
       if (name === 'mirror' || name === 'empty') return html('<html>nothing</html>');
       if (name === 'cancel') await wait(650);
       if (name === 'hd') return html(item('https://media.test/low.webm').replace('>Test<','>480p<'));
@@ -180,6 +184,8 @@ async function scenario(browser, name, test) {
       }
       if(n==='wtch') Lampa.Storage.set('flick_wtch','true');
       if(n==='metadata') Lampa.Api.sources.tmdb.external_imdb_id=(_,cb)=>cb('tt1234567');
+      if(n==='late-metadata') Lampa.Api.sources.tmdb.external_imdb_id=(_,cb)=>setTimeout(()=>cb('tt1234567'),1500);
+      if(n==='diagnostics') Lampa.Storage.set('flick_diagnostics','true');
       if(n==='history') Lampa.Storage.set('online_watched_last',{[Lampa.Utils.hash('Movie')]:{balanser_name:'VK',voice_name:'Movie'}});
       if(n==='external') for(const id of ['online_mod','online_mod','wtch','cinema']) {
         Lampa.Manifest.plugins={type:'video',component:id,name:id,onContextLauch:card=>window.openedCard=card.id};
@@ -203,7 +209,7 @@ async function scenario(browser, name, test) {
     if (name !== 'offline' && name !== 'empty' && name !== 'cancel') {
       await page.waitForSelector('.flick-item',{state:'attached'});
     }
-    await test({page,calls,click,sockets:()=>sockets});
+    await test({page,calls,signatures,click,sockets:()=>sockets});
     assert.deepEqual(errors,[]);
     console.log('PASS', name);
   } catch(e) {
@@ -241,7 +247,9 @@ async function suite() {
     },
     promote:async ctx=>{
       assert.equal(await ctx.page.evaluate(()=>testFilter.get('sort').filter(x=>x.source==='cdnvideohub').length),1);
-      assert.equal(ctx.calls.filter(x=>x.endsWith('/cdnvideohub')).length,1);
+      const probes=ctx.signatures.filter(x=>new URL(x).pathname==='/lite/cdnvideohub');
+      assert.equal(probes.length,new Set(probes).size,'no duplicate identical provider request');
+      assert.ok(probes.some(x=>new URL(x).searchParams.get('kinopoisk_id')==='594554'));
       await play(ctx);
     },
     jurassic:async ctx=>{
@@ -344,6 +352,28 @@ async function suite() {
       assert.ok(!ctx.calls.includes('/low.webm'));
     },
     metadata:play,
+    'late-metadata':async ctx=>{
+      await ctx.page.waitForFunction(()=>JSON.parse(document.querySelector('.filter--sort').getAttribute('data-flick-search')).state!=='pending');
+      assert.ok(ctx.calls.filter(x=>x==='z01.online/a').length>=2,'same route re-queried with late ID');
+      await play(ctx);
+    },
+    diagnostics:async ctx=>{
+      await play(ctx);
+      await ctx.page.waitForFunction(()=>Lampa.Player.playdata()?.flickPlayback?.level===5);
+      await ctx.page.evaluate(()=>Lampa.Player.close());
+      const report=await ctx.page.evaluate(async()=>{
+        Lampa.Settings.create('flick');
+        let captured;
+        const old=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
+        URL.createObjectURL=b=>{captured=b;return 'blob:fixture';};HTMLAnchorElement.prototype.click=function(){};
+        Lampa.Settings.render().find('[data-name="flick_diag_export"]').trigger('hover:enter');
+        URL.createObjectURL=old;HTMLAnchorElement.prototype.click=click;
+        return captured?await captured.text():null;
+      });
+      assert.ok(report,'JSON export');const data=JSON.parse(report);
+      assert.ok(data.reports.some(r=>r.routeSummary.some(x=>x&&x.level===5)));
+      assert.ok(!report.includes('media.test')&&!report.includes('tt0000033'));
+    },
     wtch:async ctx=>{await play(ctx); assert.ok(ctx.calls.includes('wtch.ch/lite/vibix'));},
     quality:async ctx=>{await ctx.page.waitForFunction(()=>JSON.parse(document.querySelector('.filter--sort').getAttribute('data-flick-search')).state!=='pending'); assert.ok(ctx.calls.includes('rc.bwa.ad/b')); await play(ctx);assert.ok(ctx.calls.includes('/hi.webm'));},
     'tv-fail':async ({page,click})=>{

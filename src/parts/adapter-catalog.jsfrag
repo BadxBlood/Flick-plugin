@@ -74,13 +74,15 @@
   // Group by provider, keep independent mirrors. A URL may appear under several labels.
   function catalog() {
     var groups = Object.create(null), routes = [], seen = Object.create(null);
-    function add(server, rows, manual, advertised) {
+    function add(server, rows, manual, advertised, rejected) {
       rows.forEach(function (row) {
-        if (!row || row.show === false || row.show === 0 || row.show === 'false') return;
+        if (!row || row.show === false || row.show === 0 || row.show === 'false') {if(rejected)rejected('disabled');return;}
         var id = identity(row), url = apiUrl(row.url, server);
-        if (!url || !id) return;
+        if (!url || !id) {if(rejected)rejected('unsafe_route');return;}
         var known = seen[url];
         if (known) {
+          if(known.id!==id){known.aliases=known.aliases||[];if(known.aliases.indexOf(id)<0&&known.aliases.length<8)known.aliases.push(id);}
+          if(rejected)rejected('duplicate');
           if (known.id === id && advertised) known.advertised = true;
           if (known.id === id && known.manual && !manual) {
             known.manual = false;
@@ -88,7 +90,7 @@
           }
           return;
         }
-        if (routes.length >= 60) { result.truncated = true; return; }
+        if (routes.length >= 60) { result.truncated = true; if(rejected)rejected('capacity');return; }
         if (!groups[id]) groups[id] = FlickModels.legacyProvider(FlickModels.Provider(id, label(row.name) || id));
         var host = FlickModels.Server(server, server);
         var route = FlickModels.legacyRoute(FlickModels.Route(url, id, host.id, url, row.rch, manual), host);

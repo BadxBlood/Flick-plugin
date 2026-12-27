@@ -40,6 +40,27 @@
       param: { name: 'flick_z01_http', type: 'trigger', default: false },
       field: { name: 'z01.online (HTTP)', description: Lampa.Lang.translate('flick_wtch_info') }
     });
+    api.addParam({component:COMPONENT_ID,param:{name:'flick_wikidata',type:'trigger',default:false},
+      field:{name:'Wikidata: ID метаданных',description:'Дополнительный поиск идентификаторов по точному ID. Передаёт только публичный ID произведения; не видео.'}});
+    api.addParam({component:COMPONENT_ID,param:{name:'flick_diagnostics',type:'trigger',default:false},
+      field:{name:'Диагностика Flick',description:'Локальный отчёт без названий, URL и учётных данных. Включите до открытия карточки.'}});
+    api.addParam({component:COMPONENT_ID,param:{name:'flick_diag_export',type:'button'},
+      field:{name:'Экспорт диагностики (JSON)',description:'Скачать отчёт текущего сеанса.'},
+      onRender:function(item){item.on('hover:enter',function(){
+        try{if(FlickDiagnostics.download())return;}catch(e){}
+        Lampa.Noty.show('Скачивание не поддерживается. Используйте копирование.');
+      });}});
+    api.addParam({component:COMPONENT_ID,param:{name:'flick_diag_copy',type:'button'},
+      field:{name:'Копировать диагностику'},
+      onRender:function(item){item.on('hover:enter',function(){
+        var value=FlickDiagnostics.exportText();
+        if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(value).then(function(){Lampa.Noty.show('Отчёт скопирован');},function(){Lampa.Noty.show('Копирование запрещено; используйте экспорт.');});
+        }else Lampa.Noty.show('Копирование не поддерживается; используйте экспорт.');
+      });}});
+    api.addParam({component:COMPONENT_ID,param:{name:'flick_diag_clear',type:'button'},
+      field:{name:'Очистить диагностику'},
+      onRender:function(item){item.on('hover:enter',function(){FlickDiagnostics.clear();Lampa.Noty.show('Диагностика очищена');});}});
     api.addParam({
       component: COMPONENT_ID, param: { name: 'flick_reset', type: 'button' },
       field: { name: Lampa.Lang.translate('flick_reset_server') },

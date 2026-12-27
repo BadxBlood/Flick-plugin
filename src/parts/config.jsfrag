@@ -2,7 +2,7 @@
   // CONFIG
   // ============================================================
   var PLUGIN_NAME    = 'Flick';
-  var PLUGIN_VERSION = '0.3.0';
+  var PLUGIN_VERSION = '0.3.1';
   var COMPONENT_ID   = 'flick';
   var STORAGE_CUSTOM = 'flick_custom_server';
 

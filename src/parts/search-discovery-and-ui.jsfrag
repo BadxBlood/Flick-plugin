@@ -31,83 +31,131 @@
       publishSearchSummary();
     }
 
-    // The short events query lists providers. Only a separate title lookup may
-    // promote one of these routes into automatic search and playback recovery.
+    // Catalog queries are keyed by actual parameters, not just hostname.
+    function addCatalog(server, rows, manual, advertised) {
+      var before=pool.routes.length;
+      pool.add(server, rows, manual, advertised, diag && function(reason){diag.event('catalog_reject',{reason:reason,server:diag.host(server)});});
+      if(diag) {
+        diag.event('catalog',{server:diag.host(server),count:rows.length,admitted:pool.routes.length-before});
+        pool.routes.forEach(function(r){diag.event('route',{route:diag.route(r),server:diag.host(r.server),provider:r.id,manual:r.manual,advertised:r.advertised,automatic:!r.manual||r.advertised,level:0});});
+      }
+      updateSources();
+    }
+
     function directory(server) {
       var serial = object.movie.name ? 1 : 0;
       var id = kp || serverIds[server];
       var path = server + '/lite/events?life=true&' + (id ? 'kinopoisk_id=' + id + '&' : '') + 'serial=' + serial;
+      if(discovery.closed || directoryAttempts[path])return;
+      directoryAttempts[path]=true;
       pending++;
       function finishDirectory() { pending--; pump(); }
       function list(body) {
         if (discovery.closed) return;
         var rows = parseJson(body);
         if (!Array.isArray(rows)) { discoveryIncomplete = true; return finishDirectory(); }
-        pool.add(server, rows.filter(function (r) {
-          return r && /^\/lite\/[a-z0-9_-]+$/i.test((apiUrl(r.url, server) || '').slice(server.length));
-        }), true, true);
-        updateSources();
+        var safe=rows.filter(function(r){
+          var accepted=r && /^\/lite\/[a-z0-9_-]+$/i.test((apiUrl(r.url,server)||'').slice(server.length));
+          if(!accepted&&diag)diag.event('catalog_reject',{reason:'unsafe_route',server:diag.host(server)});
+          return accepted;
+        });
+        addCatalog(server,safe,true,true);
         finishDirectory();
       }
-      request(discovery, path, 3800).then(list, function () { discoveryIncomplete = true; finishDirectory(); });
+      request(discovery, path, 3800,'directory').then(list, function () { discoveryIncomplete = true; finishDirectory(); });
     }
 
     function discover(server) {
-      if (discoveredHosts[server] || discovery.closed) return;
-      discoveredHosts[server] = true;
-      var until, polls = 0;
+      if(discovery.closed)return;
+      var initial=self.requestParams(server+'/lite/events?life=true',server);
+      if(discoveredHosts[initial])return;
+      discoveredHosts[initial]=true;
+      var until=Date.now()+10500,polls=0,finished=false;
       pending++;
-      if (server === WTCH) wtchPending = true;
+      if(server===WTCH)wtchPending=true;
       function done(failed) {
-        if (failed) discoveryIncomplete = true;
-        if (server === WTCH) wtchPending = false;
-        pending--;
-        pump();
+        if(finished)return;finished=true;
+        if(failed)discoveryIncomplete=true;
+        if(server===WTCH)wtchPending=false;
+        pending--;pump();
       }
       function ask(key) {
-        if (discovery.closed) return;
-        var path = key ? 'lifeevents?memkey=' + encodeURIComponent(key) : 'lite/events?life=true';
-        request(discovery, self.requestParams(server + '/' + path, server), Math.min(5500, Math.max(100, until - Date.now())))
-          .then(function (body) {
-            if (discovery.closed) return;
-            var data = parseJson(body);
-            if (!data || data.accsdb) return done(true);
-            if (data.life && data.memkey && !key) return ask(data.memkey);
-            var rows = Array.isArray(data) ? data : data.online;
-            if (!Array.isArray(rows)) return done(true);
-            didRespond = true;
-            pool.add(server, rows);
-            updateSources();
-            if (key && !data.ready && ++polls < 9 && Date.now() < until) {
-              var timer = setTimeout(function () { discovery.release(cancelPoll); ask(key); }, 850);
-              function cancelPoll() { clearTimeout(timer); }
-              discovery.keep(cancelPoll);
-              pump();
-            } else done(key && !data.ready);
-          }, function () { done(true); });
+        if(discovery.closed)return;
+        // A poll belongs to the immutable initial query; never mix a new identity with its memkey.
+        var path = key ? initial.replace('/lite/events?life=true','/lifeevents?memkey='+encodeURIComponent(key)) : initial;
+        request(discovery,path,Math.min(5500,Math.max(100,until-Date.now())),'discovery').then(function(body){
+          if(discovery.closed)return;
+          var data=parseJson(body);
+          if(!data||data.accsdb)return done(true);
+          if(data.life&&data.memkey&&!key)return ask(data.memkey);
+          var rows=Array.isArray(data)?data:data.online;
+          if(!Array.isArray(rows))return done(true);
+          didRespond=true;addCatalog(server,rows,false,false);
+          if(key&&!data.ready&&++polls<9&&Date.now()<until){
+            var timer=setTimeout(function(){discovery.release(cancelPoll);ask(key);},850);
+            function cancelPoll(){clearTimeout(timer);}
+            discovery.keep(cancelPoll);pump();
+          }else done(key&&!data.ready);
+        },function(){done(true);});
       }
-      function start(body) {
-        if (discovery.closed) return;
-        var ids = parseJson(body);
-        if (ids && !ids.accsdb && (!imdb || !ids.imdb_id || ids.imdb_id === imdb)) {
-          if (/^[1-9]\d{0,11}$/.test(ids.kinopoisk_id)) serverIds[server] = String(ids.kinopoisk_id);
-        }
-        if (!custom.trim() && server === DEFAULT_SERVERS[0]) {
-          resolving = false;
-          directory(server);
-          if (search && search.only) pump();
-        }
-        until = Date.now() + 10500;
-        ask('');
+      ask('');
+      if(!custom.trim()&&server===DEFAULT_SERVERS[0]){resolving=false;directory(server);}
+      // An explicitly opted-in plaintext host can only resolve its own metadata.
+      if(plainServer(server)&&!kp&&!serverIds[server]&&imdb)resolveMetadata(server,true);
+    }
+
+    function enrich(next, origin) {
+      if(!next||destroyed||discovery.closed)return false;
+      var old=meta;
+      meta=next;kp=meta.kp;imdb=meta.imdb;
+      if(origin==='resolver'||origin==='wikidata'||origin==='lampa')FlickMetadata.remember(old,next,Date.now());
+      if(diag)diag.event('identifiers',{origin:origin,tmdb:!!meta.tmdb,imdb:!!imdb,kp:!!kp});
+      if(metadataStarted && search && !search.wanted.play && !resolutionRequest && !Lampa.Player.opened()){
+        hosts.forEach(discover);pump();
       }
-      // The fast default HTTPS mirror also resolves TMDB -> KP for z01.
-      // Never reuse a result from a plaintext server on a different host.
-      if (!kp && !custom.trim() && server !== DEFAULT_SERVERS[1] &&
-          (imdb || (object.movie.source === 'tmdb' && /^\d+$/.test(object.movie.id)))) {
-        var resolver = server === DEFAULT_SERVERS[0] ? DEFAULT_SERVERS[1] : server;
-        var path = resolver + '/externalids?id=' + encodeURIComponent(object.movie.id) + '&serial=' + (object.movie.name ? 1 : 0);
-        if (imdb) path += '&imdb_id=' + encodeURIComponent(imdb);
-        request(discovery, path, 2300).then(start, function () { start(); });
-      } else start();
+      return true;
+    }
+
+    function resolveMetadata(server, localOnly) {
+      if(destroyed||discovery.closed||!server||(!meta.tmdb&&!imdb))return;
+      var key=server+'|'+FlickMetadata.key(meta);
+      if(metadataAttempts[key])return;
+      metadataAttempts[key]=true;
+      var anchor=meta, path=server+'/externalids?id='+encodeURIComponent(meta.tmdb||object.movie.id)+'&serial='+(object.movie.name?1:0);
+      if(imdb)path+='&imdb_id='+encodeURIComponent(imdb);
+      pending++;
+      function settled(){pending--;pump();}
+      function alternative(){
+        if(!localOnly&&!kp&&server===DEFAULT_SERVERS[1]&&hosts.indexOf(DEFAULT_SERVERS[0])>=0)resolveMetadata(DEFAULT_SERVERS[0],false);
+      }
+      request(discovery,path,2300,'metadata').then(function(body){
+        if(discovery.closed)return;
+        var response=parseJson(body), verified=FlickMetadata.merge(anchor,response), next=verified&&FlickMetadata.merge(meta,response);
+        if(localOnly){
+          if(next&&next.kp&&!kp){serverIds[server]=next.kp; if(search&&!search.wanted.play)discover(server);}
+        }else if(next)enrich(next,'resolver');
+        if(!localOnly&&!kp)alternative();
+        settled();
+      },function(){if(!discovery.closed){alternative();settled();}});
+    }
+
+    function wikidataMetadata(){
+      if(destroyed||discovery.closed||String(Lampa.Storage.get('flick_wikidata','false'))!=='true'||(kp&&imdb&&meta.tmdb))return;
+      var anchor=meta,url=FlickMetadata.wikidataUrl(anchor);
+      if(!url||metadataAttempts.wikidata)return;
+      metadataAttempts.wikidata=true;pending++;
+      request(discovery,url,6500,'metadata').then(function(body){
+        if(discovery.closed)return;
+        var response=FlickMetadata.wikidata(anchor,parseJson(body));
+        if(response)enrich(FlickMetadata.merge(meta,response),'wikidata');
+        pending--;pump();
+      },function(){if(!discovery.closed){pending--;pump();}});
+    }
+
+    function resolveMissing() {
+      wikidataMetadata();
+      if(kp||custom.trim()||(!meta.tmdb&&!imdb))return;
+      // Use only configured default HTTPS hosts, independently; no proxy or access bypass.
+      resolveMetadata(DEFAULT_SERVERS[1],false);
     }
 

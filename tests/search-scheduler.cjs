@@ -32,7 +32,7 @@ function simulate(source, specs, options={}){
   // Only UI commit/exhausted are replaced: the actual launch, accept, stopSearch and pump are loaded byte-for-byte.
   const part=source.slice(source.indexOf('    function stopSearch('),source.indexOf('    function exhausted('));
   const applicable=legacy?'':source.slice(source.indexOf('    function applicable('),source.indexOf('    function stopSearch('));
-  const launch=source.slice(source.indexOf('    function launch('),source.indexOf('    function begin('));
+  const launch=source.slice(source.indexOf('    function attemptKey(')>=0?source.indexOf('    function attemptKey('):source.indexOf('    function launch('),source.indexOf('    function begin('));
   vm.runInContext(models+policy+applicable+part+launch+'\nfunction commit(j){commitProbe(j)} function exhausted(r){finishProbe(r)}',box);
   box.search={wanted:{},jobs:[],only:undefined,prefer:'',results:Object.create(null),candidates:Object.create(null),rejected:0,started:0,history:''};
   box.search.timer=setTimeout(()=>box.exhausted('budget'),options.budget||24000);
@@ -59,3 +59,9 @@ const perm2=simulate(source,[{height:1080,delay:10},{height:1080,delay:50}]);ass
 console.log('SCHEDULER 6 deterministic scenarios PASS');
 console.log('STAGE5_RACE',JSON.stringify(result));
 if(process.env.BASELINE_FRAGMENT)console.log('STAGE4_RACE',JSON.stringify(simulate(fs.readFileSync(process.env.BASELINE_FRAGMENT,'utf8'),race)));
+const workload=Array.from({length:20},(_,i)=>({height:i===19?2160:720,delay:i%5===0?5500:3000}));
+for(const parallel of [2,3,4]){
+ const caseSource=source.replace('run.jobs.length < 2','run.jobs.length < '+parallel);
+ const d=simulate(caseSource,workload);
+ console.log('SCHEDULER_BUDGET_SIM',JSON.stringify({parallel,budget:24000,first:d.summary.firstMs,elapsed:d.summary.elapsedMs,checked:d.summary.checked,unprocessed:d.summary.routes-d.summary.checked,calls:d.calls.length,unique:d.summary.unique,peak:d.peak,selected:d.summary.selected}));
+}

@@ -25,11 +25,12 @@
     var allowHttp = !custom.trim() && canUseWtch();
     if (allowHttp && String(Lampa.Storage.get('flick_wtch', 'false')) === 'true') hosts.push(WTCH);
     if (allowHttp && String(Lampa.Storage.get('flick_z01_http', 'false')) === 'true') hosts.push(ZHTTP);
-    var kp = String(object.movie.kinopoisk_id || object.movie.kp_id || (object.movie.external_ids || {}).kinopoisk_id || '');
-    var kpMatch = /^KP_(\d+)$/i.exec(object.movie.id);
-    if (!/^[1-9]\d*$/.test(kp)) kp = kpMatch ? kpMatch[1] : '';
+    var meta = FlickMetadata.card(object.movie), kp = meta.kp, imdb = meta.imdb;
     var resolving = false, wtchPending = false, serverIds = Object.create(null), requestedName = '';
-    var imdb = object.movie.imdb_id || (object.movie.external_ids || {}).imdb_id;
+    var metadataAttempts = Object.create(null), directoryAttempts = Object.create(null);
+    var diag = FlickDiagnostics.start(object.movie, meta, hosts);
+    var metadataStarted = false;
+    if (diag) discovery.trace = function(phase, status, duration) { diag.event('request',{phase:phase,status:status,duration:duration}); };
     var recovering = null, recoveryPlan = null, routeHistory = PlaybackPolicy.clean(Lampa.Storage.get('flick_route_health', []), Date.now()), previousList, statusByRoute = Object.create(null);
     function tr(key) { return Lampa.Lang.translate('flick_' + key); }
     // Bound operations retain their existing legacy result/signature; no extra requests.

@@ -51,6 +51,7 @@
       if (!active() || (resolutionRequest && resolutionRequest.file === file)) return;
       cancelResolution();
       playback = new Scope();
+      if(diag){playback.phase='resolution';playback.trace=function(phase,status,duration){diag.event('request',{phase:phase,status:status,duration:duration,route:diag.route(current),provider:current&&current.id});};}
       var token = ++playToken;
       var state = { file: file, loading: file.method !== 'play' };
       resolutionRequest = state;
@@ -62,6 +63,7 @@
         resolutionRequest = null;
         if (state.loading) scroll.body().find('.flick-resolving').remove();
         if (!active() || Lampa.Select.opened()) return;
+        if(diag)diag.event('resolution',{route:diag.route(current),provider:current&&current.id,status:result?'ok':failure||'resolution_error',level:result?2:0});
         callback(result, result && file.method !== 'play' ? result : {}, failure);
       }
       adapter.resolution(file).then(finish, function (error) { finish(false, error && error.status || 'resolution_error'); });

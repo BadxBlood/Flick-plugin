@@ -1,6 +1,7 @@
     function routeKey(route) { return Lampa.Utils.hash(route.server + '|' + route.id + '|' + route.url.split('?')[0]); }
     function recordHealth(route, kind) {
       if (!route || destroyed) return;
+      if(diag)diag.event('health',{route:diag.route(route),provider:route.id,status:kind==='stable'||kind==='started'?'ok':kind});
       routeHistory = PlaybackPolicy.record(routeHistory, String(routeKey(route)), kind, Date.now());
       Lampa.Storage.set('flick_route_health', routeHistory);
     }
@@ -23,6 +24,7 @@
         confirmation:Lampa.Storage.field('player')==='inner'?'PENDING':'UNKNOWN', last:null, run:0, wall:0};
       if (entry.flickPlayback.compatible===true && entry.flickPlayback.identity>0) entry.flickPlayback.level=3;
       entry.flickRoute = String(routeKey(route));
+      if(diag)diag.event('playback_prepare',{route:diag.route(route),provider:route.id,level:entry.flickPlayback.level,identity:entry.flickPlayback.identity,compatible:entry.flickPlayback.compatible});
       entry.error = function (work, retry) {
         if (destroyed || route !== current || !active() || work !== Lampa.Player.playdata() || !Lampa.Player.opened()) return;
         if (!recoveryPlan) recoveryPlan = PlaybackPolicy.plan(Date.now());
@@ -97,8 +99,9 @@
       if (state.level>=4 && old<4) {
         state.confirmation='STARTED'; rememberSource(data); recordHealth(current,'started');
         state.width=video.videoWidth || null; state.height=video.videoHeight || null;
+        if(diag)diag.event('playback',{route:diag.route(current),provider:current.id,level:4,height:state.height,identity:state.identity,compatible:state.compatible});
       }
-      if (state.level===5 && old<5) { state.confirmation='STABLE'; recordHealth(current,'stable'); }
+      if (state.level===5 && old<5) { state.confirmation='STABLE'; recordHealth(current,'stable'); if(diag)diag.event('playback',{route:diag.route(current),provider:current.id,level:5,height:state.height,identity:state.identity,compatible:state.compatible}); }
       // Diagnostics expose no stream URL or timestamps from personal playback.
       filter.render().find('.filter--sort').attr('data-flick-playback', JSON.stringify({level:state.level,identity:state.identity,compatible:state.compatible,confirmation:state.confirmation,height:state.height || null}));
     }

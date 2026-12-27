@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - work/flick-engineering-baseline
+      - work/flick-6-2-coverage
     paths:
       - '.github/workflows/stage1-audit.yml'
       - 'tests/**'
@@ -62,6 +63,7 @@ jobs:
           node tests/contracts.cjs
           node tests/search-policy.cjs
           node tests/search-scheduler.cjs
+          node tests/stage62.cjs
           node tests/playback-policy.cjs
           node tests/feasibility.cjs
           node tests/runtime-capabilities.cjs

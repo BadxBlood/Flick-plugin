@@ -20,7 +20,7 @@
       if (imdb) query.push('imdb_id=' + encodeURIComponent(imdb));
       var kinopoisk = kp || serverIds[server];
       if (kinopoisk) query.push('kinopoisk_id=' + encodeURIComponent(kinopoisk));
-      if (object.movie.tmdb_id)      query.push('tmdb_id=' + (object.movie.tmdb_id || ''));
+      if (meta.tmdb) query.push('tmdb_id=' + encodeURIComponent(meta.tmdb));
       if (object.movie.keywords && object.movie.keywords.results) {
         for (var i = 0, a = object.movie.keywords.results; i < a.length; i++) {
           if (a[i].name === 'anime') { query.push('anime=1'); break; }

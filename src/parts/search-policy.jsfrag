@@ -2,8 +2,8 @@
   var SearchPolicy = (function () {
     function norm(x) { return String(x == null ? '' : x).trim().toLowerCase().replace(/\s+/g, ' '); }
     function year(x) { var m = /^([12]\d{3})/.exec(String(x || '')); return m ? m[1] : ''; }
-    function content(movie, imdb, kp) {
-      return { imdb: norm(imdb), kp: norm(kp), tmdb: norm(movie.tmdb_id || (movie.source === 'tmdb' ? movie.id : '')),
+    function content(movie, imdb, kp, tmdb) {
+      return { imdb: norm(imdb), kp: norm(kp), tmdb: norm(tmdb || movie.tmdb_id || (movie.source === 'tmdb' ? movie.id : '')),
         year: year(movie.release_date || movie.first_air_date), kind: movie.name ? 'series' : 'movie',
         titles: [norm(movie.original_title || movie.original_name), norm(movie.title || movie.name)].filter(Boolean) };
     }
