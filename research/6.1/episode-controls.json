@@ -1,0 +1,534 @@
+{
+  "attribution": "TVmaze (https://www.tvmaze.com/api), CC BY-SA",
+  "verified": 25,
+  "tv_cards": 27,
+  "controls": [
+    {
+      "wikidata": "Q1079",
+      "imdb": [
+        "tt0903747"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/169/breaking-bad",
+        "metadata": {
+          "id": 12192,
+          "season": 1,
+          "number": 1,
+          "name": "Pilot",
+          "airdate": "2008-01-20",
+          "runtime": 60
+        }
+      }
+    },
+    {
+      "wikidata": "Q14925221",
+      "imdb": [
+        "tt3032476"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/618/better-call-saul",
+        "metadata": {
+          "id": 57360,
+          "season": 1,
+          "number": 1,
+          "name": "Uno",
+          "airdate": "2015-02-08",
+          "runtime": 60
+        }
+      }
+    },
+    {
+      "wikidata": "Q478360",
+      "imdb": [
+        "tt0306414"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/179/the-wire",
+        "metadata": {
+          "id": 12907,
+          "season": 1,
+          "number": 1,
+          "name": "The Target",
+          "airdate": "2002-06-02",
+          "runtime": 60
+        }
+      }
+    },
+    {
+      "wikidata": "Q23628",
+      "imdb": [
+        "tt0141842"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/527/the-sopranos",
+        "metadata": {
+          "id": 47840,
+          "season": 1,
+          "number": 1,
+          "name": "Pilot",
+          "airdate": "1999-01-10",
+          "runtime": 60
+        }
+      }
+    },
+    {
+      "wikidata": "Q79784",
+      "imdb": [
+        "tt0108778"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/431/friends",
+        "metadata": {
+          "id": 40646,
+          "season": 1,
+          "number": 1,
+          "name": "The One Where Monica Gets a Roommate",
+          "airdate": "1994-09-22",
+          "runtime": 30
+        }
+      }
+    },
+    {
+      "wikidata": "Q23567",
+      "imdb": [
+        "tt0411008"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/123/lost",
+        "metadata": {
+          "id": 10140,
+          "season": 1,
+          "number": 1,
+          "name": "Pilot",
+          "airdate": "2004-09-22",
+          "runtime": 60
+        }
+      }
+    },
+    {
+      "wikidata": "Q23572",
+      "imdb": [
+        "tt0944947"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/82/game-of-thrones",
+        "metadata": {
+          "id": 4952,
+          "season": 1,
+          "number": 1,
+          "name": "Winter is Coming",
+          "airdate": "2011-04-17",
+          "runtime": 60
+        }
+      }
+    },
+    {
+      "wikidata": "Q23831",
+      "imdb": [
+        "tt0386676"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/526/the-office",
+        "metadata": {
+          "id": 47640,
+          "season": 1,
+          "number": 1,
+          "name": "Pilot",
+          "airdate": "2005-03-24",
+          "runtime": 30
+        }
+      }
+    },
+    {
+      "wikidata": "Q20707362",
+      "imdb": [
+        "tt4786824"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/3594/the-crown",
+        "metadata": {
+          "id": 560876,
+          "season": 1,
+          "number": 1,
+          "name": "Wolferton Splash",
+          "airdate": "2016-11-04",
+          "runtime": 57
+        }
+      }
+    },
+    {
+      "wikidata": "Q4249828",
+      "imdb": [
+        "tt2930610"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/3353/kuhna",
+        "metadata": {
+          "id": 225498,
+          "season": 1,
+          "number": 1,
+          "name": "Episode 1",
+          "airdate": "2012-10-22",
+          "runtime": 25
+        }
+      }
+    },
+    {
+      "wikidata": "Q915313",
+      "imdb": [
+        "tt0337898"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/3893/brigada",
+        "metadata": {
+          "id": 250935,
+          "season": 1,
+          "number": 1,
+          "name": "Серия 1",
+          "airdate": "2002-09-23",
+          "runtime": 70
+        }
+      }
+    },
+    {
+      "wikidata": "Q1668081",
+      "imdb": [
+        "tt1647423"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "UNTESTED_OR_FAILED",
+        "source": null,
+        "metadata": null
+      }
+    },
+    {
+      "wikidata": "Q16272363",
+      "imdb": [
+        "tt3781262"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "UNTESTED_OR_FAILED",
+        "source": null,
+        "metadata": null
+      }
+    },
+    {
+      "wikidata": "Q15576983",
+      "imdb": [
+        "tt3326054"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/5484/nuhac",
+        "metadata": {
+          "id": 333163,
+          "season": 1,
+          "number": 1,
+          "name": "Серия 01",
+          "airdate": "2013-11-11",
+          "runtime": 45
+        }
+      }
+    },
+    {
+      "wikidata": "Q18406980",
+      "imdb": [
+        "tt4032214"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/5026/cernobyl-zona-otcuzdenia",
+        "metadata": {
+          "id": 314983,
+          "season": 1,
+          "number": 1,
+          "name": "Сон, деньги и Чернобыль / Дорога",
+          "airdate": "2014-10-13",
+          "runtime": 50
+        }
+      }
+    },
+    {
+      "wikidata": "Q34316",
+      "imdb": [
+        "tt0056751"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/766/doctor-who",
+        "metadata": {
+          "id": 67360,
+          "season": 1,
+          "number": 1,
+          "name": "An Unearthly Child (An Unearthly Child, Part One)",
+          "airdate": "1963-11-23",
+          "runtime": 25
+        }
+      }
+    },
+    {
+      "wikidata": "Q886",
+      "imdb": [
+        "tt0096697"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/83/the-simpsons",
+        "metadata": {
+          "id": 4998,
+          "season": 1,
+          "number": 1,
+          "name": "Simpsons Roasting on an Open Fire",
+          "airdate": "1989-12-17",
+          "runtime": 30
+        }
+      }
+    },
+    {
+      "wikidata": "Q16538",
+      "imdb": [
+        "tt0121955"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/112/south-park",
+        "metadata": {
+          "id": 7919,
+          "season": 1,
+          "number": 1,
+          "name": "Cartman Gets an Anal Probe",
+          "airdate": "1997-08-13",
+          "runtime": 30
+        }
+      }
+    },
+    {
+      "wikidata": "Q16290",
+      "imdb": [
+        "tt0092455"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/491/star-trek-the-next-generation",
+        "metadata": {
+          "id": 44456,
+          "season": 1,
+          "number": 1,
+          "name": "Encounter at Farpoint",
+          "airdate": "1987-09-28",
+          "runtime": 60
+        }
+      }
+    },
+    {
+      "wikidata": "Q2744",
+      "imdb": [
+        "tt0106179",
+        "tt4370492"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/430/the-x-files",
+        "metadata": {
+          "id": 40420,
+          "season": 1,
+          "number": 1,
+          "name": "Pilot",
+          "airdate": "1993-09-10",
+          "runtime": 60
+        }
+      }
+    },
+    {
+      "wikidata": "Q130585",
+      "imdb": [
+        "tt0460681"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/19/supernatural",
+        "metadata": {
+          "id": 991,
+          "season": 1,
+          "number": 1,
+          "name": "Pilot",
+          "airdate": "2005-09-13",
+          "runtime": 60
+        }
+      }
+    },
+    {
+      "wikidata": "Q438406",
+      "imdb": [
+        "tt0413573"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/67/greys-anatomy",
+        "metadata": {
+          "id": 3076,
+          "season": 1,
+          "number": 1,
+          "name": "A Hard Day's Night",
+          "airdate": "2005-03-27",
+          "runtime": 60
+        }
+      }
+    },
+    {
+      "wikidata": "Q192837",
+      "imdb": [
+        "tt1475582"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/335/sherlock",
+        "metadata": {
+          "id": 32178,
+          "season": 1,
+          "number": 1,
+          "name": "A Study in Pink",
+          "airdate": "2010-07-25",
+          "runtime": 90
+        }
+      }
+    },
+    {
+      "wikidata": "Q558112",
+      "imdb": [
+        "tt2085059"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/305/black-mirror",
+        "metadata": {
+          "id": 30902,
+          "season": 1,
+          "number": 1,
+          "name": "The National Anthem",
+          "airdate": "2011-12-04",
+          "runtime": 60
+        }
+      }
+    },
+    {
+      "wikidata": "Q662",
+      "imdb": [
+        "tt0112159"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/1925/neon-genesis-evangelion",
+        "metadata": {
+          "id": 159376,
+          "season": 1,
+          "number": 1,
+          "name": "Angel Attack",
+          "airdate": "1995-10-04",
+          "runtime": 25
+        }
+      }
+    },
+    {
+      "wikidata": "Q101244908",
+      "imdb": [
+        "tt0213338"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/1121/cowboy-bebop",
+        "metadata": {
+          "id": 103699,
+          "season": 1,
+          "number": 1,
+          "name": "Asteroid Blues",
+          "airdate": "1998-10-24",
+          "runtime": 30
+        }
+      }
+    },
+    {
+      "wikidata": "Q437808",
+      "imdb": [
+        "tt1355642"
+      ],
+      "control": {
+        "season": 1,
+        "episode": 1,
+        "status": "VERIFIED",
+        "source": "https://www.tvmaze.com/shows/2071/fullmetal-alchemist-brotherhood",
+        "metadata": {
+          "id": 164093,
+          "season": 1,
+          "number": 1,
+          "name": "Fullmetal Alchemist",
+          "airdate": "2009-04-05",
+          "runtime": 25
+        }
+      }
+    }
+  ]
+}

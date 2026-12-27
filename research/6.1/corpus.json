@@ -1,0 +1,4271 @@
+{
+  "utc": "2026-12-27T03:49:00.998643+00:00",
+  "requested": 131,
+  "resolved": 126,
+  "errors": [
+    {
+      "title": "Method (TV series)",
+      "error": "missing page item"
+    },
+    {
+      "title": "Major (TV series)",
+      "error": "missing page item"
+    },
+    {
+      "title": "Epidemic (Russian TV series)",
+      "error": "missing page item"
+    },
+    {
+      "title": "Doctor Who (2005 TV series)",
+      "error": "missing page item"
+    },
+    {
+      "title": "Aftersun (2022 film)",
+      "error": "missing page item"
+    }
+  ],
+  "cards": [
+    {
+      "category": "popular",
+      "query_title": "Jurassic World",
+      "wikidata": "Q3512046",
+      "imdb": [
+        "tt0369610"
+      ],
+      "tmdb_movie": [
+        "135397"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "594554"
+      ],
+      "title_en": null,
+      "title_ru": "Мир юрского периода",
+      "original_titles": [
+        {
+          "text": "Jurassic World",
+          "language": "en"
+        },
+        {
+          "text": "Мир юрского периода",
+          "language": "ru"
+        }
+      ],
+      "year": 2015,
+      "years_claimed": [
+        2015
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q3512046",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "popular",
+      "query_title": "Inception",
+      "wikidata": "Q25188",
+      "imdb": [
+        "tt1375666"
+      ],
+      "tmdb_movie": [
+        "27205"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "447301"
+      ],
+      "title_en": "Inception",
+      "title_ru": "Начало",
+      "original_titles": [
+        {
+          "text": "Inception",
+          "language": "en"
+        }
+      ],
+      "year": 2010,
+      "years_claimed": [
+        2010
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q25188",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "popular",
+      "query_title": "Interstellar (film)",
+      "wikidata": "Q13417189",
+      "imdb": [
+        "tt0816692"
+      ],
+      "tmdb_movie": [
+        "157336"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "258687"
+      ],
+      "title_en": "Interstellar",
+      "title_ru": "Интерстеллар",
+      "original_titles": [
+        {
+          "text": "Interstellar",
+          "language": "en"
+        }
+      ],
+      "year": 2014,
+      "years_claimed": [
+        2014,
+        2025
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q13417189",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "popular",
+      "query_title": "The Dark Knight",
+      "wikidata": "Q163872",
+      "imdb": [
+        "tt0468569"
+      ],
+      "tmdb_movie": [
+        "155"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "111543"
+      ],
+      "title_en": null,
+      "title_ru": "Тёмный рыцарь",
+      "original_titles": [
+        {
+          "text": "The Dark Knight",
+          "language": "en"
+        },
+        {
+          "text": "Тёмный рыцарь",
+          "language": "ru"
+        },
+        {
+          "text": "Kara Şövalye",
+          "language": "tr"
+        },
+        {
+          "text": "蝙蝠侠：黑暗骑士",
+          "language": "zh-cn"
+        },
+        {
+          "text": "ダークナイト",
+          "language": "ja"
+        }
+      ],
+      "year": 2008,
+      "years_claimed": [
+        2008,
+        2022
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q163872",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "popular",
+      "query_title": "Avatar (2009 film)",
+      "wikidata": "Q24871",
+      "imdb": [
+        "tt0499549"
+      ],
+      "tmdb_movie": [
+        "19995"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "251733"
+      ],
+      "title_en": null,
+      "title_ru": "Аватар",
+      "original_titles": [
+        {
+          "text": "Avatar",
+          "language": "en"
+        },
+        {
+          "text": "Аватар",
+          "language": "ru"
+        }
+      ],
+      "year": 2009,
+      "years_claimed": [
+        2009,
+        2022
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q24871",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "popular",
+      "query_title": "Titanic (1997 film)",
+      "wikidata": "Q44578",
+      "imdb": [
+        "tt0120338"
+      ],
+      "tmdb_movie": [
+        "597"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "2213"
+      ],
+      "title_en": null,
+      "title_ru": "Титаник",
+      "original_titles": [
+        {
+          "text": "Titanic",
+          "language": "en"
+        },
+        {
+          "text": "Титаник",
+          "language": "ru"
+        }
+      ],
+      "year": 1997,
+      "years_claimed": [
+        1997,
+        1998
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q44578",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "popular",
+      "query_title": "The Matrix",
+      "wikidata": "Q83495",
+      "imdb": [
+        "tt0133093"
+      ],
+      "tmdb_movie": [
+        "603"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "301"
+      ],
+      "title_en": null,
+      "title_ru": "Матрица",
+      "original_titles": [
+        {
+          "text": "The Matrix",
+          "language": "en"
+        }
+      ],
+      "year": 1999,
+      "years_claimed": [
+        1999
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q83495",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "popular",
+      "query_title": "Gladiator (2000 film)",
+      "wikidata": "Q128518",
+      "imdb": [
+        "tt0172495"
+      ],
+      "tmdb_movie": [
+        "98"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "474"
+      ],
+      "title_en": null,
+      "title_ru": "Гладиатор",
+      "original_titles": [
+        {
+          "text": "Gladiator",
+          "language": "en"
+        }
+      ],
+      "year": 2000,
+      "years_claimed": [
+        2000,
+        2023
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q128518",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "popular",
+      "query_title": "The Lord of the Rings: The Fellowship of the Ring",
+      "wikidata": "Q127367",
+      "imdb": [
+        "tt0120737"
+      ],
+      "tmdb_movie": [
+        "120"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "328"
+      ],
+      "title_en": null,
+      "title_ru": "Властелин колец: Братство Кольца",
+      "original_titles": [
+        {
+          "text": "The Lord of the Rings: The Fellowship of the Ring",
+          "language": "en"
+        }
+      ],
+      "year": 2001,
+      "years_claimed": [
+        2001,
+        2002
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q127367",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "popular",
+      "query_title": "The Shawshank Redemption",
+      "wikidata": "Q172241",
+      "imdb": [
+        "tt0111161"
+      ],
+      "tmdb_movie": [
+        "278"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "326"
+      ],
+      "title_en": null,
+      "title_ru": "Побег из Шоушенка",
+      "original_titles": [
+        {
+          "text": "The Shawshank Redemption",
+          "language": "en"
+        }
+      ],
+      "year": 1994,
+      "years_claimed": [
+        1994,
+        1995
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q172241",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "recent",
+      "query_title": "Oppenheimer (film)",
+      "wikidata": "Q108839994",
+      "imdb": [
+        "tt15398776"
+      ],
+      "tmdb_movie": [
+        "872585"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "4664634"
+      ],
+      "title_en": null,
+      "title_ru": "Оппенгеймер",
+      "original_titles": [
+        {
+          "text": "Oppenheimer",
+          "language": "en"
+        },
+        {
+          "text": "Оппенгеймер",
+          "language": "ru"
+        }
+      ],
+      "year": 2023,
+      "years_claimed": [
+        2023
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q108839994",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "recent",
+      "query_title": "Barbie (film)",
+      "wikidata": "Q55436290",
+      "imdb": [
+        "tt1517268"
+      ],
+      "tmdb_movie": [
+        "346698"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "478052"
+      ],
+      "title_en": "Barbie",
+      "title_ru": "Барби",
+      "original_titles": [
+        {
+          "text": "Barbie",
+          "language": "en"
+        }
+      ],
+      "year": 2023,
+      "years_claimed": [
+        2023
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q55436290",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "recent",
+      "query_title": "Dune: Part Two",
+      "wikidata": "Q109228991",
+      "imdb": [
+        "tt15239678"
+      ],
+      "tmdb_movie": [
+        "693134"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "4540126"
+      ],
+      "title_en": null,
+      "title_ru": "Дюна: Часть вторая",
+      "original_titles": [
+        {
+          "text": "Dune: Part Two",
+          "language": "en"
+        }
+      ],
+      "year": 2023,
+      "years_claimed": [
+        2023,
+        2024
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q109228991",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "recent",
+      "query_title": "The Batman (film)",
+      "wikidata": "Q61117344",
+      "imdb": [
+        "tt1877830"
+      ],
+      "tmdb_movie": [
+        "414906"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "590286"
+      ],
+      "title_en": null,
+      "title_ru": "Бэтмен",
+      "original_titles": [
+        {
+          "text": "The Batman",
+          "language": "en"
+        }
+      ],
+      "year": 2022,
+      "years_claimed": [
+        2022
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q61117344",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "recent",
+      "query_title": "Everything Everywhere All at Once",
+      "wikidata": "Q83808444",
+      "imdb": [
+        "tt6710474"
+      ],
+      "tmdb_movie": [
+        "545611"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "1322324"
+      ],
+      "title_en": "Everything Everywhere All at Once",
+      "title_ru": "Всё везде и сразу",
+      "original_titles": [
+        {
+          "text": "Everything Everywhere All at Once",
+          "language": "en"
+        }
+      ],
+      "year": 2022,
+      "years_claimed": [
+        2022
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q83808444",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "recent",
+      "query_title": "Poor Things (film)",
+      "wikidata": "Q108760382",
+      "imdb": [
+        "tt14230458"
+      ],
+      "tmdb_movie": [
+        "792307"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "4396438"
+      ],
+      "title_en": "Poor Things",
+      "title_ru": "Бедные-несчастные",
+      "original_titles": [
+        {
+          "text": "Poor Things",
+          "language": "en"
+        }
+      ],
+      "year": 2023,
+      "years_claimed": [
+        2023,
+        2024
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q108760382",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "recent",
+      "query_title": "The Holdovers",
+      "wikidata": "Q112114745",
+      "imdb": [
+        "tt14849194"
+      ],
+      "tmdb_movie": [
+        "840430"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "4499386"
+      ],
+      "title_en": "The Holdovers",
+      "title_ru": "Оставленные",
+      "original_titles": [
+        {
+          "text": "The Holdovers",
+          "language": "en"
+        },
+        {
+          "text": "Winter Break",
+          "language": "en"
+        }
+      ],
+      "year": 2023,
+      "years_claimed": [
+        2023,
+        2024
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q112114745",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "recent",
+      "query_title": "Anora",
+      "wikidata": "Q123185887",
+      "imdb": [
+        "tt28607951"
+      ],
+      "tmdb_movie": [
+        "1064213"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "5405057"
+      ],
+      "title_en": null,
+      "title_ru": "Анора",
+      "original_titles": [
+        {
+          "text": "Anora",
+          "language": "en"
+        }
+      ],
+      "year": 2024,
+      "years_claimed": [
+        2024
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q123185887",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "recent",
+      "query_title": "The Substance",
+      "wikidata": "Q113380226",
+      "imdb": [
+        "tt17526714"
+      ],
+      "tmdb_movie": [
+        "933260"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "4860213"
+      ],
+      "title_en": null,
+      "title_ru": "Субстанция",
+      "original_titles": [
+        {
+          "text": "The Substance",
+          "language": "en"
+        }
+      ],
+      "year": 2024,
+      "years_claimed": [
+        2024
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q113380226",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "recent",
+      "query_title": "A Real Pain",
+      "wikidata": "Q123690368",
+      "imdb": [
+        "tt21823606"
+      ],
+      "tmdb_movie": [
+        "1013850"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "5105866"
+      ],
+      "title_en": "A Real Pain",
+      "title_ru": "Настоящая боль",
+      "original_titles": [
+        {
+          "text": "A Real Pain",
+          "language": "en"
+        }
+      ],
+      "year": 2024,
+      "years_claimed": [
+        2024,
+        2025
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q123690368",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "classic",
+      "query_title": "Casablanca (film)",
+      "wikidata": "Q132689",
+      "imdb": [
+        "tt0034583"
+      ],
+      "tmdb_movie": [
+        "289"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "330"
+      ],
+      "title_en": "Casablanca",
+      "title_ru": "Касабланка",
+      "original_titles": [
+        {
+          "text": "Casablanca",
+          "language": "en"
+        }
+      ],
+      "year": 1942,
+      "years_claimed": [
+        1942,
+        1943,
+        1947
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q132689",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "classic",
+      "query_title": "Citizen Kane",
+      "wikidata": "Q24815",
+      "imdb": [
+        "tt0033467"
+      ],
+      "tmdb_movie": [
+        "15"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "331"
+      ],
+      "title_en": null,
+      "title_ru": "Гражданин Кейн",
+      "original_titles": [
+        {
+          "text": "Citizen Kane",
+          "language": "en"
+        }
+      ],
+      "year": 1941,
+      "years_claimed": [
+        1941,
+        1946
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q24815",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "classic",
+      "query_title": "12 Angry Men (1957 film)",
+      "wikidata": "Q2345",
+      "imdb": [
+        "tt0050083"
+      ],
+      "tmdb_movie": [
+        "389"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "346"
+      ],
+      "title_en": null,
+      "title_ru": "12 разгневанных мужчин",
+      "original_titles": [
+        {
+          "text": "12 Angry Men",
+          "language": "en"
+        }
+      ],
+      "year": 1957,
+      "years_claimed": [
+        1957,
+        1958
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q2345",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "classic",
+      "query_title": "Rear Window",
+      "wikidata": "Q34414",
+      "imdb": [
+        "tt0047396"
+      ],
+      "tmdb_movie": [
+        "567"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "337"
+      ],
+      "title_en": null,
+      "title_ru": "Окно во двор",
+      "original_titles": [
+        {
+          "text": "Rear Window",
+          "language": "en"
+        }
+      ],
+      "year": 1954,
+      "years_claimed": [
+        1954,
+        1955,
+        1995
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q34414",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "classic",
+      "query_title": "Vertigo (film)",
+      "wikidata": "Q202548",
+      "imdb": [
+        "tt0052357"
+      ],
+      "tmdb_movie": [
+        "426"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "352"
+      ],
+      "title_en": "Vertigo",
+      "title_ru": "Головокружение",
+      "original_titles": [
+        {
+          "text": "Vertigo",
+          "language": "en"
+        }
+      ],
+      "year": 1958,
+      "years_claimed": [
+        1958,
+        1959
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q202548",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "classic",
+      "query_title": "The Godfather",
+      "wikidata": "Q47703",
+      "imdb": [
+        "tt0068646"
+      ],
+      "tmdb_movie": [
+        "238"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "325"
+      ],
+      "title_en": "The Godfather",
+      "title_ru": "Крёстный отец",
+      "original_titles": [
+        {
+          "text": "The Godfather",
+          "language": "en"
+        }
+      ],
+      "year": 1972,
+      "years_claimed": [
+        1972
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q47703",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "classic",
+      "query_title": "Psycho (1960 film)",
+      "wikidata": "Q163038",
+      "imdb": [
+        "tt0054215"
+      ],
+      "tmdb_movie": [
+        "539"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "344"
+      ],
+      "title_en": "Psycho",
+      "title_ru": "Психо",
+      "original_titles": [
+        {
+          "text": "Psycho",
+          "language": "en"
+        }
+      ],
+      "year": 1960,
+      "years_claimed": [
+        1960
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q163038",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "classic",
+      "query_title": "Lawrence of Arabia (film)",
+      "wikidata": "Q228186",
+      "imdb": [
+        "tt0056172"
+      ],
+      "tmdb_movie": [
+        "947"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "347"
+      ],
+      "title_en": "Lawrence of Arabia",
+      "title_ru": "Лоуренс Аравийский",
+      "original_titles": [
+        {
+          "text": "Lawrence of Arabia",
+          "language": "en"
+        }
+      ],
+      "year": 1962,
+      "years_claimed": [
+        1962,
+        1963
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q228186",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "classic",
+      "query_title": "The General (1926 film)",
+      "wikidata": "Q850159",
+      "imdb": [
+        "tt0017925"
+      ],
+      "tmdb_movie": [
+        "961"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "415"
+      ],
+      "title_en": "The General",
+      "title_ru": "Генерал",
+      "original_titles": [
+        {
+          "text": "The General",
+          "language": "en"
+        }
+      ],
+      "year": 1926,
+      "years_claimed": [
+        1926,
+        1927
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q850159",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "classic",
+      "query_title": "Metropolis (1927 film)",
+      "wikidata": "Q151599",
+      "imdb": [
+        "tt0017136"
+      ],
+      "tmdb_movie": [
+        "19"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "417"
+      ],
+      "title_en": "Metropolis",
+      "title_ru": "Метрополис",
+      "original_titles": [
+        {
+          "text": "Metropolis",
+          "language": "de"
+        }
+      ],
+      "year": 1927,
+      "years_claimed": [
+        1927,
+        1928,
+        1929,
+        1930
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q151599",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian",
+      "query_title": "Leviathan (2014 film)",
+      "wikidata": "Q15972383",
+      "imdb": [
+        "tt2802154"
+      ],
+      "tmdb_movie": [
+        "265180"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "705356"
+      ],
+      "title_en": "Leviathan",
+      "title_ru": "Левиафан",
+      "original_titles": [
+        {
+          "text": "Левиафан",
+          "language": "ru"
+        }
+      ],
+      "year": 2014,
+      "years_claimed": [
+        2014
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q15972383",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian",
+      "query_title": "Loveless (film)",
+      "wikidata": "Q27049581",
+      "imdb": [
+        "tt6304162"
+      ],
+      "tmdb_movie": [
+        "429174"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "963346"
+      ],
+      "title_en": "Loveless",
+      "title_ru": "Нелюбовь",
+      "original_titles": [
+        {
+          "text": "Нелюбовь",
+          "language": "ru"
+        }
+      ],
+      "year": 2017,
+      "years_claimed": [
+        2017,
+        2018
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q27049581",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian",
+      "query_title": "The Return (2003 film)",
+      "wikidata": "Q385494",
+      "imdb": [
+        "tt0376968"
+      ],
+      "tmdb_movie": [
+        "11190"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "47040"
+      ],
+      "title_en": "The Return",
+      "title_ru": "Возвращение",
+      "original_titles": [
+        {
+          "text": "Возвращение",
+          "language": "ru"
+        }
+      ],
+      "year": 2003,
+      "years_claimed": [
+        2003
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q385494",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian",
+      "query_title": "Brother (1997 film)",
+      "wikidata": "Q1192679",
+      "imdb": [
+        "tt0118767"
+      ],
+      "tmdb_movie": [
+        "20992"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "41519"
+      ],
+      "title_en": "Brother",
+      "title_ru": "Брат",
+      "original_titles": [
+        {
+          "text": "Брат",
+          "language": "ru"
+        }
+      ],
+      "year": 1997,
+      "years_claimed": [
+        1997,
+        1998
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q1192679",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian",
+      "query_title": "Brother 2",
+      "wikidata": "Q1528731",
+      "imdb": [
+        "tt0238883"
+      ],
+      "tmdb_movie": [
+        "20993"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "41520"
+      ],
+      "title_en": "Brother 2",
+      "title_ru": "Брат 2",
+      "original_titles": [
+        {
+          "text": "Брат 2",
+          "language": "ru"
+        }
+      ],
+      "year": 2000,
+      "years_claimed": [
+        2000
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q1528731",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian",
+      "query_title": "Night Watch (2004 film)",
+      "wikidata": "Q1045388",
+      "imdb": [
+        "tt0403358"
+      ],
+      "tmdb_movie": [
+        "3040"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "79850"
+      ],
+      "title_en": "Night Watch",
+      "title_ru": "Ночной Дозор",
+      "original_titles": [
+        {
+          "text": "Ночной Дозор",
+          "language": "ru"
+        }
+      ],
+      "year": 2004,
+      "years_claimed": [
+        2004,
+        2005
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q1045388",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian",
+      "query_title": "Day Watch (film)",
+      "wikidata": "Q529053",
+      "imdb": [
+        "tt0409904"
+      ],
+      "tmdb_movie": [
+        "2269"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "79925"
+      ],
+      "title_en": "Day Watch",
+      "title_ru": "Дневной Дозор",
+      "original_titles": [
+        {
+          "text": "Дневной Дозор",
+          "language": "ru"
+        }
+      ],
+      "year": 2006,
+      "years_claimed": [
+        2006,
+        2007
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q529053",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian",
+      "query_title": "The Island (2006 film)",
+      "wikidata": "Q1113702",
+      "imdb": [
+        "tt0851577"
+      ],
+      "tmdb_movie": [
+        "22358"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "257337"
+      ],
+      "title_en": "The Island",
+      "title_ru": "Остров",
+      "original_titles": [
+        {
+          "text": "Остров",
+          "language": "ru"
+        },
+        {
+          "text": "Ostrov",
+          "language": "ru"
+        }
+      ],
+      "year": 2006,
+      "years_claimed": [
+        2006
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q1113702",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian",
+      "query_title": "The Fool (2014 film)",
+      "wikidata": "Q19019141",
+      "imdb": [
+        "tt3560686"
+      ],
+      "tmdb_movie": [
+        "285700"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "808639"
+      ],
+      "title_en": "The Fool",
+      "title_ru": "Дурак",
+      "original_titles": [
+        {
+          "text": "Дурак",
+          "language": "ru"
+        }
+      ],
+      "year": 2014,
+      "years_claimed": [
+        2014
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q19019141",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian",
+      "query_title": "Beanpole (film)",
+      "wikidata": "Q63985408",
+      "imdb": [
+        "tt10199640"
+      ],
+      "tmdb_movie": [
+        "517148"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "1221042"
+      ],
+      "title_en": "Beanpole",
+      "title_ru": "Дылда",
+      "original_titles": [
+        {
+          "text": "Дылда",
+          "language": "ru"
+        }
+      ],
+      "year": 2019,
+      "years_claimed": [
+        2019
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q63985408",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "soviet",
+      "query_title": "The Diamond Arm",
+      "wikidata": "Q1999930",
+      "imdb": [
+        "tt0062759"
+      ],
+      "tmdb_movie": [
+        "20873"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "46225"
+      ],
+      "title_en": "The Diamond Arm",
+      "title_ru": "Бриллиантовая рука",
+      "original_titles": [
+        {
+          "text": "Бриллиантовая рука",
+          "language": "ru"
+        },
+        {
+          "text": "Brilliant qoʻl",
+          "language": "uz"
+        }
+      ],
+      "year": 1969,
+      "years_claimed": [
+        1969
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q1999930",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "soviet",
+      "query_title": "Operation Y and Shurik's Other Adventures",
+      "wikidata": "Q2513681",
+      "imdb": [
+        "tt0059550"
+      ],
+      "tmdb_movie": [
+        "20875"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "42782"
+      ],
+      "title_en": "Operation Y and Other Shurik's Adventures",
+      "title_ru": "Операция «Ы» и другие приключения Шурика",
+      "original_titles": [
+        {
+          "text": "Операция «Ы» и другие приключения Шурика",
+          "language": "ru"
+        }
+      ],
+      "year": 1965,
+      "years_claimed": [
+        1965
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q2513681",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "soviet",
+      "query_title": "Kidnapping, Caucasian Style",
+      "wikidata": "Q1953944",
+      "imdb": [
+        "tt0060584"
+      ],
+      "tmdb_movie": [
+        "20878"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "44745"
+      ],
+      "title_en": "Kidnapping, Caucasian Style",
+      "title_ru": "Кавказская пленница, или Новые приключения Шурика",
+      "original_titles": [
+        {
+          "text": "Кавказская пленница, или Новые приключения Шурика",
+          "language": "ru"
+        }
+      ],
+      "year": 1967,
+      "years_claimed": [
+        1967
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q1953944",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "soviet",
+      "query_title": "Ivan Vasilievich Changes Profession",
+      "wikidata": "Q777739",
+      "imdb": [
+        "tt0070233"
+      ],
+      "tmdb_movie": [
+        "20803"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "42664"
+      ],
+      "title_en": "Ivan Vasilievich: Back to the Future",
+      "title_ru": "Иван Васильевич меняет профессию",
+      "original_titles": [
+        {
+          "text": "Иван Васильевич меняет профессию",
+          "language": "ru"
+        }
+      ],
+      "year": 1973,
+      "years_claimed": [
+        1973
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q777739",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "soviet",
+      "query_title": "The Irony of Fate",
+      "wikidata": "Q913426",
+      "imdb": [
+        "tt0073179"
+      ],
+      "tmdb_movie": [
+        "43430"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "77331"
+      ],
+      "title_en": "The Irony of Fate",
+      "title_ru": "Ирония судьбы, или С лёгким паром!",
+      "original_titles": [
+        {
+          "text": "Ирония судьбы, или С лёгким паром!",
+          "language": "ru"
+        }
+      ],
+      "year": 1976,
+      "years_claimed": [
+        1976
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q913426",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "soviet",
+      "query_title": "Moscow Does Not Believe in Tears",
+      "wikidata": "Q53105",
+      "imdb": [
+        "tt0079579"
+      ],
+      "tmdb_movie": [
+        "21028"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "46708"
+      ],
+      "title_en": "Moscow Does Not Believe in Tears",
+      "title_ru": "Москва слезам не верит",
+      "original_titles": [
+        {
+          "text": "Москва слезам не верит",
+          "language": "ru"
+        }
+      ],
+      "year": 1980,
+      "years_claimed": [
+        1980,
+        1982
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q53105",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "soviet",
+      "query_title": "Stalker (1979 film)",
+      "wikidata": "Q200437",
+      "imdb": [
+        "tt0079944"
+      ],
+      "tmdb_movie": [
+        "1398"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "43970"
+      ],
+      "title_en": "Stalker",
+      "title_ru": "Сталкер",
+      "original_titles": [
+        {
+          "text": "Сталкер",
+          "language": "ru"
+        }
+      ],
+      "year": 1979,
+      "years_claimed": [
+        1979
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q200437",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "soviet",
+      "query_title": "Solaris (1972 film)",
+      "wikidata": "Q125772",
+      "imdb": [
+        "tt0069293"
+      ],
+      "tmdb_movie": [
+        "593"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "43911"
+      ],
+      "title_en": "Solaris",
+      "title_ru": "Солярис",
+      "original_titles": [
+        {
+          "text": "Солярис",
+          "language": "ru"
+        }
+      ],
+      "year": 1972,
+      "years_claimed": [
+        1972,
+        1973
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q125772",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "soviet",
+      "query_title": "Andrei Rublev (film)",
+      "wikidata": "Q503046",
+      "imdb": [
+        "tt0060107"
+      ],
+      "tmdb_movie": [
+        "895"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "8385"
+      ],
+      "title_en": "Andrei Rublev",
+      "title_ru": "Андрей Рублёв",
+      "original_titles": [
+        {
+          "text": "Андрей Рублёв",
+          "language": "ru"
+        }
+      ],
+      "year": 1966,
+      "years_claimed": [
+        1966,
+        1969,
+        1971
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q503046",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "soviet",
+      "query_title": "Come and See",
+      "wikidata": "Q1130395",
+      "imdb": [
+        "tt0091251"
+      ],
+      "tmdb_movie": [
+        "25237"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "42571"
+      ],
+      "title_en": "Come and See",
+      "title_ru": "Иди и смотри",
+      "original_titles": [
+        {
+          "text": "Иди и смотри",
+          "language": "ru"
+        }
+      ],
+      "year": 1985,
+      "years_claimed": [
+        1985,
+        1986,
+        1987,
+        1988,
+        1990,
+        1997
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q1130395",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "tv",
+      "query_title": "Breaking Bad",
+      "wikidata": "Q1079",
+      "imdb": [
+        "tt0903747"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "1396"
+      ],
+      "kp": [
+        "404900"
+      ],
+      "title_en": "Breaking Bad",
+      "title_ru": "Во все тяжкие",
+      "original_titles": [
+        {
+          "text": "Breaking Bad",
+          "language": "en"
+        }
+      ],
+      "year": 2008,
+      "years_claimed": [
+        2008
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q1079",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "tv",
+      "query_title": "Better Call Saul",
+      "wikidata": "Q14925221",
+      "imdb": [
+        "tt3032476"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "60059"
+      ],
+      "kp": [
+        "796660"
+      ],
+      "title_en": "Better Call Saul",
+      "title_ru": "Лучше звоните Солу",
+      "original_titles": [
+        {
+          "text": "Better Call Saul",
+          "language": "en"
+        }
+      ],
+      "year": 2015,
+      "years_claimed": [
+        2015
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q14925221",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "tv",
+      "query_title": "The Wire",
+      "wikidata": "Q478360",
+      "imdb": [
+        "tt0306414"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "1438"
+      ],
+      "kp": [
+        "402955"
+      ],
+      "title_en": "The Wire",
+      "title_ru": "Прослушка",
+      "original_titles": [
+        {
+          "text": "The Wire",
+          "language": "en"
+        }
+      ],
+      "year": 2002,
+      "years_claimed": [
+        2002
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q478360",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "tv",
+      "query_title": "The Sopranos",
+      "wikidata": "Q23628",
+      "imdb": [
+        "tt0141842"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "1398"
+      ],
+      "kp": [
+        "79848"
+      ],
+      "title_en": "The Sopranos",
+      "title_ru": "Клан Сопрано",
+      "original_titles": [
+        {
+          "text": "The Sopranos",
+          "language": "en"
+        }
+      ],
+      "year": 1999,
+      "years_claimed": [
+        1999
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q23628",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "tv",
+      "query_title": "Friends",
+      "wikidata": "Q79784",
+      "imdb": [
+        "tt0108778"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "1668"
+      ],
+      "kp": [
+        "77044"
+      ],
+      "title_en": "Friends",
+      "title_ru": "Друзья",
+      "original_titles": [
+        {
+          "text": "Friends",
+          "language": "en"
+        },
+        {
+          "text": "Insomnia Cafe",
+          "language": "en"
+        }
+      ],
+      "year": 1994,
+      "years_claimed": [
+        1994
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q79784",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "tv",
+      "query_title": "Lost (2004 TV series)",
+      "wikidata": "Q23567",
+      "imdb": [
+        "tt0411008"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "4607"
+      ],
+      "kp": [
+        "104122"
+      ],
+      "title_en": "Lost",
+      "title_ru": "Остаться в живых",
+      "original_titles": [
+        {
+          "text": "Lost",
+          "language": "en"
+        }
+      ],
+      "year": 2004,
+      "years_claimed": [
+        2004
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q23567",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "tv",
+      "query_title": "Game of Thrones",
+      "wikidata": "Q23572",
+      "imdb": [
+        "tt0944947"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "1399"
+      ],
+      "kp": [
+        "464963"
+      ],
+      "title_en": "Game of Thrones",
+      "title_ru": "Игра престолов",
+      "original_titles": [
+        {
+          "text": "Game of Thrones",
+          "language": "en"
+        }
+      ],
+      "year": 2011,
+      "years_claimed": [
+        2011
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q23572",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "tv",
+      "query_title": "The Office (American TV series)",
+      "wikidata": "Q23831",
+      "imdb": [
+        "tt0386676"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "2316"
+      ],
+      "kp": [
+        "253245"
+      ],
+      "title_en": "The Office",
+      "title_ru": "Офис",
+      "original_titles": [
+        {
+          "text": "The Office",
+          "language": "en"
+        }
+      ],
+      "year": 2005,
+      "years_claimed": [
+        2005
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q23831",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "tv",
+      "query_title": "The Crown (TV series)",
+      "wikidata": "Q20707362",
+      "imdb": [
+        "tt4786824"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "65494"
+      ],
+      "kp": [
+        "924910"
+      ],
+      "title_en": "The Crown",
+      "title_ru": "Корона",
+      "original_titles": [
+        {
+          "text": "The Crown",
+          "language": "en"
+        }
+      ],
+      "year": 2016,
+      "years_claimed": [
+        2016
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q20707362",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "tv",
+      "query_title": "Severance (TV series)",
+      "wikidata": "Q101096725",
+      "imdb": [
+        "tt11280740"
+      ],
+      "tmdb_movie": [
+        "1117953"
+      ],
+      "tmdb_tv": [
+        "95396"
+      ],
+      "kp": [
+        "1343318"
+      ],
+      "title_en": "Severance",
+      "title_ru": "Разделение",
+      "original_titles": [
+        {
+          "text": "Severance",
+          "language": "en"
+        }
+      ],
+      "year": 2022,
+      "years_claimed": [
+        2022
+      ],
+      "date_property": "P580",
+      "type": "UNKNOWN",
+      "source": "https://www.wikidata.org/wiki/Q101096725",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian_tv",
+      "query_title": "Kitchen (TV series)",
+      "wikidata": "Q4249828",
+      "imdb": [
+        "tt2930610"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "45994"
+      ],
+      "kp": [
+        "687595"
+      ],
+      "title_en": "Kitchen",
+      "title_ru": "Кухня",
+      "original_titles": [
+        {
+          "text": "Кухня",
+          "language": "ru"
+        }
+      ],
+      "year": 2012,
+      "years_claimed": [
+        2012
+      ],
+      "date_property": "P577",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q4249828",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian_tv",
+      "query_title": "Brigada",
+      "wikidata": "Q915313",
+      "imdb": [
+        "tt0337898"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "30877"
+      ],
+      "kp": [
+        "77039"
+      ],
+      "title_en": "Brigada",
+      "title_ru": "Бригада",
+      "original_titles": [
+        {
+          "text": "Бригада",
+          "language": "ru"
+        }
+      ],
+      "year": 2002,
+      "years_claimed": [
+        2002
+      ],
+      "date_property": "P577",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q915313",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian_tv",
+      "query_title": "Interns (TV series)",
+      "wikidata": "Q1668081",
+      "imdb": [
+        "tt1647423"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "32651"
+      ],
+      "kp": [
+        "501998"
+      ],
+      "title_en": "Interns",
+      "title_ru": "Интерны",
+      "original_titles": [
+        {
+          "text": "Интерны",
+          "language": "ru"
+        }
+      ],
+      "year": 2010,
+      "years_claimed": [
+        2010
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q1668081",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian_tv",
+      "query_title": "Sklifosovsky (TV series)",
+      "wikidata": "Q16272363",
+      "imdb": [
+        "tt3781262"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "69591"
+      ],
+      "kp": [
+        "584956"
+      ],
+      "title_en": "Sklifosovsky",
+      "title_ru": "Склифосовский",
+      "original_titles": [
+        {
+          "text": "Склифосовский",
+          "language": "ru"
+        }
+      ],
+      "year": 2012,
+      "years_claimed": [
+        2012
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q16272363",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian_tv",
+      "query_title": "The Sniffer",
+      "wikidata": "Q15576983",
+      "imdb": [
+        "tt3326054"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "65819"
+      ],
+      "kp": [
+        "684449"
+      ],
+      "title_en": "The Sniffer",
+      "title_ru": "Нюхач",
+      "original_titles": [
+        {
+          "text": "Нюхач",
+          "language": "ru"
+        }
+      ],
+      "year": 2013,
+      "years_claimed": [
+        2013
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q15576983",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian_tv",
+      "query_title": "To the Lake",
+      "wikidata": "Q69798217",
+      "imdb": [
+        "tt9151230"
+      ],
+      "tmdb_movie": [
+        "667679"
+      ],
+      "tmdb_tv": [
+        "95202"
+      ],
+      "kp": [
+        "1108682"
+      ],
+      "title_en": "Epidemic",
+      "title_ru": "Эпидемия",
+      "original_titles": [],
+      "year": 2019,
+      "years_claimed": [
+        2019
+      ],
+      "date_property": "P580",
+      "type": "UNKNOWN",
+      "source": "https://www.wikidata.org/wiki/Q69798217",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "russian_tv",
+      "query_title": "Chernobyl: Zone of Exclusion",
+      "wikidata": "Q18406980",
+      "imdb": [
+        "tt4032214"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "64542"
+      ],
+      "kp": [
+        "727157"
+      ],
+      "title_en": "Chernobyl: Zone of Exclusion",
+      "title_ru": "Чернобыль. Зона отчуждения",
+      "original_titles": [
+        {
+          "text": "Чернобыль. Зона отчуждения",
+          "language": "ru"
+        }
+      ],
+      "year": 2014,
+      "years_claimed": [
+        2014
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q18406980",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "multiseason",
+      "query_title": "Doctor Who",
+      "wikidata": "Q34316",
+      "imdb": [
+        "tt0056751"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "121"
+      ],
+      "kp": [
+        "258549"
+      ],
+      "title_en": "Doctor Who",
+      "title_ru": "Доктор Кто",
+      "original_titles": [
+        {
+          "text": "Doctor Who",
+          "language": "en"
+        }
+      ],
+      "year": 1963,
+      "years_claimed": [
+        1963
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q34316",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "multiseason",
+      "query_title": "The Simpsons",
+      "wikidata": "Q886",
+      "imdb": [
+        "tt0096697"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "456"
+      ],
+      "kp": [
+        "77164"
+      ],
+      "title_en": "The Simpsons",
+      "title_ru": "Симпсоны",
+      "original_titles": [
+        {
+          "text": "The Simpsons",
+          "language": "en"
+        }
+      ],
+      "year": 1989,
+      "years_claimed": [
+        1989
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q886",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "multiseason",
+      "query_title": "South Park",
+      "wikidata": "Q16538",
+      "imdb": [
+        "tt0121955"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "2190"
+      ],
+      "kp": [
+        "161252"
+      ],
+      "title_en": null,
+      "title_ru": "Южный Парк",
+      "original_titles": [
+        {
+          "text": "South Park",
+          "language": "en"
+        },
+        {
+          "text": "South America",
+          "language": "en"
+        }
+      ],
+      "year": 1997,
+      "years_claimed": [
+        1997
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q16538",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "multiseason",
+      "query_title": "Star Trek: The Next Generation",
+      "wikidata": "Q16290",
+      "imdb": [
+        "tt0092455"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "655"
+      ],
+      "kp": [
+        "229996"
+      ],
+      "title_en": "Star Trek: The Next Generation",
+      "title_ru": "Звёздный путь: Следующее поколение",
+      "original_titles": [
+        {
+          "text": "Star Trek: The Next Generation",
+          "language": "en"
+        }
+      ],
+      "year": 1987,
+      "years_claimed": [
+        1987
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q16290",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "multiseason",
+      "query_title": "The X-Files",
+      "wikidata": "Q2744",
+      "imdb": [
+        "tt0106179",
+        "tt4370492"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "4087"
+      ],
+      "kp": [
+        "77046"
+      ],
+      "title_en": "The X-Files",
+      "title_ru": "Секретные материалы",
+      "original_titles": [
+        {
+          "text": "The X-Files",
+          "language": "en"
+        }
+      ],
+      "year": 1993,
+      "years_claimed": [
+        1993
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q2744",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "multiseason",
+      "query_title": "Supernatural (American TV series)",
+      "wikidata": "Q130585",
+      "imdb": [
+        "tt0460681"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "1622"
+      ],
+      "kp": [
+        "178707"
+      ],
+      "title_en": "Supernatural",
+      "title_ru": "Сверхъестественное",
+      "original_titles": [
+        {
+          "text": "Supernatural",
+          "language": "en"
+        }
+      ],
+      "year": 2005,
+      "years_claimed": [
+        2005
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q130585",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "multiseason",
+      "query_title": "Grey's Anatomy",
+      "wikidata": "Q438406",
+      "imdb": [
+        "tt0413573"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "1416"
+      ],
+      "kp": [
+        "277535"
+      ],
+      "title_en": "Grey's Anatomy",
+      "title_ru": "Анатомия страсти",
+      "original_titles": [
+        {
+          "text": "Grey's Anatomy",
+          "language": "en"
+        }
+      ],
+      "year": 2005,
+      "years_claimed": [
+        2005
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q438406",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "multiseason",
+      "query_title": "Sherlock (TV series)",
+      "wikidata": "Q192837",
+      "imdb": [
+        "tt1475582"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "19885"
+      ],
+      "kp": [
+        "502838"
+      ],
+      "title_en": "Sherlock",
+      "title_ru": "Шерлок",
+      "original_titles": [
+        {
+          "text": "Sherlock",
+          "language": "en"
+        }
+      ],
+      "year": 2010,
+      "years_claimed": [
+        2010
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q192837",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "multiseason",
+      "query_title": "Black Mirror",
+      "wikidata": "Q558112",
+      "imdb": [
+        "tt2085059"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "42009"
+      ],
+      "kp": [
+        "655800"
+      ],
+      "title_en": "Black Mirror",
+      "title_ru": "Чёрное зеркало",
+      "original_titles": [
+        {
+          "text": "Black Mirror",
+          "language": "en"
+        }
+      ],
+      "year": 2011,
+      "years_claimed": [
+        2011
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q558112",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "animation",
+      "query_title": "Spirited Away",
+      "wikidata": "Q155653",
+      "imdb": [
+        "tt0245429"
+      ],
+      "tmdb_movie": [
+        "129"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "370"
+      ],
+      "title_en": "Spirited Away",
+      "title_ru": "Унесённые призраками",
+      "original_titles": [
+        {
+          "text": "千と千尋の神隠し",
+          "language": "ja"
+        },
+        {
+          "text": "Spirited Away",
+          "language": "en"
+        },
+        {
+          "text": "Унесённые призраками",
+          "language": "ru"
+        }
+      ],
+      "year": 2001,
+      "years_claimed": [
+        2001,
+        2002,
+        2003,
+        2024
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q155653",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "animation",
+      "query_title": "Toy Story",
+      "wikidata": "Q171048",
+      "imdb": [
+        "tt0114709"
+      ],
+      "tmdb_movie": [
+        "862"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "482"
+      ],
+      "title_en": null,
+      "title_ru": "История игрушек",
+      "original_titles": [
+        {
+          "text": "Toy Story",
+          "language": "en"
+        }
+      ],
+      "year": 1995,
+      "years_claimed": [
+        1995,
+        1996
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q171048",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "animation",
+      "query_title": "Finding Nemo",
+      "wikidata": "Q132863",
+      "imdb": [
+        "tt0266543"
+      ],
+      "tmdb_movie": [
+        "12"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "7908"
+      ],
+      "title_en": null,
+      "title_ru": "В поисках Немо",
+      "original_titles": [
+        {
+          "text": "Finding Nemo",
+          "language": "en"
+        },
+        {
+          "text": "В поисках Немо",
+          "language": "ru"
+        },
+        {
+          "text": "Procurando Nemo",
+          "language": "pt-br"
+        }
+      ],
+      "year": 2003,
+      "years_claimed": [
+        2003
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q132863",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "animation",
+      "query_title": "WALL-E",
+      "wikidata": "Q104905",
+      "imdb": [
+        "tt0910970"
+      ],
+      "tmdb_movie": [
+        "10681"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "279102"
+      ],
+      "title_en": null,
+      "title_ru": "ВАЛЛ•И",
+      "original_titles": [
+        {
+          "text": "WALL•E",
+          "language": "en"
+        }
+      ],
+      "year": 2008,
+      "years_claimed": [
+        2008
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q104905",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "animation",
+      "query_title": "Inside Out (2015 film)",
+      "wikidata": "Q6144664",
+      "imdb": [
+        "tt2096673"
+      ],
+      "tmdb_movie": [
+        "150540"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "645118"
+      ],
+      "title_en": null,
+      "title_ru": "Головоломка",
+      "original_titles": [
+        {
+          "text": "Inside Out",
+          "language": "en"
+        },
+        {
+          "text": "Del revés",
+          "language": "es"
+        },
+        {
+          "text": "Intensa-Mente",
+          "language": "es"
+        }
+      ],
+      "year": 2015,
+      "years_claimed": [
+        2015
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q6144664",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "animation",
+      "query_title": "Shrek",
+      "wikidata": "Q483815",
+      "imdb": [
+        "tt0126029"
+      ],
+      "tmdb_movie": [
+        "808"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "430"
+      ],
+      "title_en": null,
+      "title_ru": "Шрек",
+      "original_titles": [
+        {
+          "text": "Shrek",
+          "language": "en"
+        }
+      ],
+      "year": 2001,
+      "years_claimed": [
+        2001
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q483815",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "animation",
+      "query_title": "The Lion King",
+      "wikidata": "Q36479",
+      "imdb": [
+        "tt0110357"
+      ],
+      "tmdb_movie": [
+        "8587"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "2360"
+      ],
+      "title_en": "The Lion King",
+      "title_ru": "Король Лев",
+      "original_titles": [
+        {
+          "text": "The Lion King",
+          "language": "en"
+        },
+        {
+          "text": "Король Лев",
+          "language": "ru"
+        },
+        {
+          "text": "Król Lew",
+          "language": "pl"
+        }
+      ],
+      "year": 1994,
+      "years_claimed": [
+        1994,
+        1995
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q36479",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "animation",
+      "query_title": "Coco (2017 film)",
+      "wikidata": "Q5815826",
+      "imdb": [
+        "tt2380307"
+      ],
+      "tmdb_movie": [
+        "354912"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "679486"
+      ],
+      "title_en": "Coco",
+      "title_ru": "Тайна Коко",
+      "original_titles": [
+        {
+          "text": "Coco",
+          "language": "en"
+        }
+      ],
+      "year": 2017,
+      "years_claimed": [
+        2017,
+        2018
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q5815826",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "animation",
+      "query_title": "The Incredibles",
+      "wikidata": "Q213326",
+      "imdb": [
+        "tt0317705"
+      ],
+      "tmdb_movie": [
+        "9806"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "38903"
+      ],
+      "title_en": null,
+      "title_ru": "Суперсемейка",
+      "original_titles": [
+        {
+          "text": "The Incredibles",
+          "language": "en"
+        }
+      ],
+      "year": 2004,
+      "years_claimed": [
+        2004
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q213326",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "animation",
+      "query_title": "Up (2009 film)",
+      "wikidata": "Q174811",
+      "imdb": [
+        "tt1049413"
+      ],
+      "tmdb_movie": [
+        "14160"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "325381"
+      ],
+      "title_en": null,
+      "title_ru": "Вверх",
+      "original_titles": [
+        {
+          "text": "Up",
+          "language": "en"
+        }
+      ],
+      "year": 2009,
+      "years_claimed": [
+        2009
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q174811",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "anime",
+      "query_title": "Akira (1988 film)",
+      "wikidata": "Q1905968",
+      "imdb": [
+        "tt0094625"
+      ],
+      "tmdb_movie": [
+        "149"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "8224"
+      ],
+      "title_en": "Akira",
+      "title_ru": "Акира",
+      "original_titles": [
+        {
+          "text": "アキラ",
+          "language": "ja"
+        }
+      ],
+      "year": 1988,
+      "years_claimed": [
+        1988,
+        1989,
+        1991
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q1905968",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "anime",
+      "query_title": "Your Name",
+      "wikidata": "Q21697406",
+      "imdb": [
+        "tt5311514"
+      ],
+      "tmdb_movie": [
+        "372058"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "958722"
+      ],
+      "title_en": "Your Name",
+      "title_ru": "Твоё имя",
+      "original_titles": [
+        {
+          "text": "君の名は。",
+          "language": "ja"
+        }
+      ],
+      "year": 2016,
+      "years_claimed": [
+        2016,
+        2017,
+        2018
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q21697406",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "anime",
+      "query_title": "Princess Mononoke",
+      "wikidata": "Q186572",
+      "imdb": [
+        "tt0119698"
+      ],
+      "tmdb_movie": [
+        "128"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "441"
+      ],
+      "title_en": "Princess Mononoke",
+      "title_ru": "Принцесса Мононокэ",
+      "original_titles": [
+        {
+          "text": "もののけ姫",
+          "language": "ja"
+        },
+        {
+          "text": "Princess Mononoke",
+          "language": "en"
+        }
+      ],
+      "year": 1997,
+      "years_claimed": [
+        1997,
+        2001
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q186572",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "anime",
+      "query_title": "Perfect Blue",
+      "wikidata": "Q1205051",
+      "imdb": [
+        "tt0156887"
+      ],
+      "tmdb_movie": [
+        "10494"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "8237"
+      ],
+      "title_en": "Perfect Blue",
+      "title_ru": "Идеальная грусть",
+      "original_titles": [
+        {
+          "text": "パーフェクトブルー",
+          "language": "ja"
+        },
+        {
+          "text": "Perfect Blue",
+          "language": "en"
+        }
+      ],
+      "year": 1997,
+      "years_claimed": [
+        1997,
+        1998,
+        1999,
+        2000
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q1205051",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "anime",
+      "query_title": "Paprika (2006 film)",
+      "wikidata": "Q578595",
+      "imdb": [
+        "tt0851578"
+      ],
+      "tmdb_movie": [
+        "4977"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "259892"
+      ],
+      "title_en": "Paprika",
+      "title_ru": "Паприка",
+      "original_titles": [
+        {
+          "text": "パプリカ",
+          "language": "ja"
+        }
+      ],
+      "year": 2006,
+      "years_claimed": [
+        2006
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q578595",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "anime",
+      "query_title": "Ghost in the Shell (1995 film)",
+      "wikidata": "Q1066948",
+      "imdb": [
+        "tt0113568"
+      ],
+      "tmdb_movie": [
+        "9323"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "8228"
+      ],
+      "title_en": "Ghost in the Shell",
+      "title_ru": "Призрак в доспехах",
+      "original_titles": [
+        {
+          "text": "攻殻機動隊",
+          "language": "ja"
+        }
+      ],
+      "year": 1995,
+      "years_claimed": [
+        1995
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q1066948",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "anime",
+      "query_title": "Grave of the Fireflies",
+      "wikidata": "Q274520",
+      "imdb": [
+        "tt0095327"
+      ],
+      "tmdb_movie": [
+        "12477"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "8219"
+      ],
+      "title_en": "Grave of the Fireflies",
+      "title_ru": "Могила светлячков",
+      "original_titles": [
+        {
+          "text": "火垂るの墓",
+          "language": "ja"
+        }
+      ],
+      "year": 1988,
+      "years_claimed": [
+        1988,
+        1989,
+        2025
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q274520",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "anime",
+      "query_title": "Neon Genesis Evangelion",
+      "wikidata": "Q662",
+      "imdb": [
+        "tt0112159"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "890"
+      ],
+      "kp": [
+        "95323"
+      ],
+      "title_en": "Neon Genesis Evangelion",
+      "title_ru": "Евангелион",
+      "original_titles": [
+        {
+          "text": "新世紀エヴァンゲリオン",
+          "language": "ja"
+        },
+        {
+          "text": "Neon Genesis Evangelion",
+          "language": "en"
+        },
+        {
+          "text": "Neon Genesis Evangelion",
+          "language": "de"
+        },
+        {
+          "text": "Neon Genesis Evangelion",
+          "language": "fr"
+        },
+        {
+          "text": "Neon Genesis Evangelion",
+          "language": "gl"
+        },
+        {
+          "text": "Евангелион",
+          "language": "ru"
+        }
+      ],
+      "year": 1995,
+      "years_claimed": [
+        1995
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q662",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "anime",
+      "query_title": "Cowboy Bebop",
+      "wikidata": "Q101244908",
+      "imdb": [
+        "tt0213338"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "30991"
+      ],
+      "kp": [
+        "229653"
+      ],
+      "title_en": "Cowboy Bebop",
+      "title_ru": "Cowboy Bebop",
+      "original_titles": [
+        {
+          "text": "カウボーイビバップ",
+          "language": "ja"
+        },
+        {
+          "text": "Cowboy Bebop",
+          "language": "en"
+        }
+      ],
+      "year": 1998,
+      "years_claimed": [
+        1998
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q101244908",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "anime",
+      "query_title": "Fullmetal Alchemist: Brotherhood",
+      "wikidata": "Q437808",
+      "imdb": [
+        "tt1355642"
+      ],
+      "tmdb_movie": [],
+      "tmdb_tv": [
+        "31911"
+      ],
+      "kp": [
+        "452838"
+      ],
+      "title_en": "Fullmetal Alchemist: Brotherhood",
+      "title_ru": "Brotherhood",
+      "original_titles": [
+        {
+          "text": "鋼の錬金術師 FULLMETAL ALCHEMIST",
+          "language": "ja"
+        }
+      ],
+      "year": 2009,
+      "years_claimed": [
+        2009
+      ],
+      "date_property": "P580",
+      "type": "tv",
+      "source": "https://www.wikidata.org/wiki/Q437808",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "documentary",
+      "query_title": "Man with a Movie Camera",
+      "wikidata": "Q829250",
+      "imdb": [
+        "tt0019760"
+      ],
+      "tmdb_movie": [
+        "26317"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "45465"
+      ],
+      "title_en": "Man with a Movie Camera",
+      "title_ru": "Человек с киноаппаратом",
+      "original_titles": [
+        {
+          "text": "Человек с киноаппаратом",
+          "language": "ru"
+        }
+      ],
+      "year": 1929,
+      "years_claimed": [
+        1929,
+        1930
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q829250",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "documentary",
+      "query_title": "Nanook of the North",
+      "wikidata": "Q918401",
+      "imdb": [
+        "tt0013427"
+      ],
+      "tmdb_movie": [
+        "669"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "79740"
+      ],
+      "title_en": "Nanook of the North",
+      "title_ru": "Нанук с севера",
+      "original_titles": [
+        {
+          "text": "Nanook of the North",
+          "language": "en"
+        }
+      ],
+      "year": 1922,
+      "years_claimed": [
+        1922
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q918401",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "documentary",
+      "query_title": "Free Solo",
+      "wikidata": "Q58814632",
+      "imdb": [
+        "tt7775622"
+      ],
+      "tmdb_movie": [
+        "515042"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "1182400"
+      ],
+      "title_en": "Free Solo",
+      "title_ru": "Фри-соло",
+      "original_titles": [
+        {
+          "text": "Free Solo",
+          "language": "en"
+        }
+      ],
+      "year": 2018,
+      "years_claimed": [
+        2018,
+        2019
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q58814632",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "documentary",
+      "query_title": "March of the Penguins",
+      "wikidata": "Q330113",
+      "imdb": [
+        "tt0428803"
+      ],
+      "tmdb_movie": [
+        "1667"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "94151"
+      ],
+      "title_en": "March of the Penguins",
+      "title_ru": "Птицы 2: Путешествие на край света",
+      "original_titles": [
+        {
+          "text": "La Marche de l'empereur",
+          "language": "fr"
+        }
+      ],
+      "year": 2005,
+      "years_claimed": [
+        2005,
+        2006,
+        2007
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q330113",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "documentary",
+      "query_title": "The Act of Killing",
+      "wikidata": "Q7712287",
+      "imdb": [
+        "tt2375605"
+      ],
+      "tmdb_movie": [
+        "123678"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "685807"
+      ],
+      "title_en": "The Act of Killing",
+      "title_ru": "Акт убийства",
+      "original_titles": [
+        {
+          "text": "The Act of Killing",
+          "language": "en"
+        }
+      ],
+      "year": 2012,
+      "years_claimed": [
+        2012,
+        2013,
+        2014
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q7712287",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "documentary",
+      "query_title": "Apollo 11 (2019 film)",
+      "wikidata": "Q61639822",
+      "imdb": [
+        "tt8760684"
+      ],
+      "tmdb_movie": [
+        "549559"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "1235047"
+      ],
+      "title_en": "Apollo 11",
+      "title_ru": null,
+      "original_titles": [
+        {
+          "text": "Apollo 11",
+          "language": "en"
+        }
+      ],
+      "year": 2019,
+      "years_claimed": [
+        2019
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q61639822",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "documentary",
+      "query_title": "The Cove (film)",
+      "wikidata": "Q1211833",
+      "imdb": [
+        "tt1313104"
+      ],
+      "tmdb_movie": [
+        "23128"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "451062"
+      ],
+      "title_en": "The Cove",
+      "title_ru": "Бухта",
+      "original_titles": [
+        {
+          "text": "The Cove",
+          "language": "en"
+        }
+      ],
+      "year": 2009,
+      "years_claimed": [
+        2009
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q1211833",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "documentary",
+      "query_title": "My Octopus Teacher",
+      "wikidata": "Q99372651",
+      "imdb": [
+        "tt12888462"
+      ],
+      "tmdb_movie": [
+        "682110"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "1405676"
+      ],
+      "title_en": "My Octopus Teacher",
+      "title_ru": "Мой учитель — осьминог",
+      "original_titles": [
+        {
+          "text": "My Octopus Teacher",
+          "language": "en"
+        }
+      ],
+      "year": 2020,
+      "years_claimed": [
+        2020
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q99372651",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "documentary",
+      "query_title": "Searching for Sugar Man",
+      "wikidata": "Q287708",
+      "imdb": [
+        "tt2125608"
+      ],
+      "tmdb_movie": [
+        "84334"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "654439"
+      ],
+      "title_en": "Searching for Sugar Man",
+      "title_ru": "В поисках Сахарного Человека",
+      "original_titles": [
+        {
+          "text": "Searching for Sugar Man",
+          "language": "en"
+        }
+      ],
+      "year": 2012,
+      "years_claimed": [
+        2012
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q287708",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "documentary",
+      "query_title": "Citizenfour",
+      "wikidata": "Q18218448",
+      "imdb": [
+        "tt4044364"
+      ],
+      "tmdb_movie": [
+        "293310"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "843103"
+      ],
+      "title_en": "Citizenfour",
+      "title_ru": "Гражданин четыре",
+      "original_titles": [
+        {
+          "text": "Citizenfour",
+          "language": "en"
+        }
+      ],
+      "year": 2014,
+      "years_claimed": [
+        2014,
+        2015
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q18218448",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "lesser_known",
+      "query_title": "The Turin Horse",
+      "wikidata": "Q1336326",
+      "imdb": [
+        "tt1316540"
+      ],
+      "tmdb_movie": [
+        "81401"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "434189"
+      ],
+      "title_en": "The Turin Horse",
+      "title_ru": "Туринская лошадь",
+      "original_titles": [
+        {
+          "text": "A torinói ló",
+          "language": "hu"
+        }
+      ],
+      "year": 2011,
+      "years_claimed": [
+        2011,
+        2012
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q1336326",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "lesser_known",
+      "query_title": "Columbus (2017 film)",
+      "wikidata": "Q30612286",
+      "imdb": [
+        "tt5990474"
+      ],
+      "tmdb_movie": [
+        "414453"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "1005699"
+      ],
+      "title_en": "Columbus",
+      "title_ru": "Колумбус (фильм)",
+      "original_titles": [
+        {
+          "text": "Columbus",
+          "language": "en"
+        }
+      ],
+      "year": 2017,
+      "years_claimed": [
+        2017
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q30612286",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "lesser_known",
+      "query_title": "Paterson (film)",
+      "wikidata": "Q23817035",
+      "imdb": [
+        "tt5247022"
+      ],
+      "tmdb_movie": [
+        "370755"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "954059"
+      ],
+      "title_en": "Paterson",
+      "title_ru": "Патерсон",
+      "original_titles": [
+        {
+          "text": "Paterson",
+          "language": "en"
+        }
+      ],
+      "year": 2016,
+      "years_claimed": [
+        2016,
+        2017
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q23817035",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "lesser_known",
+      "query_title": "Caché (film)",
+      "wikidata": "Q383173",
+      "imdb": [
+        "tt0387898"
+      ],
+      "tmdb_movie": [
+        "445"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "77624"
+      ],
+      "title_en": "Caché",
+      "title_ru": "Скрытое",
+      "original_titles": [
+        {
+          "text": "Caché",
+          "language": "fr"
+        }
+      ],
+      "year": 2005,
+      "years_claimed": [
+        2005,
+        2006
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q383173",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "lesser_known",
+      "query_title": "The Spirit of the Beehive",
+      "wikidata": "Q2290517",
+      "imdb": [
+        "tt0070040"
+      ],
+      "tmdb_movie": [
+        "4495"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "151720"
+      ],
+      "title_en": "The Spirit of the Beehive",
+      "title_ru": "Дух улья",
+      "original_titles": [
+        {
+          "text": "El espíritu de la colmena",
+          "language": "es"
+        }
+      ],
+      "year": 1973,
+      "years_claimed": [
+        1973,
+        1974
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q2290517",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "lesser_known",
+      "query_title": "A Separation",
+      "wikidata": "Q640561",
+      "imdb": [
+        "tt1832382"
+      ],
+      "tmdb_movie": [
+        "60243"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "579739"
+      ],
+      "title_en": "A Separation",
+      "title_ru": "Развод Надера и Симин",
+      "original_titles": [
+        {
+          "text": "جدایی نادر از سیمین",
+          "language": "fa"
+        },
+        {
+          "text": "Jodāyi-e Nāder az Simin",
+          "language": "fa"
+        }
+      ],
+      "year": 2011,
+      "years_claimed": [
+        2011,
+        2012
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q640561",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "lesser_known",
+      "query_title": "The Rider (film)",
+      "wikidata": "Q29877021",
+      "imdb": [
+        "tt6217608"
+      ],
+      "tmdb_movie": [
+        "453278"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "1039826"
+      ],
+      "title_en": "The Rider",
+      "title_ru": "Наездник",
+      "original_titles": [
+        {
+          "text": "The Rider",
+          "language": "en"
+        }
+      ],
+      "year": 2018,
+      "years_claimed": [
+        2018
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q29877021",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "lesser_known",
+      "query_title": "The Quiet Girl",
+      "wikidata": "Q110161848",
+      "imdb": [
+        "tt15109082"
+      ],
+      "tmdb_movie": [
+        "916405"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "4696197"
+      ],
+      "title_en": "The Quiet Girl",
+      "title_ru": "Тихоня",
+      "original_titles": [
+        {
+          "text": "An Cailín Ciúin",
+          "language": "ga"
+        }
+      ],
+      "year": 2022,
+      "years_claimed": [
+        2022,
+        2023
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q110161848",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "lesser_known",
+      "query_title": "The Lunchbox",
+      "wikidata": "Q13423399",
+      "imdb": [
+        "tt2350496"
+      ],
+      "tmdb_movie": [
+        "191714"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "702714"
+      ],
+      "title_en": "The Lunchbox",
+      "title_ru": "Ланчбокс",
+      "original_titles": [
+        {
+          "text": "द लंच बॉक्स",
+          "language": "hi"
+        },
+        {
+          "text": "Dabba",
+          "language": "hi"
+        },
+        {
+          "text": "The Lunchbox",
+          "language": "en"
+        }
+      ],
+      "year": 2013,
+      "years_claimed": [
+        2013
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q13423399",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "remake_homonym",
+      "query_title": "Dune (1984 film)",
+      "wikidata": "Q114819",
+      "imdb": [
+        "tt0087182"
+      ],
+      "tmdb_movie": [
+        "841"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "2882"
+      ],
+      "title_en": "Dune",
+      "title_ru": "Дюна",
+      "original_titles": [
+        {
+          "text": "Dune",
+          "language": "en"
+        }
+      ],
+      "year": 1984,
+      "years_claimed": [
+        1984
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q114819",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "remake_homonym",
+      "query_title": "Dune (2021 film)",
+      "wikidata": "Q60834962",
+      "imdb": [
+        "tt1160419"
+      ],
+      "tmdb_movie": [
+        "438631"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "409424"
+      ],
+      "title_en": null,
+      "title_ru": "Дюна",
+      "original_titles": [
+        {
+          "text": "Dune",
+          "language": "en"
+        },
+        {
+          "text": "DUNE",
+          "language": "ja"
+        }
+      ],
+      "year": 2021,
+      "years_claimed": [
+        2021
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q60834962",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "remake_homonym",
+      "query_title": "King Kong (1933 film)",
+      "wikidata": "Q309048",
+      "imdb": [
+        "tt0024216"
+      ],
+      "tmdb_movie": [
+        "244"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "534"
+      ],
+      "title_en": "King Kong",
+      "title_ru": "Кинг-Конг",
+      "original_titles": [
+        {
+          "text": "King Kong",
+          "language": "en"
+        }
+      ],
+      "year": 1933,
+      "years_claimed": [
+        1933
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q309048",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "remake_homonym",
+      "query_title": "King Kong (2005 film)",
+      "wikidata": "Q160215",
+      "imdb": [
+        "tt0360717"
+      ],
+      "tmdb_movie": [
+        "254"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "5908"
+      ],
+      "title_en": null,
+      "title_ru": "Кинг-Конг",
+      "original_titles": [
+        {
+          "text": "King Kong",
+          "language": "en"
+        }
+      ],
+      "year": 2005,
+      "years_claimed": [
+        2005
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q160215",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "remake_homonym",
+      "query_title": "The Thing (1982 film)",
+      "wikidata": "Q210756",
+      "imdb": [
+        "tt0084787"
+      ],
+      "tmdb_movie": [
+        "1091"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "8366"
+      ],
+      "title_en": null,
+      "title_ru": "Нечто",
+      "original_titles": [
+        {
+          "text": "The Thing",
+          "language": "en"
+        }
+      ],
+      "year": 1982,
+      "years_claimed": [
+        1982
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q210756",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "remake_homonym",
+      "query_title": "The Thing (2011 film)",
+      "wikidata": "Q909749",
+      "imdb": [
+        "tt0905372"
+      ],
+      "tmdb_movie": [
+        "60935"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "399977"
+      ],
+      "title_en": "The Thing",
+      "title_ru": "Нечто",
+      "original_titles": [
+        {
+          "text": "The Thing",
+          "language": "en"
+        }
+      ],
+      "year": 2011,
+      "years_claimed": [
+        2011
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q909749",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "remake_homonym",
+      "query_title": "Solaris (2002 film)",
+      "wikidata": "Q673195",
+      "imdb": [
+        "tt0307479"
+      ],
+      "tmdb_movie": [
+        "2103"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "835"
+      ],
+      "title_en": "Solaris",
+      "title_ru": "Солярис",
+      "original_titles": [
+        {
+          "text": "Solaris",
+          "language": "en"
+        }
+      ],
+      "year": 2002,
+      "years_claimed": [
+        2002,
+        2003
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q673195",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "remake_homonym",
+      "query_title": "Suspiria (1977 film)",
+      "wikidata": "Q546900",
+      "imdb": [
+        "tt0076786"
+      ],
+      "tmdb_movie": [
+        "11906"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "22581"
+      ],
+      "title_en": "Suspiria",
+      "title_ru": "Суспирия",
+      "original_titles": [
+        {
+          "text": "Suspiria",
+          "language": "it"
+        }
+      ],
+      "year": 1977,
+      "years_claimed": [
+        1977
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q546900",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "remake_homonym",
+      "query_title": "Suspiria (2018 film)",
+      "wikidata": "Q28123467",
+      "imdb": [
+        "tt1034415"
+      ],
+      "tmdb_movie": [
+        "361292"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "423063"
+      ],
+      "title_en": "Suspiria",
+      "title_ru": "Суспирия",
+      "original_titles": [
+        {
+          "text": "Suspiria",
+          "language": "en"
+        }
+      ],
+      "year": 2018,
+      "years_claimed": [
+        2018
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q28123467",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "remake_homonym",
+      "query_title": "The Jungle Book (1967 film)",
+      "wikidata": "Q199839",
+      "imdb": [
+        "tt0061852"
+      ],
+      "tmdb_movie": [
+        "9325"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "8133"
+      ],
+      "title_en": "The Jungle Book",
+      "title_ru": "Книга джунглей",
+      "original_titles": [
+        {
+          "text": "The Jungle Book",
+          "language": "en"
+        }
+      ],
+      "year": 1967,
+      "years_claimed": [
+        1967,
+        1968,
+        1979,
+        1988,
+        1993
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q199839",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    },
+    {
+      "category": "remake_homonym",
+      "query_title": "The Jungle Book (2016 film)",
+      "wikidata": "Q16857406",
+      "imdb": [
+        "tt3040964"
+      ],
+      "tmdb_movie": [
+        "278927"
+      ],
+      "tmdb_tv": [],
+      "kp": [
+        "779024"
+      ],
+      "title_en": null,
+      "title_ru": "Книга джунглей",
+      "original_titles": [
+        {
+          "text": "The Jungle Book",
+          "language": "en"
+        },
+        {
+          "text": "El libro de la selva",
+          "language": "es"
+        },
+        {
+          "text": "Книга джунглей",
+          "language": "ru"
+        }
+      ],
+      "year": 2016,
+      "years_claimed": [
+        2016
+      ],
+      "date_property": "P577",
+      "type": "movie",
+      "source": "https://www.wikidata.org/wiki/Q16857406",
+      "status": "VERIFIED_METADATA_CLAIMS_NOT_CONTENT",
+      "episode_control": null
+    }
+  ]
+}

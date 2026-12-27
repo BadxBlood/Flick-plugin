@@ -1,0 +1,9 @@
+{
+  "item": "2023600652",
+  "source": "https://www.loc.gov/item/2023600652",
+  "status": "FAILED",
+  "level": "L0",
+  "requests": [],
+  "error": "HTTPError",
+  "reason": "HTTP Error 403: Forbidden"
+}

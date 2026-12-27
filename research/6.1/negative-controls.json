@@ -1,0 +1,10 @@
+[
+ {"case":"unallocated_title","input":{"title":"Flick Nonexistent Control 6.1","year":1901},"expected":"no exact identity","execution":"UNTESTED"},
+ {"case":"wrong_imdb","input":{"title":"Jurassic World","imdb":"tt0062759"},"expected":"identity_mismatch","execution":"UNTESTED"},
+ {"case":"invalid_season","input":{"imdb":"tt0903747","season":999,"episode":1},"expected":"no exact episode","execution":"UNTESTED"},
+ {"case":"invalid_episode","input":{"imdb":"tt0903747","season":1,"episode":999},"expected":"no exact episode","execution":"UNTESTED"},
+ {"case":"trailer","input":{"title":"Jurassic World","kind":"trailer"},"expected":"reject as full feature","execution":"UNTESTED"},
+ {"case":"clip","input":{"title":"Jurassic World","kind":"fragment"},"expected":"reject as full feature","execution":"UNTESTED"},
+ {"case":"homonym","input":{"title":"Dune","year":1984,"candidate_year":2021},"expected":"identity_mismatch","execution":"UNTESTED"},
+ {"case":"wrong_audio","input":{"requested":"original","candidate":"different dubbing"},"expected":"exclude automatic recovery","execution":"UNTESTED"}
+]

@@ -1,0 +1,839 @@
+{
+  "attribution": "TVmaze (https://www.tvmaze.com/api), CC BY-SA",
+  "results": [
+    {
+      "expected": "Kitchen",
+      "imdb": "tt2930610",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 6584,
+          "bytes": 1876,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2902,
+          "bytes": 919,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 3353,
+      "title": "Кухня",
+      "premiered": "2012-10-22",
+      "language": "Russian",
+      "source": "https://www.tvmaze.com/shows/3353/kuhna",
+      "episode": {
+        "id": 225498,
+        "season": 1,
+        "number": 1,
+        "name": "Episode 1",
+        "airdate": "2012-10-22",
+        "runtime": 25
+      }
+    },
+    {
+      "expected": "Breaking Bad",
+      "imdb": "tt0903747",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 6903,
+          "bytes": 1705,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2570,
+          "bytes": 847,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 169,
+      "title": "Breaking Bad",
+      "premiered": "2008-01-20",
+      "language": "English",
+      "source": "https://www.tvmaze.com/shows/169/breaking-bad",
+      "episode": {
+        "id": 12192,
+        "season": 1,
+        "number": 1,
+        "name": "Pilot",
+        "airdate": "2008-01-20",
+        "runtime": 60
+      }
+    },
+    {
+      "expected": "Better Call Saul",
+      "imdb": "tt3032476",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 7420,
+          "bytes": 1583,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 3106,
+          "bytes": 723,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 618,
+      "title": "Better Call Saul",
+      "premiered": "2015-02-08",
+      "language": "English",
+      "source": "https://www.tvmaze.com/shows/618/better-call-saul",
+      "episode": {
+        "id": 57360,
+        "season": 1,
+        "number": 1,
+        "name": "Uno",
+        "airdate": "2015-02-08",
+        "runtime": 60
+      }
+    },
+    {
+      "expected": "The Wire",
+      "imdb": "tt0306414",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 14062,
+          "bytes": 1908,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2948,
+          "bytes": 1595,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 179,
+      "title": "The Wire",
+      "premiered": "2002-06-02",
+      "language": "English",
+      "source": "https://www.tvmaze.com/shows/179/the-wire",
+      "episode": {
+        "id": 12907,
+        "season": 1,
+        "number": 1,
+        "name": "The Target",
+        "airdate": "2002-06-02",
+        "runtime": 60
+      }
+    },
+    {
+      "expected": "The Sopranos",
+      "imdb": "tt0141842",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 7356,
+          "bytes": 1461,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 4114,
+          "bytes": 674,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 527,
+      "title": "The Sopranos",
+      "premiered": "1999-01-10",
+      "language": "English",
+      "source": "https://www.tvmaze.com/shows/527/the-sopranos",
+      "episode": {
+        "id": 47840,
+        "season": 1,
+        "number": 1,
+        "name": "Pilot",
+        "airdate": "1999-01-10",
+        "runtime": 60
+      }
+    },
+    {
+      "expected": "Friends",
+      "imdb": "tt0108778",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 6858,
+          "bytes": 1408,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2243,
+          "bytes": 719,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 431,
+      "title": "Friends",
+      "premiered": "1994-09-22",
+      "language": "English",
+      "source": "https://www.tvmaze.com/shows/431/friends",
+      "episode": {
+        "id": 40646,
+        "season": 1,
+        "number": 1,
+        "name": "The One Where Monica Gets a Roommate",
+        "airdate": "1994-09-22",
+        "runtime": 30
+      }
+    },
+    {
+      "expected": "Lost",
+      "imdb": "tt0411008",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 7447,
+          "bytes": 2812,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2313,
+          "bytes": 889,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 123,
+      "title": "Lost",
+      "premiered": "2004-09-22",
+      "language": "English",
+      "source": "https://www.tvmaze.com/shows/123/lost",
+      "episode": {
+        "id": 10140,
+        "season": 1,
+        "number": 1,
+        "name": "Pilot",
+        "airdate": "2004-09-22",
+        "runtime": 60
+      }
+    },
+    {
+      "expected": "Game of Thrones",
+      "imdb": "tt0944947",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 6901,
+          "bytes": 1609,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 4829,
+          "bytes": 1051,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 82,
+      "title": "Game of Thrones",
+      "premiered": "2011-04-17",
+      "language": "English",
+      "source": "https://www.tvmaze.com/shows/82/game-of-thrones",
+      "episode": {
+        "id": 4952,
+        "season": 1,
+        "number": 1,
+        "name": "Winter is Coming",
+        "airdate": "2011-04-17",
+        "runtime": 60
+      }
+    },
+    {
+      "expected": "The Office (US)",
+      "imdb": "tt0386676",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 10506,
+          "bytes": 1536,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 3083,
+          "bytes": 741,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 526,
+      "title": "The Office",
+      "premiered": "2005-03-24",
+      "language": "English",
+      "source": "https://www.tvmaze.com/shows/526/the-office",
+      "episode": {
+        "id": 47640,
+        "season": 1,
+        "number": 1,
+        "name": "Pilot",
+        "airdate": "2005-03-24",
+        "runtime": 30
+      }
+    },
+    {
+      "expected": "The Crown",
+      "imdb": "tt4786824",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 9943,
+          "bytes": 1240,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2227,
+          "bytes": 761,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 3594,
+      "title": "The Crown",
+      "premiered": "2016-11-04",
+      "language": "English",
+      "source": "https://www.tvmaze.com/shows/3594/the-crown",
+      "episode": {
+        "id": 560876,
+        "season": 1,
+        "number": 1,
+        "name": "Wolferton Splash",
+        "airdate": "2016-11-04",
+        "runtime": 57
+      }
+    },
+    {
+      "expected": "The Simpsons",
+      "imdb": "tt0096697",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 7963,
+          "bytes": 1314,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 3476,
+          "bytes": 862,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 83,
+      "title": "The Simpsons",
+      "premiered": "1989-12-17",
+      "language": "English",
+      "source": "https://www.tvmaze.com/shows/83/the-simpsons",
+      "episode": {
+        "id": 4998,
+        "season": 1,
+        "number": 1,
+        "name": "Simpsons Roasting on an Open Fire",
+        "airdate": "1989-12-17",
+        "runtime": 30
+      }
+    },
+    {
+      "expected": "Doctor Who (2005)",
+      "imdb": "tt0436992",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 6533,
+          "bytes": 1129,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2252,
+          "bytes": 680,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 210,
+      "title": "Doctor Who",
+      "premiered": "2005-03-26",
+      "language": "English",
+      "source": "https://www.tvmaze.com/shows/210/doctor-who",
+      "episode": {
+        "id": 13857,
+        "season": 1,
+        "number": 1,
+        "name": "Rose",
+        "airdate": "2005-03-26",
+        "runtime": 45
+      }
+    },
+    {
+      "imdb": "tt0337898",
+      "expected": "Brigada",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 9000,
+          "bytes": 1601,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 3720,
+          "bytes": 708,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 3893,
+      "title": "Бригада",
+      "source": "https://www.tvmaze.com/shows/3893/brigada",
+      "premiered": "2002-09-23",
+      "episode": {
+        "id": 250935,
+        "season": 1,
+        "number": 1,
+        "name": "Серия 1",
+        "airdate": "2002-09-23",
+        "runtime": 70
+      }
+    },
+    {
+      "imdb": "tt1647423",
+      "expected": "Interns (TV series)",
+      "status": "FAILED",
+      "requests": [],
+      "error": "URLError",
+      "reason": "<urlopen error timed out>"
+    },
+    {
+      "imdb": "tt3781262",
+      "expected": "Sklifosovsky (TV series)",
+      "status": "FAILED",
+      "requests": [],
+      "error": "HTTPError",
+      "reason": "HTTP Error 404: Not Found"
+    },
+    {
+      "imdb": "tt3326054",
+      "expected": "The Sniffer",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 8401,
+          "bytes": 1590,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2356,
+          "bytes": 490,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 5484,
+      "title": "Нюхач",
+      "source": "https://www.tvmaze.com/shows/5484/nuhac",
+      "premiered": "2013-11-11",
+      "episode": {
+        "id": 333163,
+        "season": 1,
+        "number": 1,
+        "name": "Серия 01",
+        "airdate": "2013-11-11",
+        "runtime": 45
+      }
+    },
+    {
+      "imdb": "tt4032214",
+      "expected": "Chernobyl: Zone of Exclusion",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 9188,
+          "bytes": 1398,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2952,
+          "bytes": 547,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 5026,
+      "title": "Чернобыль: Зона отчуждения",
+      "source": "https://www.tvmaze.com/shows/5026/cernobyl-zona-otcuzdenia",
+      "premiered": "2014-10-13",
+      "episode": {
+        "id": 314983,
+        "season": 1,
+        "number": 1,
+        "name": "Сон, деньги и Чернобыль / Дорога",
+        "airdate": "2014-10-13",
+        "runtime": 50
+      }
+    },
+    {
+      "imdb": "tt0056751",
+      "expected": "Doctor Who",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 6403,
+          "bytes": 1495,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2467,
+          "bytes": 1334,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 766,
+      "title": "Doctor Who",
+      "source": "https://www.tvmaze.com/shows/766/doctor-who",
+      "premiered": "1963-11-23",
+      "episode": {
+        "id": 67360,
+        "season": 1,
+        "number": 1,
+        "name": "An Unearthly Child (An Unearthly Child, Part One)",
+        "airdate": "1963-11-23",
+        "runtime": 25
+      }
+    },
+    {
+      "imdb": "tt0121955",
+      "expected": "South Park",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 8147,
+          "bytes": 1208,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 4917,
+          "bytes": 750,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 112,
+      "title": "South Park",
+      "source": "https://www.tvmaze.com/shows/112/south-park",
+      "premiered": "1997-08-13",
+      "episode": {
+        "id": 7919,
+        "season": 1,
+        "number": 1,
+        "name": "Cartman Gets an Anal Probe",
+        "airdate": "1997-08-13",
+        "runtime": 30
+      }
+    },
+    {
+      "imdb": "tt0092455",
+      "expected": "Star Trek: The Next Generation",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 8066,
+          "bytes": 2143,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 3588,
+          "bytes": 1039,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 491,
+      "title": "Star Trek: The Next Generation",
+      "source": "https://www.tvmaze.com/shows/491/star-trek-the-next-generation",
+      "premiered": "1987-09-28",
+      "episode": {
+        "id": 44456,
+        "season": 1,
+        "number": 1,
+        "name": "Encounter at Farpoint",
+        "airdate": "1987-09-28",
+        "runtime": 60
+      }
+    },
+    {
+      "imdb": "tt0106179",
+      "expected": "The X-Files",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 5625,
+          "bytes": 1211,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 3046,
+          "bytes": 1067,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 430,
+      "title": "The X-Files",
+      "source": "https://www.tvmaze.com/shows/430/the-x-files",
+      "premiered": "1993-09-10",
+      "episode": {
+        "id": 40420,
+        "season": 1,
+        "number": 1,
+        "name": "Pilot",
+        "airdate": "1993-09-10",
+        "runtime": 60
+      }
+    },
+    {
+      "imdb": "tt0460681",
+      "expected": "Supernatural (American TV series)",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 5783,
+          "bytes": 1249,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 4134,
+          "bytes": 1125,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 19,
+      "title": "Supernatural",
+      "source": "https://www.tvmaze.com/shows/19/supernatural",
+      "premiered": "2005-09-13",
+      "episode": {
+        "id": 991,
+        "season": 1,
+        "number": 1,
+        "name": "Pilot",
+        "airdate": "2005-09-13",
+        "runtime": 60
+      }
+    },
+    {
+      "imdb": "tt0413573",
+      "expected": "Grey's Anatomy",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 6608,
+          "bytes": 1439,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2613,
+          "bytes": 1311,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 67,
+      "title": "Grey's Anatomy",
+      "source": "https://www.tvmaze.com/shows/67/greys-anatomy",
+      "premiered": "2005-03-27",
+      "episode": {
+        "id": 3076,
+        "season": 1,
+        "number": 1,
+        "name": "A Hard Day's Night",
+        "airdate": "2005-03-27",
+        "runtime": 60
+      }
+    },
+    {
+      "imdb": "tt1475582",
+      "expected": "Sherlock (TV series)",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 9400,
+          "bytes": 1193,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2466,
+          "bytes": 900,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 335,
+      "title": "Sherlock",
+      "source": "https://www.tvmaze.com/shows/335/sherlock",
+      "premiered": "2010-07-25",
+      "episode": {
+        "id": 32178,
+        "season": 1,
+        "number": 1,
+        "name": "A Study in Pink",
+        "airdate": "2010-07-25",
+        "runtime": 90
+      }
+    },
+    {
+      "imdb": "tt2085059",
+      "expected": "Black Mirror",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 5825,
+          "bytes": 1402,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2564,
+          "bytes": 768,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 305,
+      "title": "Black Mirror",
+      "source": "https://www.tvmaze.com/shows/305/black-mirror",
+      "premiered": "2011-12-04",
+      "episode": {
+        "id": 30902,
+        "season": 1,
+        "number": 1,
+        "name": "The National Anthem",
+        "airdate": "2011-12-04",
+        "runtime": 60
+      }
+    },
+    {
+      "imdb": "tt0112159",
+      "expected": "Neon Genesis Evangelion",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 8026,
+          "bytes": 1474,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 3519,
+          "bytes": 797,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 1925,
+      "title": "Neon Genesis Evangelion",
+      "source": "https://www.tvmaze.com/shows/1925/neon-genesis-evangelion",
+      "premiered": "1995-10-04",
+      "episode": {
+        "id": 159376,
+        "season": 1,
+        "number": 1,
+        "name": "Angel Attack",
+        "airdate": "1995-10-04",
+        "runtime": 25
+      }
+    },
+    {
+      "imdb": "tt0213338",
+      "expected": "Cowboy Bebop",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 6012,
+          "bytes": 1643,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 3182,
+          "bytes": 783,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 1121,
+      "title": "Cowboy Bebop",
+      "source": "https://www.tvmaze.com/shows/1121/cowboy-bebop",
+      "premiered": "1998-10-24",
+      "episode": {
+        "id": 103699,
+        "season": 1,
+        "number": 1,
+        "name": "Asteroid Blues",
+        "airdate": "1998-10-24",
+        "runtime": 30
+      }
+    },
+    {
+      "imdb": "tt1355642",
+      "expected": "Fullmetal Alchemist: Brotherhood",
+      "status": "VERIFIED",
+      "requests": [
+        {
+          "ms": 7103,
+          "bytes": 1628,
+          "http": 200,
+          "cors": "*"
+        },
+        {
+          "ms": 2257,
+          "bytes": 828,
+          "http": 200,
+          "cors": "*"
+        }
+      ],
+      "tvmaze": 2071,
+      "title": "Fullmetal Alchemist: Brotherhood",
+      "source": "https://www.tvmaze.com/shows/2071/fullmetal-alchemist-brotherhood",
+      "premiered": "2009-04-05",
+      "episode": {
+        "id": 164093,
+        "season": 1,
+        "number": 1,
+        "name": "Fullmetal Alchemist",
+        "airdate": "2009-04-05",
+        "runtime": 25
+      }
+    }
+  ]
+}

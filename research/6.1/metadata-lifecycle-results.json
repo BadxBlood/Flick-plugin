@@ -1,0 +1,19 @@
+{
+  "onTime": {
+    "late": false,
+    "events": [
+      "tt0369610"
+    ],
+    "finalImdb": "tt0369610"
+  },
+  "late": {
+    "late": true,
+    "events": [
+      null
+    ],
+    "finalImdb": null
+  },
+  "wrongYearSameId": -1,
+  "localizedAlias": -1,
+  "scope": "controlled production code; not network or proof of true false negatives"
+}

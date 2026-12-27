@@ -1,0 +1,953 @@
+{
+  "utc": "2026-12-27T03:47:21.990593+00:00",
+  "results": [
+    {
+      "server": "https://z01.online",
+      "case": "movie_no_id",
+      "parameters": {
+        "serial": 0
+      },
+      "status": "VERIFIED",
+      "http": 200,
+      "cors": "https://lampa.mx",
+      "bytes": 1153,
+      "rows": 14,
+      "routes": [
+        {
+          "name": "Filmix",
+          "balanser": "filmix",
+          "path": null,
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Kinoukr (Украинский)",
+          "balanser": "kinoukr",
+          "path": "/lite/kinoukr",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Lift",
+          "balanser": "lift",
+          "path": "/lite/lift",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VK Видео",
+          "balanser": "vkmovie",
+          "path": "/lite/vkmovie",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Vibix",
+          "balanser": "vibix",
+          "path": "/lite/vibix",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "iRemux",
+          "balanser": "remux",
+          "path": "/lite/remux",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VeoVeo",
+          "balanser": "veoveo",
+          "path": "/lite/veoveo",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Geosaitebi",
+          "balanser": "geosaitebi",
+          "path": "/lite/geosaitebi",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "UAFLIX (Украинский)",
+          "balanser": "uaflix",
+          "path": "/lite/uaflix",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "AnimeUA (аниме)",
+          "balanser": "animeua",
+          "path": "/lite/animeua",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Rutube",
+          "balanser": "rutubemovie",
+          "path": "/lite/rutubemovie",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "HDVB",
+          "balanser": "hdvb",
+          "path": "/lite/hdvb",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Ashdi",
+          "balanser": "ashdi",
+          "path": "/lite/ashdi",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Collaps",
+          "balanser": "collaps",
+          "path": "/lite/collaps",
+          "show": null,
+          "rch": false
+        }
+      ],
+      "ms": 3689
+    },
+    {
+      "server": "https://z01.online",
+      "case": "jurassic_kp",
+      "parameters": {
+        "serial": 0,
+        "kinopoisk_id": 594554
+      },
+      "status": "VERIFIED",
+      "http": 200,
+      "cors": "https://lampa.mx",
+      "bytes": 1732,
+      "rows": 21,
+      "routes": [
+        {
+          "name": "Filmix",
+          "balanser": "filmix",
+          "path": null,
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Kinoukr (Украинский)",
+          "balanser": "kinoukr",
+          "path": "/lite/kinoukr",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "iRemux",
+          "balanser": "remux",
+          "path": "/lite/remux",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Lift",
+          "balanser": "lift",
+          "path": "/lite/lift",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VK Видео",
+          "balanser": "vkmovie",
+          "path": "/lite/vkmovie",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Vibix",
+          "balanser": "vibix",
+          "path": "/lite/vibix",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VeoVeo",
+          "balanser": "veoveo",
+          "path": "/lite/veoveo",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Geosaitebi",
+          "balanser": "geosaitebi",
+          "path": "/lite/geosaitebi",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "LordFilm",
+          "balanser": "lordfilm",
+          "path": "/lite/lordfilm",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "UAFLIX (Украинский)",
+          "balanser": "uaflix",
+          "path": "/lite/uaflix",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "AnimeUA (аниме)",
+          "balanser": "animeua",
+          "path": "/lite/animeua",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Rutube",
+          "balanser": "rutubemovie",
+          "path": "/lite/rutubemovie",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "HDVB",
+          "balanser": "hdvb",
+          "path": "/lite/hdvb",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Ashdi",
+          "balanser": "ashdi",
+          "path": "/lite/ashdi",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VideoDB",
+          "balanser": "videodb",
+          "path": "/lite/videodb",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VideoHUB 4k",
+          "balanser": "cdnvideohub",
+          "path": "/lite/cdnvideohub",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Collaps",
+          "balanser": "collaps",
+          "path": "/lite/collaps",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Zetflix",
+          "balanser": "zetflixdb",
+          "path": "/lite/zetflixdb",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "vFilm",
+          "balanser": "vfilm",
+          "path": "/lite/vfilm",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "KiNOGRAM",
+          "balanser": "kinogram",
+          "path": "/lite/kinogram",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "kinoFEED",
+          "balanser": "kinofeed",
+          "path": "/lite/kinofeed",
+          "show": null,
+          "rch": false
+        }
+      ],
+      "ms": 2647
+    },
+    {
+      "server": "https://z01.online",
+      "case": "diamond_kp",
+      "parameters": {
+        "serial": 0,
+        "kinopoisk_id": 46225
+      },
+      "status": "VERIFIED",
+      "http": 200,
+      "cors": "https://lampa.mx",
+      "bytes": 1732,
+      "rows": 21,
+      "routes": [
+        {
+          "name": "Filmix",
+          "balanser": "filmix",
+          "path": null,
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Kinoukr (Украинский)",
+          "balanser": "kinoukr",
+          "path": "/lite/kinoukr",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "iRemux",
+          "balanser": "remux",
+          "path": "/lite/remux",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Lift",
+          "balanser": "lift",
+          "path": "/lite/lift",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VK Видео",
+          "balanser": "vkmovie",
+          "path": "/lite/vkmovie",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Vibix",
+          "balanser": "vibix",
+          "path": "/lite/vibix",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VeoVeo",
+          "balanser": "veoveo",
+          "path": "/lite/veoveo",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Geosaitebi",
+          "balanser": "geosaitebi",
+          "path": "/lite/geosaitebi",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "LordFilm",
+          "balanser": "lordfilm",
+          "path": "/lite/lordfilm",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "UAFLIX (Украинский)",
+          "balanser": "uaflix",
+          "path": "/lite/uaflix",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "AnimeUA (аниме)",
+          "balanser": "animeua",
+          "path": "/lite/animeua",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Rutube",
+          "balanser": "rutubemovie",
+          "path": "/lite/rutubemovie",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "HDVB",
+          "balanser": "hdvb",
+          "path": "/lite/hdvb",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Ashdi",
+          "balanser": "ashdi",
+          "path": "/lite/ashdi",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VideoDB",
+          "balanser": "videodb",
+          "path": "/lite/videodb",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VideoHUB 4k",
+          "balanser": "cdnvideohub",
+          "path": "/lite/cdnvideohub",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Collaps",
+          "balanser": "collaps",
+          "path": "/lite/collaps",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Zetflix",
+          "balanser": "zetflixdb",
+          "path": "/lite/zetflixdb",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "vFilm",
+          "balanser": "vfilm",
+          "path": "/lite/vfilm",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "KiNOGRAM",
+          "balanser": "kinogram",
+          "path": "/lite/kinogram",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "kinoFEED",
+          "balanser": "kinofeed",
+          "path": "/lite/kinofeed",
+          "show": null,
+          "rch": false
+        }
+      ],
+      "ms": 3410
+    },
+    {
+      "server": "https://z01.online",
+      "case": "tv_no_id",
+      "parameters": {
+        "serial": 1
+      },
+      "status": "VERIFIED",
+      "http": 200,
+      "cors": "https://lampa.mx",
+      "bytes": 879,
+      "rows": 11,
+      "routes": [
+        {
+          "name": "Filmix",
+          "balanser": "filmix",
+          "path": null,
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "RuDUB",
+          "balanser": "rudub",
+          "path": "/lite/rudub",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Kinoukr (Украинский)",
+          "balanser": "kinoukr",
+          "path": "/lite/kinoukr",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Lift",
+          "balanser": "lift",
+          "path": "/lite/lift",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Vibix",
+          "balanser": "vibix",
+          "path": "/lite/vibix",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VeoVeo",
+          "balanser": "veoveo",
+          "path": "/lite/veoveo",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Geosaitebi",
+          "balanser": "geosaitebi",
+          "path": "/lite/geosaitebi",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "AnimeUA (аниме)",
+          "balanser": "animeua",
+          "path": "/lite/animeua",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "HDVB",
+          "balanser": "hdvb",
+          "path": "/lite/hdvb",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Ashdi",
+          "balanser": "ashdi",
+          "path": "/lite/ashdi",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Collaps",
+          "balanser": "collaps",
+          "path": "/lite/collaps",
+          "show": null,
+          "rch": false
+        }
+      ],
+      "ms": 2709
+    },
+    {
+      "server": "https://z01.online",
+      "case": "kitchen_kp",
+      "parameters": {
+        "serial": 1,
+        "kinopoisk_id": 687595
+      },
+      "status": "VERIFIED",
+      "http": 200,
+      "cors": "https://lampa.mx",
+      "bytes": 1715,
+      "rows": 21,
+      "routes": [
+        {
+          "name": "Filmix",
+          "balanser": "filmix",
+          "path": null,
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Fanserials",
+          "balanser": "fanserials",
+          "path": "/lite/fanserials",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "RuDUB",
+          "balanser": "rudub",
+          "path": "/lite/rudub",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Kinoukr (Украинский)",
+          "balanser": "kinoukr",
+          "path": "/lite/kinoukr",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Lift",
+          "balanser": "lift",
+          "path": "/lite/lift",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Vibix",
+          "balanser": "vibix",
+          "path": "/lite/vibix",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VeoVeo",
+          "balanser": "veoveo",
+          "path": "/lite/veoveo",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Geosaitebi",
+          "balanser": "geosaitebi",
+          "path": "/lite/geosaitebi",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "LordFilm",
+          "balanser": "lordfilm",
+          "path": "/lite/lordfilm",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "AnimeUA (аниме)",
+          "balanser": "animeua",
+          "path": "/lite/animeua",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "HDVB",
+          "balanser": "hdvb",
+          "path": "/lite/hdvb",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Ashdi",
+          "balanser": "ashdi",
+          "path": "/lite/ashdi",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VideoDB",
+          "balanser": "videodb",
+          "path": "/lite/videodb",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VideoHUB 4k",
+          "balanser": "cdnvideohub",
+          "path": "/lite/cdnvideohub",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Collaps",
+          "balanser": "collaps",
+          "path": "/lite/collaps",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Zetflix",
+          "balanser": "zetflixdb",
+          "path": "/lite/zetflixdb",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Gencit",
+          "balanser": "gencit",
+          "path": "/lite/gencit",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "NinePeso ~ 1080p",
+          "balanser": "ninepeso",
+          "path": "/lite/ninepeso",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "vFilm",
+          "balanser": "vfilm",
+          "path": "/lite/vfilm",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "KiNOGRAM",
+          "balanser": "kinogram",
+          "path": "/lite/kinogram",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "kinoFEED",
+          "balanser": "kinofeed",
+          "path": "/lite/kinofeed",
+          "show": null,
+          "rch": false
+        }
+      ],
+      "ms": 2570
+    },
+    {
+      "server": "https://z01.online",
+      "case": "jurassic_tmdb",
+      "parameters": {
+        "serial": 0,
+        "id": 135397
+      },
+      "status": "UNTESTED",
+      "http": 200,
+      "cors": "https://lampa.mx",
+      "bytes": 57,
+      "shape": "dict",
+      "ms": 2328
+    },
+    {
+      "server": "https://z01.online",
+      "case": "jurassic_imdb",
+      "parameters": {
+        "serial": 0,
+        "imdb_id": "tt0369610"
+      },
+      "status": "VERIFIED",
+      "http": 200,
+      "cors": "https://lampa.mx",
+      "bytes": 1322,
+      "rows": 16,
+      "routes": [
+        {
+          "name": "Filmix",
+          "balanser": "filmix",
+          "path": null,
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Kinoukr (Украинский)",
+          "balanser": "kinoukr",
+          "path": "/lite/kinoukr",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Lift",
+          "balanser": "lift",
+          "path": "/lite/lift",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VK Видео",
+          "balanser": "vkmovie",
+          "path": "/lite/vkmovie",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Vibix",
+          "balanser": "vibix",
+          "path": "/lite/vibix",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "iRemux",
+          "balanser": "remux",
+          "path": "/lite/remux",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "VeoVeo",
+          "balanser": "veoveo",
+          "path": "/lite/veoveo",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Geosaitebi",
+          "balanser": "geosaitebi",
+          "path": "/lite/geosaitebi",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "LordFilm",
+          "balanser": "lordfilm",
+          "path": "/lite/lordfilm",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "NextEmbed",
+          "balanser": "nextembed",
+          "path": "/lite/nextembed",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "UAFLIX (Украинский)",
+          "balanser": "uaflix",
+          "path": "/lite/uaflix",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "AnimeUA (аниме)",
+          "balanser": "animeua",
+          "path": "/lite/animeua",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Rutube",
+          "balanser": "rutubemovie",
+          "path": "/lite/rutubemovie",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "HDVB",
+          "balanser": "hdvb",
+          "path": "/lite/hdvb",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Ashdi",
+          "balanser": "ashdi",
+          "path": "/lite/ashdi",
+          "show": null,
+          "rch": false
+        },
+        {
+          "name": "Collaps",
+          "balanser": "collaps",
+          "path": "/lite/collaps",
+          "show": null,
+          "rch": false
+        }
+      ],
+      "ms": 5573
+    },
+    {
+      "server": "https://z01.online",
+      "case": "jurassic_all",
+      "parameters": {
+        "serial": 0,
+        "id": 135397,
+        "imdb_id": "tt0369610",
+        "kinopoisk_id": 594554
+      },
+      "status": "UNTESTED",
+      "http": 200,
+      "cors": "https://lampa.mx",
+      "bytes": 57,
+      "shape": "dict",
+      "ms": 2542
+    },
+    {
+      "server": "https://rc.bwa.ad",
+      "case": "movie_no_id",
+      "parameters": {
+        "serial": 0
+      },
+      "status": "FAILED",
+      "error": "HTTPError",
+      "reason": "HTTP Error 403: Forbidden",
+      "ms": 3109
+    },
+    {
+      "server": "https://rc.bwa.ad",
+      "case": "jurassic_kp",
+      "parameters": {
+        "serial": 0,
+        "kinopoisk_id": 594554
+      },
+      "status": "FAILED",
+      "error": "HTTPError",
+      "reason": "HTTP Error 403: Forbidden",
+      "ms": 2408
+    },
+    {
+      "server": "https://rc.bwa.ad",
+      "case": "diamond_kp",
+      "parameters": {
+        "serial": 0,
+        "kinopoisk_id": 46225
+      },
+      "status": "FAILED",
+      "error": "HTTPError",
+      "reason": "HTTP Error 403: Forbidden",
+      "ms": 2662
+    },
+    {
+      "server": "https://rc.bwa.ad",
+      "case": "tv_no_id",
+      "parameters": {
+        "serial": 1
+      },
+      "status": "FAILED",
+      "error": "URLError",
+      "reason": "<urlopen error timed out>",
+      "ms": 8009
+    },
+    {
+      "server": "https://rc.bwa.ad",
+      "case": "kitchen_kp",
+      "parameters": {
+        "serial": 1,
+        "kinopoisk_id": 687595
+      },
+      "status": "FAILED",
+      "error": "HTTPError",
+      "reason": "HTTP Error 403: Forbidden",
+      "ms": 4327
+    },
+    {
+      "server": "https://rc.bwa.ad",
+      "case": "jurassic_tmdb",
+      "parameters": {
+        "serial": 0,
+        "id": 135397
+      },
+      "status": "FAILED",
+      "error": "HTTPError",
+      "reason": "HTTP Error 403: Forbidden",
+      "ms": 2805
+    },
+    {
+      "server": "https://rc.bwa.ad",
+      "case": "jurassic_imdb",
+      "parameters": {
+        "serial": 0,
+        "imdb_id": "tt0369610"
+      },
+      "status": "FAILED",
+      "error": "HTTPError",
+      "reason": "HTTP Error 403: Forbidden",
+      "ms": 3321
+    },
+    {
+      "server": "https://rc.bwa.ad",
+      "case": "jurassic_all",
+      "parameters": {
+        "serial": 0,
+        "id": 135397,
+        "imdb_id": "tt0369610",
+        "kinopoisk_id": 594554
+      },
+      "status": "FAILED",
+      "error": "HTTPError",
+      "reason": "HTTP Error 403: Forbidden",
+      "ms": 2323
+    }
+  ]
+}

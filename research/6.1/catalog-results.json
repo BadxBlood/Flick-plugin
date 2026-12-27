@@ -1,0 +1,200 @@
+{
+  "results": [
+    {
+      "case": "movie_no_id",
+      "server": "https://z01.online",
+      "raw": 14,
+      "pathRejected": 1,
+      "accepted": 13,
+      "auto": 13,
+      "groupCount": 13,
+      "groups": [
+        "animeua",
+        "ashdi",
+        "collaps",
+        "geosaitebi",
+        "hdvb",
+        "kinoukr",
+        "lift",
+        "remux",
+        "rutubemovie",
+        "uaflix",
+        "veoveo",
+        "vibix",
+        "vkmovie"
+      ],
+      "excluded": [
+        "Filmix"
+      ],
+      "ms": 3689
+    },
+    {
+      "case": "jurassic_kp",
+      "server": "https://z01.online",
+      "raw": 21,
+      "pathRejected": 1,
+      "accepted": 20,
+      "auto": 20,
+      "groupCount": 20,
+      "groups": [
+        "animeua",
+        "ashdi",
+        "cdnvideohub",
+        "collaps",
+        "geosaitebi",
+        "hdvb",
+        "kinofeed",
+        "kinogram",
+        "kinoukr",
+        "lift",
+        "lordfilm",
+        "remux",
+        "rutubemovie",
+        "uaflix",
+        "veoveo",
+        "vfilm",
+        "vibix",
+        "videodb",
+        "vkmovie",
+        "zetflixdb"
+      ],
+      "excluded": [
+        "Filmix"
+      ],
+      "ms": 2647
+    },
+    {
+      "case": "diamond_kp",
+      "server": "https://z01.online",
+      "raw": 21,
+      "pathRejected": 1,
+      "accepted": 20,
+      "auto": 20,
+      "groupCount": 20,
+      "groups": [
+        "animeua",
+        "ashdi",
+        "cdnvideohub",
+        "collaps",
+        "geosaitebi",
+        "hdvb",
+        "kinofeed",
+        "kinogram",
+        "kinoukr",
+        "lift",
+        "lordfilm",
+        "remux",
+        "rutubemovie",
+        "uaflix",
+        "veoveo",
+        "vfilm",
+        "vibix",
+        "videodb",
+        "vkmovie",
+        "zetflixdb"
+      ],
+      "excluded": [
+        "Filmix"
+      ],
+      "ms": 3410
+    },
+    {
+      "case": "tv_no_id",
+      "server": "https://z01.online",
+      "raw": 11,
+      "pathRejected": 1,
+      "accepted": 10,
+      "auto": 10,
+      "groupCount": 10,
+      "groups": [
+        "animeua",
+        "ashdi",
+        "collaps",
+        "geosaitebi",
+        "hdvb",
+        "kinoukr",
+        "lift",
+        "rudub",
+        "veoveo",
+        "vibix"
+      ],
+      "excluded": [
+        "Filmix"
+      ],
+      "ms": 2709
+    },
+    {
+      "case": "kitchen_kp",
+      "server": "https://z01.online",
+      "raw": 21,
+      "pathRejected": 1,
+      "accepted": 20,
+      "auto": 20,
+      "groupCount": 20,
+      "groups": [
+        "animeua",
+        "ashdi",
+        "cdnvideohub",
+        "collaps",
+        "fanserials",
+        "gencit",
+        "geosaitebi",
+        "hdvb",
+        "kinofeed",
+        "kinogram",
+        "kinoukr",
+        "lift",
+        "lordfilm",
+        "ninepeso",
+        "rudub",
+        "veoveo",
+        "vfilm",
+        "vibix",
+        "videodb",
+        "zetflixdb"
+      ],
+      "excluded": [
+        "Filmix"
+      ],
+      "ms": 2570
+    },
+    {
+      "case": "jurassic_imdb",
+      "server": "https://z01.online",
+      "raw": 16,
+      "pathRejected": 1,
+      "accepted": 15,
+      "auto": 15,
+      "groupCount": 15,
+      "groups": [
+        "animeua",
+        "ashdi",
+        "collaps",
+        "geosaitebi",
+        "hdvb",
+        "kinoukr",
+        "lift",
+        "lordfilm",
+        "nextembed",
+        "remux",
+        "rutubemovie",
+        "uaflix",
+        "veoveo",
+        "vibix",
+        "vkmovie"
+      ],
+      "excluded": [
+        "Filmix"
+      ],
+      "ms": 5573
+    }
+  ],
+  "collisions": {
+    "input": 3,
+    "retained": 2,
+    "groups": [
+      "cdnvideohub"
+    ],
+    "synthetic": true
+  }
+}

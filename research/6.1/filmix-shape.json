@@ -1,0 +1,10 @@
+{
+  "name": "Filmix",
+  "scheme": "http",
+  "same_origin": false,
+  "simple_lite_path": true,
+  "has_query": false,
+  "has_fragment": false,
+  "http_z01_upgrade_eligible": false,
+  "status": "VERIFIED"
+}

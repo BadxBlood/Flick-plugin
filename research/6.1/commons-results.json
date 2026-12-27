@@ -1,0 +1,39 @@
+{
+  "source": "https://commons.wikimedia.org/wiki/File%3AGreat_Guns%21_%281927%29_silent_version.webm",
+  "status": "VERIFIED",
+  "level": "L2",
+  "requests": [
+    {
+      "http": 200,
+      "ms": 5327
+    },
+    {
+      "http": 200,
+      "ms": 4452
+    },
+    {
+      "http": 206,
+      "ms": 5359,
+      "bytes": 4194304,
+      "cors": "*",
+      "content_range": "bytes 0-4194303/52964091"
+    }
+  ],
+  "pageid": 136898295,
+  "title": "File:Great Guns! (1927) silent version.webm",
+  "license": "Public domain",
+  "declared_width": 640,
+  "declared_height": 480,
+  "streams": [
+    {
+      "codec_name": "vp9",
+      "codec_type": "video",
+      "width": 720,
+      "height": 480
+    }
+  ],
+  "duration": "411.036000",
+  "decoded_frames": 90,
+  "decode_ms": 186,
+  "decoder": "FFmpeg independently, not Flick L4/L5"
+}
