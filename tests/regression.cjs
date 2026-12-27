@@ -46,6 +46,9 @@ const cases={
   'series-controls':config(defaultRoutes.slice(0,1),[],{serial:true,series:true}),
   'directory-target':config([source('A','/lite/a'),source('B')],[response(item('A result','1080p'),40),response(item('B result','720p'),200)],{directory:true}),
   'external-target':config([source('A')],[response(item('A result','720p'))],{external:true}),
+  'ui-empty-discovery':config(defaultRoutes.slice(0,1),[response(item('A result','720p'))],{ui:true,holdDiscovery:true}),
+  'ui-independent-absent':config([source('A')],[response(item('A result','720p'))]),
+  'ui-retry':config(defaultRoutes.slice(0,1),[response('')],{retry:true}),
   'ui-stress':config(defaultRoutes.slice(0,2),[response(item('A result','720p'),20),response(item('B result','720p'),250)],{ui:true}),
   'ui-during-response':config(defaultRoutes.slice(0,2),[response(item('A result','720p')),response(item('B result','720p'))],{ui:true,hold:true}),
   'ui-rapid-switch':config(defaultRoutes,[response(item('A result','720p'),20),response(item('B result','720p'),750),response(item('C result','720p'),300)],{ui:true}),
@@ -64,6 +67,7 @@ async function run(browser,name,cfg,iteration=0){
   const page=await browser.newPage({serviceWorkers:'block'});page.setDefaultTimeout(8500);
   const calls=[],errors=[],checks=[],routeErrors=[]; let start=0, first=null, playback=null;
   let releaseRoute;const routeGate=new Promise(r=>{releaseRoute=r;});
+  const awaitCall=async predicate=>{for(let i=0;i<100&&!calls.some(predicate);i++)await wait(20);assert.ok(calls.some(predicate),'expected intercepted request');};
   const cdp=name==='benchmark'?await page.context().newCDPSession(page):null;
   if(cdp)await cdp.send('Performance.enable');
   const heap=async()=>{if(!cdp)return null;const m=(await cdp.send('Performance.getMetrics')).metrics;return Object.fromEntries(m.filter(x=>['JSHeapUsedSize','JSHeapTotalSize'].includes(x.name)).map(x=>[x.name,x.value]));};
@@ -93,8 +97,9 @@ async function run(browser,name,cfg,iteration=0){
       else if(u.pathname==='/lite/events')spec=cfg.offline?{status:503}:{delay:i*20,json:cfg.directory&&i===0&&u.searchParams.has('title')?[]:[cfg.routes[i]]};
       else if(cfg.series)spec=seriesPage(u);
       else if(cfg.byId)spec=response(item('Card '+entry.id,'720p'),entry.id==='33'?950:40);
+      else if(cfg.retry&&calls.filter(x=>x.type==='route').length>1)spec=response(item('Retry result','720p'));
       else spec=cfg.lists[i]||{status:404};
-      if(cfg.hold&&entry.type==='route'&&u.pathname==='/list')await routeGate;
+      if((cfg.hold&&entry.type==='route'&&u.pathname==='/list')||(cfg.holdDiscovery&&entry.type==='discovery'))await routeGate;
       await wait(spec.delay||0);entry.responseT=now();entry.status=spec.status||200;
       if(!page.isClosed())await r.fulfill({...spec,delay:undefined,headers});
     }catch(e){if(!page.isClosed()&&!/Target closed|intercept|already handled|cancelled/i.test(e.message))routeErrors.push(e.message);}
@@ -102,7 +107,7 @@ async function run(browser,name,cfg,iteration=0){
   await page.addInitScript(()=>{localStorage.language='ru';});
   const capture=()=>page.evaluate(()=>({
     items:Array.from(document.querySelectorAll('.flick-item')).map(el=>({title:el.querySelector('.flick-item__title')?.textContent,quality:el.querySelector('.flick-item__quality')?.textContent,info:el.querySelector('.flick-item__info')?.textContent})),
-    sources:window.testFilter?.get('sort').map(x=>({id:x.source,title:x.title,subtitle:x.subtitle,selected:!!x.selected,launch:!!x.launch})),
+    sources:Lampa.Activity.active()?.component==='flick'?window.testFilter?.get('sort').map(x=>({id:x.source,title:x.title,subtitle:x.subtitle,selected:!!x.selected,launch:!!x.launch})):[],
     controller:Lampa.Controller.enabled()?.name,active:Lampa.Activity.active()?.component,card:Lampa.Activity.active()?.movie?.id,
     menu:Array.from(document.querySelectorAll('.selectbox-item__title')).map(x=>x.textContent),
     empty:document.querySelector('.flick-empty__title')?.textContent||null,
@@ -113,6 +118,7 @@ async function run(browser,name,cfg,iteration=0){
     const root=$('<div><div class="view--torrent"></div></div>').appendTo('body');
     Lampa.Listener.send('full',{type:'complite',object:{activity:{render:()=>root}},data:{movie:c}});
     root.find('.flick--button').trigger('hover:enter');
+    window.lastFlickButton=root.find('.flick--button')[0];
     return root.find('.flick--button').length;
   },c);
   const itemReady=()=>page.waitForSelector('.flick-item',{state:'attached'});
@@ -140,6 +146,7 @@ async function run(browser,name,cfg,iteration=0){
   try{
     await page.goto('https://lampa.test/');await page.waitForFunction(()=>window.appready);await wait(1200);
     await page.evaluate(h=>{Lampa.Storage.set('flick_custom_server',h.map(x=>'https://'+x).join(', '));const F=Lampa.Filter;Lampa.Filter=function(obj){window.testFilter=new F(obj);return window.testFilter;};},cfg.directory?[]:hosts.slice(0,cfg.routes.length));
+    if(name==='ui-independent-absent')await page.evaluate(()=>{window.externalCalls=0;});
     if(cfg.external)await page.evaluate(()=>{window.externalCalls=0;for(const id of ['online_mod','cinema'])Lampa.Manifest.plugins={type:'video',name:id,component:id,onContextLauch:()=>{window.externalCalls++;}};});
     if(cfg.ui)await page.evaluate(()=>{
       const stats=window.uiAudit={filters:0,destroyed:0,requests:0,openRequests:0,playerListeners:0,timers:0};
@@ -149,7 +156,7 @@ async function run(browser,name,cfg,iteration=0){
       };
       const R=Lampa.Reguest;Lampa.Reguest=function(){
         const r=new R(),clear=r.clear,native=r.native;let owned=false;
-        r.native=function(){if(!owned){owned=true;stats.requests++;stats.openRequests++;}return native.apply(r,arguments);};
+        r.native=function(){if(!owned&&new Error().stack.split('\n')[2]?.includes('/plugin.js')){owned=true;stats.requests++;stats.openRequests++;}return native.apply(r,arguments);};
         r.clear=function(){if(owned){owned=false;stats.openRequests--;}return clear.apply(r,arguments);};return r;
       };
       for(const listener of [Lampa.Player.listener,Lampa.PlayerVideo.listener]){
@@ -167,11 +174,22 @@ async function run(browser,name,cfg,iteration=0){
     });
     await page.addScriptTag({url:'/plugin.js'});
     start=performance.now();assert.equal(await open(card(33,cfg.serial)),1);
-    if(name==='ui-during-response'||name==='ui-exit-resources'){
+    if(name==='ui-empty-discovery'){
+      const state=await page.evaluate(()=>{
+        const root=Lampa.Activity.active().activity.render(),button=root.find('.filter--sort');
+        const before=Lampa.Activity.all().length;$(window.lastFlickButton).trigger('hover:enter');$(window.lastFlickButton).trigger('hover:enter');
+        button.trigger('hover:enter');return {button:button.hasClass('selector')&&!button.hasClass('hide'),catalogue:testFilter.get('sort').length,open:Lampa.Select.opened(),controller:Lampa.Controller.enabled().name,before,after:Lampa.Activity.all().length,stats:{...uiAudit}};
+      });
+      check('button-before-discovery',state.button&&state.catalogue===0&&state.open&&state.controller==='select',state);
+      check('duplicate-card-entry-prevented',state.before===state.after&&state.stats.filters===1,state);
+      await page.evaluate(()=>Lampa.Controller.trigger('back'));
+      releaseRoute();await itemReady();
+      const resolved=await capture();check('empty-menu-does-not-block-search',resolved.items.length===1&&resolved.controller==='content',resolved);
+    }else if(name==='ui-during-response'||name==='ui-exit-resources'){
       await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='a'));
       const before=await page.evaluate(()=>{const root=Lampa.Activity.active().activity.render();const button=root.find('.filter--sort');Navigator.focus(button[0]);button.trigger('hover:enter');
-        return {opened:Lampa.Select.opened(),controller:Lampa.Controller.enabled().name,button:button.hasClass('selector')&&!button.hasClass('hide'),rows:Lampa.Select.render().find('.selectbox-item__title').toArray().map(x=>x.textContent)};});
-      check('source-during-loading',before.opened&&before.controller==='select'&&before.button,before);
+        return {opened:Lampa.Select.opened(),controller:Lampa.Controller.enabled().name,button:button.hasClass('selector')&&!button.hasClass('hide'),rows:Lampa.Select.render().find('.selectbox-item__title').toArray().map(x=>x.textContent),stats:{...uiAudit}};});
+      check('source-during-loading',before.opened&&before.controller==='select'&&before.button&&before.stats.playerListeners===2&&before.stats.timers>0,before);
       if(name==='ui-during-response'){
         await page.evaluate(()=>{window.menuNode=Lampa.Select.render().find('.selectbox-item.selector')[0];Navigator.focus(window.menuNode);});
         releaseRoute();await itemReady();
@@ -218,9 +236,9 @@ async function run(browser,name,cfg,iteration=0){
       }else if(name==='directory-target'){
         await wait(650);const s=await capture();
         check('applicable-directory-route-auto-probed',calls.some(x=>x.host==='z01.online'&&x.path==='/lite/a'),{sources:s.sources,calls:calls.map(x=>[x.host,x.path])});
-      }else if(name==='external-target'){
+      }else if(name==='external-target'||name==='ui-independent-absent'){
         check('no-third-party-launch-entries',!initial.sources.some(x=>x.launch)&&await page.evaluate(()=>window.externalCalls===0),initial.sources);
-        check('own-playback-with-external-plugin-present',await play(),playback);
+        check(name==='ui-independent-absent'?'own-playback-without-external-plugin':'own-playback-with-external-plugin-present',await play(),playback);
       }else if(name==='duplicate-variant'){
         check('deduplicate-same-url-voice',initial.items.length===1,initial.items);
       }else if(name==='same-provider-mirrors'){
@@ -235,6 +253,11 @@ async function run(browser,name,cfg,iteration=0){
         check('not-misclassified-as-empty',initial.sources.find(x=>x.id==='a')?.subtitle!==undefined&&!/нет|недоступ/i.test(initial.sources.find(x=>x.id==='a').subtitle||''),initial.sources);
       }else if(name==='empty'||name==='all-offline'){
         check('empty-screen',!!initial.empty&&initial.items.length===0,initial);
+      }else if(name==='ui-retry'){
+        check('empty-before-retry',!!initial.empty,initial);
+        await page.evaluate(()=>Lampa.Activity.active().activity.render().find('.flick-empty__btn').first().trigger('hover:enter'));
+        await itemReady();const retried=await capture();
+        check('retry-recovers',retried.card===33&&retried.items.some(x=>x.title==='Retry result')&&retried.controller==='content',retried);
       }else if(name==='ui-stress'){
         await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='b'));
         const stress=await page.evaluate(async()=>{
@@ -251,7 +274,7 @@ async function run(browser,name,cfg,iteration=0){
           }
           return {success,failures,stats:{...uiAudit}};
         });
-        check('100-open-close-with-focus',stress.success===100,stress);
+        check('100-open-close-with-focus',stress.success===100&&stress.stats.playerListeners===2,stress);
         const before=calls.length;await openSources();check('reselect-A',await choose('A'),await capture());await wait(300);
         check('same-source-no-new-operation',calls.slice(before).filter(x=>x.type==='route').length===0, calls.slice(before));
         await page.evaluate(()=>Lampa.Activity.backward());await page.waitForFunction(()=>uiAudit.destroyed===1);
@@ -262,12 +285,13 @@ async function run(browser,name,cfg,iteration=0){
         const offset=calls.length;
         await openSources();check('choose-B',await choose('B'),await capture());
         await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='b'&&x.selected));
+        await awaitCall(x=>calls.indexOf(x)>=offset&&x.type==='route'&&x.host==='b.test');
         await openSources();check('choose-C',await choose('C'),await capture());
         await openSources();check('choose-C-again',await choose('C'),await capture());
         await itemReady();await wait(950);
         const state=await capture(),recent=calls.slice(offset).filter(x=>x.type==='route');
         check('latest-manual-selection-wins',state.items.length===1&&state.items[0].title==='C result'&&state.sources.find(x=>x.selected)?.id==='c'&&state.controller==='content',state);
-        check('no-duplicate-manual-request',recent.filter(x=>x.host==='c.test').length===1&&recent.filter(x=>x.host==='b.test').length<=1,recent);
+        check('no-duplicate-manual-request',recent.filter(x=>x.host==='c.test').length===1&&recent.filter(x=>x.host==='b.test').length===1,recent);
         check('no-unrequested-playback',!calls.some(x=>x.type==='media'),calls);
       }else if(name==='ui-playback-return'){
         await page.evaluate(()=>{const item=Lampa.Activity.active().activity.render().find('.flick-item')[0];window.returnItem=item;Navigator.focus(item);});

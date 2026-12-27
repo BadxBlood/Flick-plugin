@@ -12,7 +12,7 @@
     var discovery = new Scope(), search, playback, pending = 0, destroyed = false;
     var discoveredHosts = Object.create(null);
     var tried = Object.create(null), activeScope, last, initialized, images = [];
-    var menuFrame = null, resolutionRequest = null, manualIntent = false;
+    var menuFrame = null, resolutionRequest = null, manualIntent = false, recoveryTimer = null;
     var filter_find = { season: [], voice: [] };
     var filter_translate = {
       season: Lampa.Lang.translate('torrent_serial_season'),

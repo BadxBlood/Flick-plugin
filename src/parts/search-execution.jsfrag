@@ -127,7 +127,11 @@
         empty.find('.flick-empty__title').text(reason);
         if (run.only) empty.find('.flick-empty__time').text(sources[run.only] ? sources[run.only].name : requestedName);
         var retry = $('<div class="flick-empty__btn selector"></div>').text(Lampa.Lang.translate('flick_retry'));
-        retry.on('hover:enter', function () { Lampa.Activity.replace(); });
+        retry.on('hover:enter', function () {
+          if (!active()) return;
+          if (run.only && sources[run.only]) begin({}, run.only);
+          else Lampa.Activity.replace();
+        });
         empty.find('.flick-empty__buttons').append(retry);
         if (filter_sources.length || connectionOffers().length) {
           $('<div class="flick-empty__btn selector"></div>').text(tr('change_source'))
@@ -195,6 +199,8 @@
     }
 
     function begin(wanted, only, direct) {
+      clearTimeout(recoveryTimer);
+      recoveryTimer = null;
       stopSearch();
       if (activeScope) activeScope.close();
       cancelResolution();

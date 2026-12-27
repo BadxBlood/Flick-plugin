@@ -9,6 +9,23 @@
     registerTemplates();
     initSettings();
 
+    function openMovie(object) {
+      var activity = Lampa.Activity.active();
+      var movie = activity && activity.movie;
+      if (activity && activity.component === COMPONENT_ID && movie &&
+          (movie === object || (object.id != null && movie.id === object.id && movie.source === object.source && !!movie.name === !!object.name))) return;
+      registerTemplates();
+      Lampa.Component.add(COMPONENT_ID, FlickComponent);
+      var id = Lampa.Utils.hash(object.number_of_seasons ? object.original_name : object.original_title);
+      var all = parseJson(Lampa.Storage.get('clarification_search', '{}')) || {};
+      Lampa.Activity.push({
+        url: '', title: Lampa.Lang.translate('title_online'), component: COMPONENT_ID,
+        search: all[id] ? all[id] : object.title, search_one: object.title || object.name,
+        search_two: object.original_title || object.original_name,
+        movie: object, page: 1, clarification: all[id] ? true : false
+      });
+    }
+
     var manifest = {
       type: 'video',
       version: PLUGIN_VERSION,
@@ -16,17 +33,7 @@
       description: 'Онлайн просмотр фильмов и сериалов',
       component: COMPONENT_ID,
       onContextMenu: function () { return { name: Lampa.Lang.translate('flick_watch'), description: '' }; },
-      onContextLauch: function (object) {
-        registerTemplates();
-        Lampa.Component.add(COMPONENT_ID, FlickComponent);
-        var id  = Lampa.Utils.hash(object.number_of_seasons ? object.original_name : object.original_title);
-        var all = parseJson(Lampa.Storage.get('clarification_search', '{}')) || {};
-        Lampa.Activity.push({
-          url: '', title: Lampa.Lang.translate('title_online'), component: COMPONENT_ID,
-          search: all[id] ? all[id] : object.title, search_one: object.title || object.name, search_two: object.original_title || object.original_name,
-          movie: object, page: 1, clarification: all[id] ? true : false
-        });
-      }
+      onContextLauch: openMovie
     };
 
     Lampa.Manifest.plugins = manifest;
@@ -46,17 +53,7 @@
     function addButton(e) {
       if (e.render.find('.flick--button').length) return;
       var btn = $(Lampa.Lang.translate(buttonHTML));
-      btn.on('hover:enter', function () {
-        registerTemplates();
-        Lampa.Component.add(COMPONENT_ID, FlickComponent);
-        var id  = Lampa.Utils.hash(e.movie.number_of_seasons ? e.movie.original_name : e.movie.original_title);
-        var all = parseJson(Lampa.Storage.get('clarification_search', '{}')) || {};
-        Lampa.Activity.push({
-          url: '', title: Lampa.Lang.translate('title_online'), component: COMPONENT_ID,
-          search: all[id] ? all[id] : e.movie.title, search_one: e.movie.title || e.movie.name, search_two: e.movie.original_title || e.movie.original_name,
-          movie: e.movie, page: 1, clarification: all[id] ? true : false
-        });
-      });
+      btn.on('hover:enter', function () { openMovie(e.movie); });
       e.render.after(btn);
     }
 

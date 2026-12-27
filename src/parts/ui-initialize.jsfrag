@@ -66,7 +66,7 @@
     }
 
     function showFilters() {
-      var route = current;
+      var route = current, valuesAtOpen = filter_find;
       var rows = filter.get('filter');
       if (!rows.length) return;
       showOwnedMenu(Lampa.Lang.translate('title_filter'), rows, function (row) {
@@ -74,7 +74,7 @@
           clarificationDelete();
           self.replaceChoice({ season: 0, voice: 0, voice_url: '', voice_name: '' });
           Lampa.Activity.replace({ clarification: 0, similar: 0 });
-        } else if (row.items && route === current) {
+        } else if (row.items && route === current && valuesAtOpen === filter_find) {
           var values = (filter_find[row.stype] || []).slice();
           showOwnedMenu(row.title, row.items, function (sub) {
             var chosen = values[sub.index];

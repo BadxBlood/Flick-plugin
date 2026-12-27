@@ -18,8 +18,11 @@
         }
         entry.error = null;
         badMedia[entry.url] = true;
-        setTimeout(function () {
-          if (!active() || route !== current || work !== Lampa.Player.playdata() || !Lampa.Player.opened()) return;
+        var token = playToken;
+        clearTimeout(recoveryTimer);
+        recoveryTimer = setTimeout(function () {
+          recoveryTimer = null;
+          if (token !== playToken || !active() || route !== current || work !== Lampa.Player.playdata() || !Lampa.Player.opened()) return;
           recovering = work;
           fallback(item);
         }, 0);
@@ -33,6 +36,8 @@
     }
 
     function cancelRecovery() {
+      clearTimeout(recoveryTimer);
+      recoveryTimer = null;
       if (!recovering) return;
       recovering = null;
       stopSearch();

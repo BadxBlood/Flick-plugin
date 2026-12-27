@@ -29,6 +29,8 @@
       if (destroyed) return;
       destroyed = true;
       menuFrame = null;
+      clearTimeout(recoveryTimer);
+      recoveryTimer = null;
       playToken++;
       stopSearch();
       discovery.close();

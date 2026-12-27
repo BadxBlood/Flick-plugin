@@ -1,4 +1,4 @@
-name: Flick controlled-refactoring audit
+name: Flick UI stability audit
 
 on:
   push:
@@ -62,7 +62,7 @@ jobs:
           node tests/contracts.cjs
           node tests/feasibility.cjs
           node tests/runtime-capabilities.cjs
-      - name: Run existing 32 scenarios without modifications
+      - name: Run 32 scenarios including replacement independence tests
         if: always()
         env:
           LAMPA_DIR: ${{ github.workspace }}/.audit-lampa
@@ -72,7 +72,7 @@ jobs:
           node -p "require('playwright/package.json').version"
           node tests/lampa.cjs
 
-      - name: Run Stage 2 target contract diagnostics
+      - name: Run frozen baseline and Stage 4 UI acceptance diagnostics
         if: always()
         env:
           LAMPA_DIR: ${{ github.workspace }}/.audit-lampa

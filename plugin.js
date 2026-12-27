@@ -415,7 +415,7 @@
     var discovery = new Scope(), search, playback, pending = 0, destroyed = false;
     var discoveredHosts = Object.create(null);
     var tried = Object.create(null), activeScope, last, initialized, images = [];
-    var menuFrame = null, resolutionRequest = null, manualIntent = false;
+    var menuFrame = null, resolutionRequest = null, manualIntent = false, recoveryTimer = null;
     var filter_find = { season: [], voice: [] };
     var filter_translate = {
       season: Lampa.Lang.translate('torrent_serial_season'),
@@ -713,7 +713,11 @@
         empty.find('.flick-empty__title').text(reason);
         if (run.only) empty.find('.flick-empty__time').text(sources[run.only] ? sources[run.only].name : requestedName);
         var retry = $('<div class="flick-empty__btn selector"></div>').text(Lampa.Lang.translate('flick_retry'));
-        retry.on('hover:enter', function () { Lampa.Activity.replace(); });
+        retry.on('hover:enter', function () {
+          if (!active()) return;
+          if (run.only && sources[run.only]) begin({}, run.only);
+          else Lampa.Activity.replace();
+        });
         empty.find('.flick-empty__buttons').append(retry);
         if (filter_sources.length || connectionOffers().length) {
           $('<div class="flick-empty__btn selector"></div>').text(tr('change_source'))
@@ -781,6 +785,8 @@
     }
 
     function begin(wanted, only, direct) {
+      clearTimeout(recoveryTimer);
+      recoveryTimer = null;
       stopSearch();
       if (activeScope) activeScope.close();
       cancelResolution();
@@ -1013,7 +1019,7 @@
     }
 
     function showFilters() {
-      var route = current;
+      var route = current, valuesAtOpen = filter_find;
       var rows = filter.get('filter');
       if (!rows.length) return;
       showOwnedMenu(Lampa.Lang.translate('title_filter'), rows, function (row) {
@@ -1021,7 +1027,7 @@
           clarificationDelete();
           self.replaceChoice({ season: 0, voice: 0, voice_url: '', voice_name: '' });
           Lampa.Activity.replace({ clarification: 0, similar: 0 });
-        } else if (row.items && route === current) {
+        } else if (row.items && route === current && valuesAtOpen === filter_find) {
           var values = (filter_find[row.stype] || []).slice();
           showOwnedMenu(row.title, row.items, function (sub) {
             var chosen = values[sub.index];
@@ -1093,8 +1099,11 @@
         }
         entry.error = null;
         badMedia[entry.url] = true;
-        setTimeout(function () {
-          if (!active() || route !== current || work !== Lampa.Player.playdata() || !Lampa.Player.opened()) return;
+        var token = playToken;
+        clearTimeout(recoveryTimer);
+        recoveryTimer = setTimeout(function () {
+          recoveryTimer = null;
+          if (token !== playToken || !active() || route !== current || work !== Lampa.Player.playdata() || !Lampa.Player.opened()) return;
           recovering = work;
           fallback(item);
         }, 0);
@@ -1108,6 +1117,8 @@
     }
 
     function cancelRecovery() {
+      clearTimeout(recoveryTimer);
+      recoveryTimer = null;
       if (!recovering) return;
       recovering = null;
       stopSearch();
@@ -1686,6 +1697,8 @@
       if (destroyed) return;
       destroyed = true;
       menuFrame = null;
+      clearTimeout(recoveryTimer);
+      recoveryTimer = null;
       playToken++;
       stopSearch();
       discovery.close();
@@ -1893,6 +1906,23 @@
     registerTemplates();
     initSettings();
 
+    function openMovie(object) {
+      var activity = Lampa.Activity.active();
+      var movie = activity && activity.movie;
+      if (activity && activity.component === COMPONENT_ID && movie &&
+          (movie === object || (object.id != null && movie.id === object.id && movie.source === object.source && !!movie.name === !!object.name))) return;
+      registerTemplates();
+      Lampa.Component.add(COMPONENT_ID, FlickComponent);
+      var id = Lampa.Utils.hash(object.number_of_seasons ? object.original_name : object.original_title);
+      var all = parseJson(Lampa.Storage.get('clarification_search', '{}')) || {};
+      Lampa.Activity.push({
+        url: '', title: Lampa.Lang.translate('title_online'), component: COMPONENT_ID,
+        search: all[id] ? all[id] : object.title, search_one: object.title || object.name,
+        search_two: object.original_title || object.original_name,
+        movie: object, page: 1, clarification: all[id] ? true : false
+      });
+    }
+
     var manifest = {
       type: 'video',
       version: PLUGIN_VERSION,
@@ -1900,17 +1930,7 @@
       description: 'Онлайн просмотр фильмов и сериалов',
       component: COMPONENT_ID,
       onContextMenu: function () { return { name: Lampa.Lang.translate('flick_watch'), description: '' }; },
-      onContextLauch: function (object) {
-        registerTemplates();
-        Lampa.Component.add(COMPONENT_ID, FlickComponent);
-        var id  = Lampa.Utils.hash(object.number_of_seasons ? object.original_name : object.original_title);
-        var all = parseJson(Lampa.Storage.get('clarification_search', '{}')) || {};
-        Lampa.Activity.push({
-          url: '', title: Lampa.Lang.translate('title_online'), component: COMPONENT_ID,
-          search: all[id] ? all[id] : object.title, search_one: object.title || object.name, search_two: object.original_title || object.original_name,
-          movie: object, page: 1, clarification: all[id] ? true : false
-        });
-      }
+      onContextLauch: openMovie
     };
 
     Lampa.Manifest.plugins = manifest;
@@ -1930,17 +1950,7 @@
     function addButton(e) {
       if (e.render.find('.flick--button').length) return;
       var btn = $(Lampa.Lang.translate(buttonHTML));
-      btn.on('hover:enter', function () {
-        registerTemplates();
-        Lampa.Component.add(COMPONENT_ID, FlickComponent);
-        var id  = Lampa.Utils.hash(e.movie.number_of_seasons ? e.movie.original_name : e.movie.original_title);
-        var all = parseJson(Lampa.Storage.get('clarification_search', '{}')) || {};
-        Lampa.Activity.push({
-          url: '', title: Lampa.Lang.translate('title_online'), component: COMPONENT_ID,
-          search: all[id] ? all[id] : e.movie.title, search_one: e.movie.title || e.movie.name, search_two: e.movie.original_title || e.movie.original_name,
-          movie: e.movie, page: 1, clarification: all[id] ? true : false
-        });
-      });
+      btn.on('hover:enter', function () { openMovie(e.movie); });
       e.render.after(btn);
     }
 
