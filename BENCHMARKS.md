@@ -257,3 +257,17 @@ Stage 2 baseline commit fd435cda4013467b19379e5eacd8dc253cf1a962, signature из
 Первый commit 22d1aa468a08fd01520b4453b5ae8b7574a56420, [run 52027341883](https://github.com/BadxBlood/Flick-plugin/actions/runs/52027341883), job 160865309558: BUILD exact original SHA256, CI Acorn pinned 8.15.0 PASS, 32 legacy PASS, 27 executions / 61 assertions / 11 known TARGET_FAIL / 0 harness errors / 0 pageerror, BASELINE MATCH по логу. Это доказывает неизменность устанавливаемого JS в первом переносе. Второй commit 74e03e888aa8cea2a0a8f69325a2929724d57eb4 проверяется отдельно. Не сравнивать скорость при искусственных задержках как производительность реальных источников; +6.29% размера — измеренный overhead, не измерение CPU.
 
 Второй CI run 52027654151 / job 160866288854: BUILD 97812 exact SHA256, Acorn 8.15.0 PASS, 8 contract PASS, 13 feasibility VERIFIED; 27/61 exact BASELINE MATCH, 11 known TARGET_FAIL, 0 harness errors, 0 pageerror. Job FAILED из-за нового runtime probe (timeout window.appready 30s), 32 legacy сценария были SKIPPED, не считать PASS. Runtime probe исправлен настройкой языка из старого E2E до goto и ожиданием стабилизации приложения; suite теперь всегда запускается, включая случай неудачи probe.
+
+### Финальный контроль Stage 3 / CI 52028214861
+
+Commit 5355e801a520acdf205acd1fd6196d25a6d2fe09, job 160868118352, все шаги SUCCESS. Из фактического лога: BUILD 97812 SHA256 30d050f971cb89800e98231e65567e3bd59795b6f2ee48635c7a9bd52275733a; ES5 PASS Acorn 8.15.0; CONTRACTS 8 PASS; 13 VERIFIED feasibility; 32 legacy PASS; 27 executions, 61 assertions, 50 PASS / 11 known TARGET_FAIL, 0 harness errors, 0 uncaught, 0 route errors, BASELINE MATCH. Runtime probe: 27 required groups и 5 conditional capabilities true before/after, Lampa 3.5.5 SHA прежний, HeadlessChrome 151.0.7922.34; error list empty. Старые TV UNTESTED; canPlayType VP8/AVC probably только hints.
+
+| Показатель (n=5, fixture) | Stage 2 cold | Stage 3 cold | Stage 2 warm | Stage 3 warm |
+|---|---:|---:|---:|---:|
+| first result p50 ms | 226 | 222 | 133 | 130 |
+| advancing proxy p50 ms | 192 | 186 | 186 | 182 |
+| successful playback | 5/5 | 5/5 | 5/5 | 5/5 |
+| discovery / route / media per attempt | 1/1/1 | 1/1/1 | 1/1/1 | 1/1/1 |
+| JSHeapUsedSize p50 bytes | 11434196 | 11455324 | 12283104 | 12304044 |
+
+Stage 3 cold first samples 218,220,222,224,223 ms; cold advancing 186,192,192,183,178 ms. Warm first 130,121,121,131,133 ms; warm advancing 172,185,182,172,187 ms. CDP heap cold 11551708,11474744,11455324,11427912,11409388; warm 12400008,12324064,12304044,12276112,12260920. Sum request counts all scenarios = 53 discovery + 56 route + 22 media = 131, exactly Stage 2. n=5 no p95. These minor differences do not demonstrate speedup or memory leak (GC, runner variation, artificial delays); no measurable new functional regression in controlled assertions. Product pipeline remains legacy, no real provider or physical TV verified. No claim of optimal search.

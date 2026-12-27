@@ -14,7 +14,7 @@
 |---|---|
 | Bootstrap | bootstrap-open, bootstrap-registration; IIFE, legacy Array polyfills, одноразовая регистрация |
 | Platform | activity-state, platform-lifecycle, ui-initialize; Activity, Controller, Filter, Player listener ownership |
-| Domain | domain-contracts; 8 независимых record factories, result status, adapter binding, legacy projections |
+| Domain | domain-contracts; 9 независимых record factories, result status, adapter binding, legacy projections |
 | Adapters | config, adapter-catalog, adapter-rch-and-parse, search-discovery-and-ui, playback-resolution; Lampac, нормализация и разбор |
 | Transport | transport; Scope, request, timer, отмена callbacks; реальный abort не гарантирован |
 | Search | search-discovery-and-ui, search-execution; очередь/first result/commit, без изменения политики |

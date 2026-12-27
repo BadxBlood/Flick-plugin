@@ -66,3 +66,5 @@ Run [52026280365](https://github.com/BadxBlood/Flick-plugin/actions/runs/5202628
 ## Stage 3 frozen parity gate
 
 tests/stage2-signature.json извлечен из фактического финального Stage 2 browser log job 160861917880. scripts/compare-baseline.cjs проверяет все 61 identity/status и 27 executions, включая 11 known TARGET_FAIL и ноль harness/page/route errors. Historical B tests не являются будущими product requirements, но в контролируемом переносе все старые 32 остаются как guard неизменности. После утвержденной смены политики раздельно заменить B assertions целевыми и убрать exact frozen failure signature как production acceptance gate. tests/contracts.cjs — восемь проверок pure моделей и binding. tests/runtime-capabilities.cjs — отдельная проверка runtime API pinned Lampa/Chromium, не физический TV.
+
+Final Stage 3 CI [52028214861](https://github.com/BadxBlood/Flick-plugin/actions/runs/52028214861) verified 32/32 legacy, exact 61 assertion parity, 8/8 contract tests, 13/13 feasibility, 27 required runtime groups and 5 conditional capability checks. No new regression in these controlled scenarios; known 11 target failures left untouched.
