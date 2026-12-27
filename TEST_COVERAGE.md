@@ -99,3 +99,6 @@ The old first-success policy is superseded: race, unknown-quality and directory 
 
 ## Stage 6 recovery contract
 Existing positive fallback fixtures now explicitly provide matching IMDb IDs and selected audio (not a change to expected successful recovery). Unknown identity is exercised separately and must not auto-play a different route. Added stable L5, same-entry URL reserve, chained failed streams and uncertain-identity stop. Existing 86 assertions unchanged except timing of successful playback marking now waits for L4, not canplay. No assertion is removed; all harness errors still fail.
+
+
+Stage 6 final: 6 new browser scenarios / 11 assertions; mirror before other provider (known eligible mirror), HTTP 403 fixture with launch trace distinguishes native repeated HTTP GETs from plugin retry. Same-entry reserve, chained failures, unknown-identity stop, L5 true native progressing interval. 41 total regression executions, 97 PASS, zero harness/uncaught/route errors, exact Stage 5 baseline gate plus added checks. All 32 legacy cases still PASS. Existing tv-stop verifies no successful video request after player is closed; does not establish physical TV behavior. Native post-start error boundary injection checks replacement URL; real post-start decoder error remains untested. No runtime third-party launch or real provider API execution.

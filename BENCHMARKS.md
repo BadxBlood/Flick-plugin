@@ -339,7 +339,25 @@ Single-route fixture (5 independent iterations each, then immediate repeat with 
 
 n=5 insufficient for p95; memory snapshot is not a leak or peak measure. No material speed difference established in single-route test. This is measured browser fixture timing, not the virtual-time table above or a live provider benchmark. All links/time values refer to immutable tested functional commit; documentation-only follow-up does not alter plugin.js.
 
-## Stage 6 candidate
-Pure policy tests: 4 groups covering no motion/seek/pause, L4/L5 threshold, exact identity/episode/voice/version, six-attempt/45 s budget, alternate de-duplication, cooldown, TTL and no negative penalty. Full browser gate pending. New real provider coverage 0 confirmed; no live latency/quality/throughput measurements. Recovery fixtures use silent locally generated WebM. Any post-start injected fatal callback is not actual decoder failure; initial missing media requests use real HTTP fixture failures. Stable interval criterion 3 seconds of plausible advancing native position and at least 3 seconds wall time.
+## Stage 6 — controlled playback benchmarks
+Pure policy tests: 4 groups covering no motion/seek/pause, L4/L5 threshold, exact identity/episode/voice/version, six-attempt/45 s budget, alternate de-duplication, cooldown, TTL and no negative penalty. Final browser gate recorded below. New real provider coverage 0 confirmed; no live latency/quality/throughput measurements. Recovery fixtures use silent locally generated WebM. Any post-start injected fatal callback is not actual decoder failure; initial missing media requests use real HTTP fixture failures. Stable interval criterion 3 seconds of plausible advancing native position and at least 3 seconds wall time.
 
 Stage 6 first CI [52049602965](https://github.com/BadxBlood/Flick-plugin/actions/runs/52049602965), job 160937260611, commit 093c700868a0af0f63661bdbd1a699b7ac99cdcc: 32 existing, 39 regression runs / 93 assertions PASS, zero target failures, harness errors or uncaught. L5 local fixture: advancing 3.187515 s, wall 3.187 s, decoded height 180. Same-entry reserve 209 ms to advancing video (3 browser HTTP requests, 2 to missing URL from browser loading, 1 backup); chained two failed streams → valid stream 1195 ms (5 browser media requests). Unknown identity did not auto-play B. These are first candidate results; follow-up hardens mirror ordering, playlist evidence and format handling and adds mirror/403 fixtures; must rerun.
+
+Stage 6 independent authorized source repeat (local shell, 2026-12-27): `python tests/authorized-source.py` PASS. Commons fixed NASA silent public domain sample, pageid 181913874. Metadata 6684 ms HTTP 200; ID lookup 2838 ms HTTP 200; media 4194304 bytes HTTP 206 4107 ms; actual 4096×2160 VP8, 30 frames FFmpeg decode 4619 ms including transfer/probe. Three remote requests, no additional provider credentials, no Lampa playback/film catalog or unique movie coverage claim. One run only, not comparable to fixture speed.
+
+
+### Final Stage 6 Chromium gate
+
+[Run 52050046276](https://github.com/BadxBlood/Flick-plugin/actions/runs/52050046276), job 160938681825, immutable functional SHA 21b0383f7e28c7c46046331a9ccfb70d38785fdd, pinned Lampa 3.5.5 distribution. All steps success, 32/32 legacy, 41 runs/97 assertions PASS (86 prior +11 Stage 6, 25 UI), no harness/target/uncaught errors. Exact independence trace match. 4 playback policy groups, 4 search policy groups, 6 scheduler cases, 8 domain contracts and 13 offline checks.
+
+| Designated positive recovery fixture | Click to advancing video ms | Browser media HTTP requests | Verified final |
+|---|---:|---:|---|
+| Startup failure, different provider | 547 | 3 | B video |
+| Exact episode + audio (2160p decoys excluded) | 537 | 3 | exact S2E3 Studio |
+| Same-entry reserve | 220 | 3 | backup URL |
+| HTTP 403 fixture (simulated expired link) | 527 | 3 | B video; one plugin launch per URL |
+| Same-provider mirror ahead of C | 715 | 3 | mirror video, no C media |
+| Two failed media then third route | 1236 | 5 | C video |
+
+6/6 designated positive recovery fixtures achieved advancing WebM (100% in this small selected set; no inference for real providers). More than one HTTP GET for a rejected URL can occur in Chromium's native loader; counts are HTTP requests, not plugin attempt count. Negative fixture unknown identity: no B auto-play; existing mismatch/close/return scenarios passed. After-start fatal injection: URL switched to B, not a new advancing-frame assertion nor physical decoder failure. L5 local: 3.176105 s media advance, 3.175 s qualifying wall time, decoded height 180; click to first advancing frame 194 ms. All timing individual observations, not p50/p95. No additional movie/series or voices/quality coverage established: 0 new confirmed providers. Independent actual Commons media probe as above. MacBook user acceptance, external players, production provider rights/access and cross-source exact resume UNTESTED.

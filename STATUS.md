@@ -233,15 +233,60 @@ Parent: `116ede7900d96c09c594ba6701fdc276bfd28c07` (Stage 4). Version remains 0.
 
 Implemented progressive scheduler and explicit result statuses, per-item ranking, identity mismatch filtering, source-directory eligibility, preservation of manual selection, playback freeze, in-session candidate dedup, aggregate completeness diagnostics. Locally passed ES5, domain contracts, pure policy, scheduler simulation, offline feasibility. Local Chromium launcher targets an absent binary. Full pinned Lampa Chromium CI succeeded: run 52047219225, job 160929573138, functional commit 75f55d19c4700587cf74aba06dcefe012a232ca1; 32 existing scenarios, 35 regression executions, 86 assertions (25 UI), zero target failures, zero harness/uncaught errors. Stage 4 independence trace remains equal with and without other plugins. No provider authorization, catalog recall on live content, independent real API integration, measured quality on real streams or platform compatibility verified. Automated gate PASS was independently checked against CI logs. Full Stage 5 readiness remains BLOCKED because several specified capabilities are incomplete; live provider and MacBook browser user acceptance remain unverified. Known missing work: explicit negative provider contract, comprehensive season/voice enumeration, runtime codec/DRM constraints, dated per-route reliability, independently scoped TTL caches, further browser focus tests. Unknown matching remains manual-capable, not verified. Do not start Stage 6.
 
-## Stage 6 — candidate (2026-12-27)
+## Stage 6 — automated playback gate PASS; provider expansion BLOCKED (2026-12-27)
 
-Explicit Stage 6 task from user permits work after Stage 5 partial gate; prior gaps remain. Parent d1f462b52f6772cdd788621ef3e70598f4660473, version 0.3.0, main unchanged. Playback policy, actual timeupdate observation, bounded recovery and route statistics implemented. Existing tests with formerly unverified automatic cross-route playback now supply explicit fixture IMDb IDs and audio; wrong audio/episode scenarios preserved. Added browser stable, reserve, no uncertain auto-play, chained failure scenarios. Browser CI pending; do not claim live access, compatibility, stable real streams or full successful recovery before evidence.
+Explicit Stage 6 task from user permits work after Stage 5 partial gate; prior gaps remain. Parent d1f462b52f6772cdd788621ef3e70598f4660473, version 0.3.0, main unchanged. Playback policy, actual timeupdate observation, bounded recovery and route statistics implemented. Existing tests with formerly unverified automatic cross-route playback now supply explicit fixture IMDb IDs and audio; wrong audio/episode scenarios preserved. Added browser stable, reserve, no uncertain auto-play, chained failure, mirror priority and HTTP 403 scenarios. Final CI run 52050046276 (job 160938681825), functional SHA 21b0383f7e28c7c46046331a9ccfb70d38785fdd: all steps success; 32 existing scenarios; 41 regression runs/97 assertions PASS (25 UI), zero target failures, harness errors or uncaught; independence fixture trace matches. 6/6 designated positive real advancing fixture recovery cases; after-start injection verified switch URL only, not a physical decoder failure. No live provider/real catalog claims.
 
 Provider matrix update, no new real providers activated:
-- Lampac configured servers z01.online / rc.bwa.ad: DOCUMENTED route types; fixture playback only VERIFIED in prior runs. Current stage browser checks pending; real availability, coverage, voices, qualities, latency and request budget UNTESTED; same infrastructure dependence possible. No mandatory service costs added.
+- Lampac configured servers z01.online / rc.bwa.ad: DOCUMENTED route types; fixture playback only VERIFIED in prior runs. Current stage fixture tests PASS; real availability, coverage, voices, qualities, latency and request budget UNTESTED; same infrastructure dependence possible. No mandatory service costs added.
 - VideoHUB, HDVB, Rutube labels via configured Lampac and HTTP opt-in WTCH/ZHTTP: prior DOCUMENTED labels/routes only, rights and actual access UNTESTED, no new live requests. No additional coverage established.
 - Veoveo: official permitted integration and exact content mapping not established; not added.
 - Wikimedia Commons NASA public-domain page: prior independent FFmpeg fixture verification only; no matching movie/series provider contract inside Flick, not added. No general-purpose public catalog or remote script bypass.
 - Other legacy aliases in Stage 1 matrix unchanged; own plugin only, no claimed new access. New unique coverage confirmed: 0. Maintenance costs of new integration N/A; infrastructure cost $0.
 
 Stage 6 remaining: real authorized provider/stream validation, complete codec/DRM checks, cross-stream timeline equality, source-level coverage benchmarks, physical/actual MacBook acceptance; no new provider without relevant permitted mapping. Browser tests on controlled media are not proof for physical TV or real provider.
+
+### Stage 6 explicit source matrix (live unless noted)
+D = configuration or documented contract only; U = unverified; V = experimentally verified within indicated boundary. No new source has a confirmed film/series mapping + permitted live playback. All independent unverified entries: incremental films/series/voices/quality U, live reliability/latency/requests U, access cost and maintenance U. No new mandatory cost.
+
+| Source | Current integration / verified state | Incremental real coverage / voices / qualities | Real reliability, latency, request count | Cost / maintenance |
+|---|---|---|---|---|
+| Lampac type | D client protocol; V intercepted fixtures only | U | U live | $0 own infra; third-party terms U |
+| z01.online HTTPS | D configured; V simulated host only | U | U live | U access; existing adapter |
+| rc.bwa.ad HTTPS | D configured; V simulated host only | U | U live | U access; existing adapter |
+| wtch.ch / z01.online HTTP | D explicit opt-in; V simulated host only | U | U live | U access; existing adapter / plaintext risk |
+| VideoHUB | D seed/label; V simulated route only | U | U | U |
+| HDVB | D seed/label; V simulated route only | U | U | U |
+| Rutube (Lampac label) | D seed/label; V simulated route only | U | U | U |
+| Veoveo | U; not integrated | U | U | U |
+| RUTUBE official embed | D SDK; not integrated; prior metadata request failed | U | U | U terms / external embed |
+| TMDB | D metadata, not media source | No VOD | U live | Prior documented metadata terms |
+| Wikimedia Commons | V exact public-domain file ID + 30 FFmpeg decoded frames, no Flick/Lampa movie mapping | 1 independent diagnostic sample; 0 new VOD coverage proven | V 3 requests, one trial below | $0 verified sample; no new adapter |
+| Local generated fixture | V L5 native Lampa Chromium, 320×180 | test only | V controlled playback/recovery | $0 |
+| Online MOD | Removed third-party launch, reference only | U | U | N/A |
+| Cinema | Removed third-party launch, reference only | U | U | N/A |
+| Showy | U; not integrated | U | U | U |
+| Filmix | D dynamic label/alias only | U | U | U |
+| HDrezka / Rezka | D dynamic label/alias only | U | U | U |
+| Vibix | D dynamic label/alias only | U | U | U |
+| VK Video | D dynamic label/alias only | U | U | U |
+| Lumex | Historical reference; U standalone live | U | U | U |
+| Kinobase | Historical reference; U standalone live | U | U | U |
+| Collaps | Historical reference; U standalone live | U | U | U |
+| CDNMovies | Historical reference; U standalone live | U | U | U |
+| Zetflix | Historical reference; U standalone live | U | U | U |
+| FanCDN | Historical reference; U standalone live | U | U | U |
+| FanSerials | Historical reference; U standalone live | U | U | U |
+| VideoSeed | Historical reference; U standalone live | U | U | U |
+| RedHeadSound | Historical reference; U standalone live | U | U | U |
+| AniLibria | Historical reference; U standalone live | U | U | U |
+| AniLibria.top | Historical reference; U standalone live | U | U | U |
+| AnimeLib | Historical reference; U standalone live | U | U | U |
+| Kodik | Historical reference; U standalone live | U | U | U |
+| Alloha | Historical reference; U standalone live | U | U | U |
+| KinoPub | Historical reference; U standalone live | U | U | U |
+
+No provider-specific code added on the basis of names alone. Stage 6 repeated `python tests/authorized-source.py` successfully: Commons pageid 181913874, verified public domain and silent WebM, actual API metadata HTTP 200 6684 ms; independent page ID HTTP 200 2838 ms; 4 MiB media range HTTP 206 4107 ms, VP8 4096×2160, 30 FFmpeg frames decoded 4619 ms including transfer/probe. Single trial, independent of Lampa; not a new working movie/series provider. No protected audiovisual content requested. No p50/p95 based on one observation.
+
+
+Final Stage 6 status: controlled playback implementation/regression PASS, full stage BLOCKED by no confirmed additional permitted provider with movie/series identity mapping, and unchanged real external playback/cross-stream timeline/codec limitations. Actual external silent public-domain transport + independent FFmpeg repeated PASS; not Flick/Lampa playback. Main unchanged. Test build immutable SHA 21b0383f7e28c7c46046331a9ccfb70d38785fdd, blob 4619acb71f1a12289c3604108d2e4f3c0f282cf5. Revert by reinstalling Stage 5 functional 75f55d19c4700587cf74aba06dcefe012a232ca1, without force-pushing main. Stage 7 not started.
