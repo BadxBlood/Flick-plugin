@@ -6,7 +6,7 @@
 
     // --- Reset ---
     this.reset = function () {
-      last = false;
+      last = headerFocus();
       this.clearImages();
       scroll.render().find('.empty').remove();
       scroll.clear();
@@ -36,6 +36,7 @@
       if (filter_items.voice  && filter_items.voice.length)  addFilter('voice',  Lampa.Lang.translate('torrent_parser_voice'));
       if (filter_items.season && filter_items.season.length) addFilter('season', Lampa.Lang.translate('torrent_serial_season'));
       filter.set('filter', select);
+      keepSourceButton();
       updateSources();
       this.selected(filter_items);
     };
@@ -64,9 +65,13 @@
           if (done) return;
           done = true;
           clearTimeout(timer);
+          if (scope) scope.release(cancel);
           callback(data && data.episodes || []);
         }
+        var scope = activeScope;
+        function cancel() { done = true; clearTimeout(timer); }
         var timer = setTimeout(finish, 1200);
+        if (scope) scope.keep(cancel);
         Lampa.Api.sources.tmdb.get('tv/' + tmdb_id + '/season/' + season, {}, finish, function () { finish(); });
       } else { callback([]); }
     };
@@ -272,10 +277,12 @@
           scroll.append(html);
         });
 
-        if (scroll_to_elem)      last = scroll_to_elem[0];
-        else if (scroll_to_mark) last = scroll_to_mark[0];
-        if (active()) Lampa.Controller.enable('content');
-        if (autoItem && active()) {
+        if (!headerFocus()) {
+          if (scroll_to_elem) last = scroll_to_elem[0];
+          else if (scroll_to_mark) last = scroll_to_mark[0];
+        }
+        refreshContent();
+        if (autoItem && active() && !Lampa.Select.opened()) {
           var index = items.indexOf(autoItem);
           autoItem = null;
           if (index >= 0) scroll.body().find('.flick-item').eq(index).trigger('hover:enter');

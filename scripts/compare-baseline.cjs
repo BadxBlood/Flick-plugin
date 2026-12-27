@@ -15,5 +15,14 @@ const actual=runs.map(x=>({name:x.name,iteration:x.iteration,checks:x.checks.map
 // identities/outcomes remain frozen until a separately documented policy change.
 for(const run of reference)if(run.name==='external-target')for(const check of run.checks)
   if(check.id==='no-third-party-launch-entries')check.status='PASS';
+const additions={
+  'ui-stress':['100-open-close-with-focus','reselect-A','same-source-no-new-operation','stress-no-owned-resource-leak'],
+  'ui-during-response':['source-during-loading','response-preserves-menu-and-focus','response-return-focus'],
+  'ui-rapid-switch':['choose-B','choose-C','choose-C-again','latest-manual-selection-wins','no-duplicate-manual-request','no-unrequested-playback'],
+  'ui-exit-resources':['source-during-loading','exit-cleans-owned-resources','reopen-after-cancel'],
+  'ui-playback-return':['advancing-video','player-return-focus-and-state']
+};
+for(const name of Object.keys(additions))reference.push({name,iteration:0,checks:additions[name].map(id=>({id,status:'PASS'}))});
+reference.sort((a,b)=>a.name.localeCompare(b.name)||a.iteration-b.iteration);
 assert.deepEqual(actual,reference);
 console.log('STAGE 4 BASELINE MATCH',actual.length,'executions',actual.flatMap(x=>x.checks).length,'assertions',actual.flatMap(x=>x.checks).filter(y=>y.status==='TARGET_FAIL').length,'known target failures');

@@ -13,7 +13,8 @@
     var marked;
 
     function active() {
-      return !destroyed && Lampa.Activity.active().activity === self.activity;
+      var activity = Lampa.Activity.active();
+      return !destroyed && activity && activity.activity === self.activity;
     }
 
     function updateSources() {
@@ -25,6 +26,7 @@
       }).concat(connectionOffers()));
       var name = sources[balanser] ? sources[balanser].name : requestedName;
       filter.chosen('sort', name ? [name] : []);
+      keepSourceButton();
     }
 
     // The short events query lists providers. Only a separate title lookup may
@@ -47,6 +49,8 @@
     }
 
     function discover(server) {
+      if (discoveredHosts[server] || discovery.closed) return;
+      discoveredHosts[server] = true;
       var until, polls = 0;
       pending++;
       if (server === WTCH) wtchPending = true;
@@ -70,8 +74,9 @@
             pool.add(server, rows);
             updateSources();
             if (key && !data.ready && ++polls < 9 && Date.now() < until) {
-              var timer = setTimeout(function () { ask(key); }, 850);
-              discovery.keep(function () { clearTimeout(timer); });
+              var timer = setTimeout(function () { discovery.release(cancelPoll); ask(key); }, 850);
+              function cancelPoll() { clearTimeout(timer); }
+              discovery.keep(cancelPoll);
               pump();
             } else done();
           }, done);

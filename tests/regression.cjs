@@ -46,6 +46,11 @@ const cases={
   'series-controls':config(defaultRoutes.slice(0,1),[],{serial:true,series:true}),
   'directory-target':config([source('A','/lite/a'),source('B')],[response(item('A result','1080p'),40),response(item('B result','720p'),200)],{directory:true}),
   'external-target':config([source('A')],[response(item('A result','720p'))],{external:true}),
+  'ui-stress':config(defaultRoutes.slice(0,2),[response(item('A result','720p'),20),response(item('B result','720p'),250)],{ui:true}),
+  'ui-during-response':config(defaultRoutes.slice(0,2),[response(item('A result','720p')),response(item('B result','720p'))],{ui:true,hold:true}),
+  'ui-rapid-switch':config(defaultRoutes,[response(item('A result','720p'),20),response(item('B result','720p'),750),response(item('C result','720p'),300)],{ui:true}),
+  'ui-exit-resources':config(defaultRoutes.slice(0,1),[response(item('A result','720p'))],{ui:true,hold:true}),
+  'ui-playback-return':config(defaultRoutes.slice(0,1),[response(item('A result','720p'))],{ui:true}),
   'benchmark':config(defaultRoutes.slice(0,1),[response(item('Fixture 33','720p',{year:'2020'}),100)])
 };
 function seriesPage(u){
@@ -58,6 +63,7 @@ function seriesPage(u){
 async function run(browser,name,cfg,iteration=0){
   const page=await browser.newPage({serviceWorkers:'block'});page.setDefaultTimeout(8500);
   const calls=[],errors=[],checks=[],routeErrors=[]; let start=0, first=null, playback=null;
+  let releaseRoute;const routeGate=new Promise(r=>{releaseRoute=r;});
   const cdp=name==='benchmark'?await page.context().newCDPSession(page):null;
   if(cdp)await cdp.send('Performance.enable');
   const heap=async()=>{if(!cdp)return null;const m=(await cdp.send('Performance.getMetrics')).metrics;return Object.fromEntries(m.filter(x=>['JSHeapUsedSize','JSHeapTotalSize'].includes(x.name)).map(x=>[x.name,x.value]));};
@@ -88,6 +94,7 @@ async function run(browser,name,cfg,iteration=0){
       else if(cfg.series)spec=seriesPage(u);
       else if(cfg.byId)spec=response(item('Card '+entry.id,'720p'),entry.id==='33'?950:40);
       else spec=cfg.lists[i]||{status:404};
+      if(cfg.hold&&entry.type==='route'&&u.pathname==='/list')await routeGate;
       await wait(spec.delay||0);entry.responseT=now();entry.status=spec.status||200;
       if(!page.isClosed())await r.fulfill({...spec,delay:undefined,headers});
     }catch(e){if(!page.isClosed()&&!/Target closed|intercept|already handled|cancelled/i.test(e.message))routeErrors.push(e.message);}
@@ -134,9 +141,56 @@ async function run(browser,name,cfg,iteration=0){
     await page.goto('https://lampa.test/');await page.waitForFunction(()=>window.appready);await wait(1200);
     await page.evaluate(h=>{Lampa.Storage.set('flick_custom_server',h.map(x=>'https://'+x).join(', '));const F=Lampa.Filter;Lampa.Filter=function(obj){window.testFilter=new F(obj);return window.testFilter;};},cfg.directory?[]:hosts.slice(0,cfg.routes.length));
     if(cfg.external)await page.evaluate(()=>{window.externalCalls=0;for(const id of ['online_mod','cinema'])Lampa.Manifest.plugins={type:'video',name:id,component:id,onContextLauch:()=>{window.externalCalls++;}};});
+    if(cfg.ui)await page.evaluate(()=>{
+      const stats=window.uiAudit={filters:0,destroyed:0,requests:0,openRequests:0,playerListeners:0,timers:0};
+      const F=Lampa.Filter;Lampa.Filter=function(obj){
+        const f=new F(obj),destroy=f.destroy;stats.filters++;
+        f.destroy=function(){stats.destroyed++;return destroy.apply(f,arguments);};return f;
+      };
+      const R=Lampa.Reguest;Lampa.Reguest=function(){
+        const r=new R(),clear=r.clear,native=r.native;let owned=false;
+        r.native=function(){if(!owned){owned=true;stats.requests++;stats.openRequests++;}return native.apply(r,arguments);};
+        r.clear=function(){if(owned){owned=false;stats.openRequests--;}return clear.apply(r,arguments);};return r;
+      };
+      for(const listener of [Lampa.Player.listener,Lampa.PlayerVideo.listener]){
+        const follow=listener.follow,remove=listener.remove,owned=new Set();
+        listener.follow=function(event,fn){if(new Error().stack.split('\n')[2]?.includes('/plugin.js')){owned.add(fn);stats.playerListeners++;}return follow.apply(listener,arguments);};
+        listener.remove=function(event,fn){if(owned.delete(fn))stats.playerListeners--;return remove.apply(listener,arguments);};
+      }
+      const set=window.setTimeout,clear=window.clearTimeout,ids=new Set();
+      window.setTimeout=function(fn,ms,...args){
+        if(!new Error().stack.split('\n')[2]?.includes('/plugin.js'))return set(fn,ms,...args);
+        let id=set(function(){if(ids.delete(id))stats.timers--;fn.apply(this,arguments);},ms,...args);
+        ids.add(id);stats.timers++;return id;
+      };
+      window.clearTimeout=function(id){if(ids.delete(id))stats.timers--;return clear(id);};
+    });
     await page.addScriptTag({url:'/plugin.js'});
     start=performance.now();assert.equal(await open(card(33,cfg.serial)),1);
-    if(name==='switch-card'){
+    if(name==='ui-during-response'||name==='ui-exit-resources'){
+      await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='a'));
+      const before=await page.evaluate(()=>{const root=Lampa.Activity.active().activity.render();const button=root.find('.filter--sort');Navigator.focus(button[0]);button.trigger('hover:enter');
+        return {opened:Lampa.Select.opened(),controller:Lampa.Controller.enabled().name,button:button.hasClass('selector')&&!button.hasClass('hide'),rows:Lampa.Select.render().find('.selectbox-item__title').toArray().map(x=>x.textContent)};});
+      check('source-during-loading',before.opened&&before.controller==='select'&&before.button,before);
+      if(name==='ui-during-response'){
+        await page.evaluate(()=>{window.menuNode=Lampa.Select.render().find('.selectbox-item.selector')[0];Navigator.focus(window.menuNode);});
+        releaseRoute();await itemReady();
+        const during=await page.evaluate(()=>({open:Lampa.Select.opened(),controller:Lampa.Controller.enabled().name,sameNode:Lampa.Select.render().find('.selectbox-item.selector')[0]===window.menuNode,focus:Navigator.getFocusedElement()===window.menuNode,playing:Lampa.Player.opened()}));
+        check('response-preserves-menu-and-focus',during.open&&during.controller==='select'&&during.sameNode&&during.focus&&!during.playing,during);
+        await page.evaluate(()=>Lampa.Controller.trigger('back'));
+        const after=await page.evaluate(()=>({open:Lampa.Select.opened(),controller:Lampa.Controller.enabled().name,sourceFocus:Navigator.getFocusedElement()===Lampa.Activity.active().activity.render().find('.filter--sort')[0]}));
+        check('response-return-focus',!after.open&&after.controller==='content'&&after.sourceFocus,after);
+      }else{
+        await page.evaluate(()=>Lampa.Controller.trigger('back'));
+        await page.evaluate(()=>Lampa.Activity.backward());
+        await page.waitForFunction(()=>uiAudit.destroyed===1);
+        releaseRoute();await wait(300);
+        const ended=await page.evaluate(()=>({stats:{...uiAudit},component:Lampa.Activity.active().component,items:$('.flick-item').length,open:Lampa.Select.opened(),playing:Lampa.Player.opened()}));
+        check('exit-cleans-owned-resources',ended.stats.filters===1&&ended.stats.destroyed===1&&ended.stats.requests>0&&ended.stats.openRequests===0&&ended.stats.playerListeners===0&&ended.stats.timers===0&&!ended.open&&!ended.playing&&ended.items===0&&ended.component!=='flick',ended);
+        await open(card(34));await itemReady();
+        const reopened=await capture();check('reopen-after-cancel',reopened.card===34&&reopened.items.length===1,reopened);
+      }
+    }else if(name==='switch-card'){
       await wait(150);await page.evaluate(()=>Lampa.Activity.backward());await open(card(34));
       await itemReady();await wait(1100);const s=await capture();
       check('late-response-isolation',s.card===34&&s.items.length===1&&s.items[0].title==='Card 34',s);
@@ -181,6 +235,46 @@ async function run(browser,name,cfg,iteration=0){
         check('not-misclassified-as-empty',initial.sources.find(x=>x.id==='a')?.subtitle!==undefined&&!/нет|недоступ/i.test(initial.sources.find(x=>x.id==='a').subtitle||''),initial.sources);
       }else if(name==='empty'||name==='all-offline'){
         check('empty-screen',!!initial.empty&&initial.items.length===0,initial);
+      }else if(name==='ui-stress'){
+        await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='b'));
+        const stress=await page.evaluate(async()=>{
+          const root=Lampa.Activity.active().activity.render(),button=root.find('.filter--sort'),node=root.find('.flick-item')[0];
+          Navigator.focus(node);let success=0,failures=[];
+          for(let i=0;i<100;i++){
+            button.trigger('hover:enter');const menu=Lampa.Select.render().find('.selectbox-item.selector')[0];
+            button.trigger('hover:enter');
+            const valid=Lampa.Select.opened()&&Lampa.Controller.enabled().name==='select'&&menu===Lampa.Select.render().find('.selectbox-item.selector')[0];
+            Lampa.Controller.trigger('back');
+            const returned=!Lampa.Select.opened()&&Lampa.Controller.enabled().name==='content'&&Navigator.getFocusedElement()===node;
+            if(valid&&returned)success++;else failures.push({i,valid,returned});
+            await new Promise(r=>setTimeout(r,0));
+          }
+          return {success,failures,stats:{...uiAudit}};
+        });
+        check('100-open-close-with-focus',stress.success===100,stress);
+        const before=calls.length;await openSources();check('reselect-A',await choose('A'),await capture());await wait(300);
+        check('same-source-no-new-operation',calls.slice(before).filter(x=>x.type==='route').length===0, calls.slice(before));
+        await page.evaluate(()=>Lampa.Activity.backward());await page.waitForFunction(()=>uiAudit.destroyed===1);
+        const end=await page.evaluate(()=>({...uiAudit,open:Lampa.Select.opened()}));
+        check('stress-no-owned-resource-leak',end.filters===1&&end.destroyed===1&&end.requests>0&&end.openRequests===0&&end.playerListeners===0&&end.timers===0&&!end.open,end);
+      }else if(name==='ui-rapid-switch'){
+        await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='c'));
+        const offset=calls.length;
+        await openSources();check('choose-B',await choose('B'),await capture());
+        await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='b'&&x.selected));
+        await openSources();check('choose-C',await choose('C'),await capture());
+        await openSources();check('choose-C-again',await choose('C'),await capture());
+        await itemReady();await wait(950);
+        const state=await capture(),recent=calls.slice(offset).filter(x=>x.type==='route');
+        check('latest-manual-selection-wins',state.items.length===1&&state.items[0].title==='C result'&&state.sources.find(x=>x.selected)?.id==='c'&&state.controller==='content',state);
+        check('no-duplicate-manual-request',recent.filter(x=>x.host==='c.test').length===1&&recent.filter(x=>x.host==='b.test').length<=1,recent);
+        check('no-unrequested-playback',!calls.some(x=>x.type==='media'),calls);
+      }else if(name==='ui-playback-return'){
+        await page.evaluate(()=>{const item=Lampa.Activity.active().activity.render().find('.flick-item')[0];window.returnItem=item;Navigator.focus(item);});
+        const ok=await play();check('advancing-video',ok,playback);
+        if(ok)await page.evaluate(()=>Lampa.Player.close());
+        const returned=await page.evaluate(()=>({active:Lampa.Activity.active().component,controller:Lampa.Controller.enabled().name,focus:Navigator.getFocusedElement()===window.returnItem,attached:document.contains(window.returnItem),playing:Lampa.Player.opened()}));
+        check('player-return-focus-and-state',returned.active==='flick'&&returned.controller==='content'&&returned.focus&&returned.attached&&!returned.playing,returned);
       }else if(name==='source-ui'){
         await wait(350);
         for(let i=0;i<3;i++){await openSources();await wait(100);const s=await capture();check('open-'+i,s.menu.includes('A')&&s.menu.includes('B'),s);await page.evaluate(()=>Lampa.Select.close());await wait(100);const closed=await capture();check('back-'+i,closed.controller==='content',closed);}
@@ -218,7 +312,7 @@ async function run(browser,name,cfg,iteration=0){
         // Real nested Select filter contract. Select by subtitles/labels discovered from current Filter data.
         const filter=async type=>page.evaluate(type=>{
           const f=window.testFilter;const arr=f.get('filter');const row=arr.find(x=>x.stype===type);if(!row)return null;
-          f.show('Filter','filter');return {title:row.title,items:row.items.map(x=>x.title)};
+          Lampa.Activity.active().activity.render().find('.filter--filter').trigger('hover:enter');return {title:row.title,items:row.items.map(x=>x.title)};
         },type);
         const selectFilter=async(type,label)=>{const f=await filter(type);if(!f)return false;await wait(100);if(!await choose(f.title))return false;await wait(100);return choose(label);};
         check('choose-season2',await selectFilter('season','Season 2'),await capture());await wait(400);
@@ -231,6 +325,7 @@ async function run(browser,name,cfg,iteration=0){
     outcome.final=await capture();
   }catch(e){outcome.harnessError=e.stack||e.message;try{outcome.final=await capture();}catch{}}
   finally{
+    releaseRoute();
     outcome={name,iteration,...outcome,firstMs:first,playback,checks,calls,errors,routeErrors};
     // Save cold playback before overwriting for warm: check detail retains cold playback.
     console.log('REGRESSION '+JSON.stringify(outcome));await page.close();

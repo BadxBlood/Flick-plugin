@@ -36,7 +36,7 @@ async function main(){
       check('conditional','WebSocket (RCH)',function(){return typeof WebSocket==='function';});
       check('conditional','XMLHttpRequest (platform transport)',function(){return typeof XMLHttpRequest==='function';});
       check('conditional','MediaSource (streaming capability)',function(){return typeof MediaSource==='function';});
-      var apis={Activity:['push','active','backward','replace'],Controller:['add','toggle','enable','collectionFocus','collectionSet'],Select:['show','close'],Player:['play','playlist','playdata','opened','close'],Storage:['get','set','field','cache'],Listener:['follow'],Component:['add','get'],Platform:['is'],Utils:['uid','hash','addUrlComponent'],Lang:['translate'],Template:['get','add']};
+      var apis={Activity:['push','active','backward','replace'],Controller:['add','toggle','enable','enabled','collectionFocus','collectionSet'],Select:['show','close','opened'],Player:['play','playlist','playdata','opened','close'],Storage:['get','set','field','cache'],Listener:['follow'],Component:['add','get'],Platform:['is'],Utils:['uid','hash','addUrlComponent'],Lang:['translate'],Template:['get','add']};
       Object.keys(apis).forEach(function(k){check('required','Lampa.'+k,function(){return apis[k].every(function(n){return typeof Lampa[k][n]==='function';});});});
       ['Reguest','Filter','Explorer','Scroll'].forEach(function(k){check('required','Lampa.'+k,function(){return typeof Lampa[k]==='function';});});
       check('required','Lampa.PlayerVideo.listener',function(){return typeof Lampa.PlayerVideo.listener.follow==='function'&&typeof Lampa.PlayerVideo.listener.remove==='function';});

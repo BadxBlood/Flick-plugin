@@ -24,7 +24,7 @@
         season: filter_find.season.map(function (s) { return s.text; }),
         voice:  filter_find.voice.map(function (b) { return b.text; })
       }, this.getChoice());
-      Lampa.Controller.enable('content');
+      refreshContent();
     };
 
     // --- Choice ---

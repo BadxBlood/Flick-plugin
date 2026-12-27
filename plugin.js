@@ -413,7 +413,9 @@
     var self = this, pool = catalog(), sources = pool.groups;
     var current, balanser, filter_sources = [];
     var discovery = new Scope(), search, playback, pending = 0, destroyed = false;
+    var discoveredHosts = Object.create(null);
     var tried = Object.create(null), activeScope, last, initialized, images = [];
+    var menuFrame = null, resolutionRequest = null, manualIntent = false;
     var filter_find = { season: [], voice: [] };
     var filter_translate = {
       season: Lampa.Lang.translate('torrent_serial_season'),
@@ -450,7 +452,7 @@
           discover(WTCH);
         }
         requestedName = title;
-        begin({}, id);
+        selectSource(id, true);
       }
       var choices = [];
       if (hasSecure) choices.push({ title: 'z01.online (HTTPS)', subtitle: tr('manual'), secure: true, selected: true });
@@ -459,16 +461,9 @@
         choices.push({ title: tr('connect'), subtitle: 'wtch.ch (HTTP) · ' + tr('wtch_info'), enable: true });
       }
       if (hasSecure) choices.push({ title: Lampa.Lang.translate('cancel') });
-      Lampa.Select.show({
-        title: title,
-        items: choices,
-        onSelect: function (item) {
-          Lampa.Select.close();
-          if (item.secure) begin({}, id);
-          else if (item.enable) enable();
-          else self.start();
-        },
-        onBack: function () { self.start(); }
+      showOwnedMenu(title, choices, function (item) {
+        if (item.secure) selectSource(id);
+        else if (item.enable) enable();
       });
     }
 
@@ -496,7 +491,8 @@
     var marked;
 
     function active() {
-      return !destroyed && Lampa.Activity.active().activity === self.activity;
+      var activity = Lampa.Activity.active();
+      return !destroyed && activity && activity.activity === self.activity;
     }
 
     function updateSources() {
@@ -508,6 +504,7 @@
       }).concat(connectionOffers()));
       var name = sources[balanser] ? sources[balanser].name : requestedName;
       filter.chosen('sort', name ? [name] : []);
+      keepSourceButton();
     }
 
     // The short events query lists providers. Only a separate title lookup may
@@ -530,6 +527,8 @@
     }
 
     function discover(server) {
+      if (discoveredHosts[server] || discovery.closed) return;
+      discoveredHosts[server] = true;
       var until, polls = 0;
       pending++;
       if (server === WTCH) wtchPending = true;
@@ -553,8 +552,9 @@
             pool.add(server, rows);
             updateSources();
             if (key && !data.ready && ++polls < 9 && Date.now() < until) {
-              var timer = setTimeout(function () { ask(key); }, 850);
-              discovery.keep(function () { clearTimeout(timer); });
+              var timer = setTimeout(function () { discovery.release(cancelPoll); ask(key); }, 850);
+              function cancelPoll() { clearTimeout(timer); }
+              discovery.keep(cancelPoll);
               pump();
             } else done();
           }, done);
@@ -655,7 +655,7 @@
       balanser = current.id;
       filter_find = { season: job.seasons, voice: job.voices };
       self.replaceChoice({ season: job.season, voice: job.voice, voice_name: job.voiceName });
-      last = false;
+      last = headerFocus();
       self.clearImages();
       autoItem = job.target || null;
       previousList = true;
@@ -702,7 +702,7 @@
         scroll.body().find('.flick-loading').remove();
         scroll.body().prepend($('<div class="flick-recovery"></div>').text(tr('no_spare')));
         updateSources();
-        if (active()) Lampa.Controller.enable('content');
+        refreshContent();
       } else if (run.similar && !run.wanted.play) {
         current = run.similar.route;
         balanser = current.id;
@@ -717,12 +717,12 @@
         empty.find('.flick-empty__buttons').append(retry);
         if (filter_sources.length || connectionOffers().length) {
           $('<div class="flick-empty__btn selector"></div>').text(tr('change_source'))
-            .on('hover:enter', function () { filter.show(tr('source'), 'sort'); }).appendTo(empty.find('.flick-empty__buttons'));
+            .on('hover:enter', function () { showSources(); }).appendTo(empty.find('.flick-empty__buttons'));
         }
         scroll.clear();
         scroll.append(empty);
         updateSources();
-        if (active()) Lampa.Controller.enable('content');
+        refreshContent();
       }
     }
 
@@ -783,7 +783,7 @@
     function begin(wanted, only, direct) {
       stopSearch();
       if (activeScope) activeScope.close();
-      if (playback) playback.close();
+      cancelResolution();
       playToken++;
       autoItem = null;
       if (!wanted.play) { tried = Object.create(null); badMedia = Object.create(null); }
@@ -801,6 +801,7 @@
         }
         self.reset();
         updateSources();
+        refreshContent();
       }
       search = { wanted: wanted, jobs: [], prefer: only || balanser || preferred, only: only };
       search.timer = setTimeout(exhausted, 24000);
@@ -831,14 +832,17 @@
           }), true);
         }
         hosts.forEach(adapter.discovery);
-        begin({});
+        if (manualIntent) { updateSources(); pump(); }
+        else begin({});
       }
       var tmdb = Lampa.Api.sources.tmdb;
       if (imdb || object.movie.source !== 'tmdb' || !object.movie.id || !tmdb || !tmdb.external_imdb_id) return start();
-      var timer = setTimeout(start, 1100);
-      discovery.keep(function () { clearTimeout(timer); });
+      function cancelMetadata() { clearTimeout(timer); }
+      var timer = setTimeout(function () { discovery.release(cancelMetadata); start(); }, 1100);
+      discovery.keep(cancelMetadata);
       tmdb.external_imdb_id({type: object.movie.name ? 'tv' : 'movie', id: object.movie.id}, function (id) {
-        clearTimeout(timer);
+        cancelMetadata();
+        discovery.release(cancelMetadata);
         start(id);
       });
     }
@@ -866,26 +870,33 @@
       });
     }
 
-    this.getFileUrl = function (file, callback) {
+    function cancelResolution() {
       if (playback) playback.close();
+      playback = null;
+      var request = resolutionRequest;
+      resolutionRequest = null;
+      if (request && request.loading) scroll.body().find('.flick-resolving').remove();
+    }
+
+    this.getFileUrl = function (file, callback) {
+      if (!active() || (resolutionRequest && resolutionRequest.file === file)) return;
+      cancelResolution();
       playback = new Scope();
       var token = ++playToken;
-      var loading = file.method !== 'play';
-      if (loading) Lampa.Loading.start(function () {
-        playToken++;
-        playback.close();
-        Lampa.Loading.stop();
-        if (active()) Lampa.Controller.toggle('content');
-      });
+      var state = { file: file, loading: file.method !== 'play' };
+      resolutionRequest = state;
+      // The global Loading controller can close somebody else's window and
+      // blocks source selection. A local non-selectable indicator is sufficient.
+      if (state.loading) scroll.body().prepend($('<div class="flick-recovery flick-resolving"></div>').text(Lampa.Lang.translate('loading')));
       function finish(result) {
-        if (destroyed || token !== playToken) return;
-        if (loading) Lampa.Loading.stop();
-        if (!active()) return;
+        if (destroyed || token !== playToken || resolutionRequest !== state) return;
+        resolutionRequest = null;
+        if (state.loading) scroll.body().find('.flick-resolving').remove();
+        if (!active() || Lampa.Select.opened()) return;
         callback(result, result && file.method !== 'play' ? result : {});
       }
       adapter.resolution(file).then(finish, function () { finish(false); });
     };
-
     function clarificationId() {
       return Lampa.Utils.hash(object.movie.number_of_seasons ? object.movie.original_name : object.movie.original_title);
     }
@@ -934,6 +945,99 @@
       Lampa.Storage.set('online_last_balanser', last_select);
     };
 
+    // --- Owned menu lifecycle ---
+    function keepSourceButton() {
+      filter.render().find('.filter--sort').removeClass('hide').addClass('selector');
+    }
+
+    function headerFocus() {
+      return last && filter.render()[0].contains(last) ? last : false;
+    }
+
+    function refreshContent() {
+      if (!active() || Lampa.Select.opened() || Lampa.Player.opened()) return;
+      if (Lampa.Controller.enabled().name === 'content') Lampa.Controller.enable('content');
+    }
+
+    function restoreContent() {
+      if (!active() || Lampa.Select.opened() || Lampa.Player.opened()) return;
+      Lampa.Controller.toggle('content');
+    }
+
+    function showOwnedMenu(title, rows, choose, onBack) {
+      if (!active() || Lampa.Select.opened() || Lampa.Player.opened()) return;
+      // Select mutates its rows (title, selected); never give it live Filter data.
+      var frame = {};
+      menuFrame = frame;
+      var snapshot = rows.map(function (row) {
+        var copy = {};
+        Object.keys(row).forEach(function (key) { copy[key] = row[key]; });
+        return copy;
+      });
+      Lampa.Select.show({
+        title: title, items: snapshot,
+        onBack: function () {
+          if (menuFrame !== frame) return;
+          menuFrame = null;
+          if (!active()) return;
+          if (onBack) onBack(); else restoreContent();
+        },
+        onSelect: function (row) {
+          if (menuFrame !== frame) return;
+          menuFrame = null;
+          if (!active()) return;
+          // Native Select.hide already ran; a second close would invoke stale onBack.
+          restoreContent();
+          choose(row);
+        }
+      });
+    }
+
+    function selectSource(id, force) {
+      if (!active() || (!sources[id] && !force)) return;
+      if (!force && ((search && search.only === id) || (!search && current && current.id === id && previousList))) return;
+      manualIntent = true;
+      var old = self.getChoice();
+      begin({ voice: old.voice_name }, id);
+    }
+
+    function showSources() {
+      var rows = filter.get('sort');
+      if (!rows.length) rows = [{ title: search || pending || resolving ? Lampa.Lang.translate('loading') : tr('no_results'), noenter: true }];
+      showOwnedMenu(tr('source'), rows, function (row) {
+        if (row.connectSource) return chooseRoute(row.connectSource);
+        if (!sources[row.source]) return;
+        if (manualOnly(row.source) && allowHttp && hosts.indexOf(WTCH) < 0 && WTCH_CHOICES[row.source]) return chooseRoute(row.source);
+        selectSource(row.source);
+      });
+    }
+
+    function showFilters() {
+      var route = current;
+      var rows = filter.get('filter');
+      if (!rows.length) return;
+      showOwnedMenu(Lampa.Lang.translate('title_filter'), rows, function (row) {
+        if (row.reset) {
+          clarificationDelete();
+          self.replaceChoice({ season: 0, voice: 0, voice_url: '', voice_name: '' });
+          Lampa.Activity.replace({ clarification: 0, similar: 0 });
+        } else if (row.items && route === current) {
+          var values = (filter_find[row.stype] || []).slice();
+          showOwnedMenu(row.title, row.items, function (sub) {
+            var chosen = values[sub.index];
+            if (!chosen || route !== current || filter_find[row.stype][sub.index] !== chosen) return;
+            var choice = self.getChoice();
+            if (choice[row.stype] === sub.index) return;
+            choice[row.stype] = sub.index;
+            if (row.stype === 'voice') choice.voice_name = chosen.text;
+            self.saveChoice(choice);
+            manualIntent = true;
+            begin({ voice: choice.voice_name }, balanser, chosen.url);
+          }, showFilters);
+        }
+      });
+    }
+
     // --- Initialize ---
     this.initialize = function () {
       var _this = this;
@@ -943,46 +1047,27 @@
         clarificationAdd(value);
         Lampa.Activity.replace({ search: value, clarification: true, similar: true });
       };
-      filter.onBack = function () { _this.start(); };
+      filter.onBack = function () { restoreContent(); };
       filter.render().find('.filter--search').appendTo(filter.render().find('.torrent-filter'));
 
-      filter.onSelect = function (type, a, b) {
-        if (type === 'filter') {
-          if (a.reset) {
-            clarificationDelete();
-            _this.replaceChoice({ season: 0, voice: 0, voice_url: '', voice_name: '' });
-            setTimeout(function () { Lampa.Select.close(); Lampa.Activity.replace({ clarification: 0, similar: 0 }); }, 10);
-
-          } else {
-            var chosen = filter_find[a.stype][b.index];
-            var choice = _this.getChoice();
-            choice[a.stype] = b.index;
-            if (a.stype === 'voice') choice.voice_name = chosen.text;
-            _this.saveChoice(choice);
-            setTimeout(Lampa.Select.close, 10);
-            begin({ voice: choice.voice_name }, balanser, chosen.url);
-          }
-        } else if (type === 'sort') {
-          Lampa.Select.close();
-          if (a.connectSource) return chooseRoute(a.connectSource);
-          if (!sources[a.source]) return updateSources();
-          if (manualOnly(a.source) && allowHttp && hosts.indexOf(WTCH) < 0 && WTCH_CHOICES[a.source]) {
-            updateSources();
-            return chooseRoute(a.source);
-          }
-          var old = _this.getChoice();
-          begin({ voice: old.voice_name }, a.source);
-        }
-      };
+      // Own only the handlers on our Filter instance's DOM. Native Filter.show
+      // automatically reopens parent menus; use native Select snapshots instead.
+      filter.render().find('.filter--sort').off('hover:enter').on('hover:enter', function () {
+        showSources();
+      });
+      filter.render().find('.filter--filter').off('hover:enter').on('hover:enter', function () {
+        showFilters();
+      });
 
       if (filter.addButtonBack) filter.addButtonBack();
+      filter.render().find('.selector').on('hover:focus', function (e) { last = e.target; });
       filter.render().find('.filter--sort span').text(Lampa.Lang.translate('flick_source'));
       scroll.body().addClass('torrent-list');
       files.appendFiles(scroll.render());
       files.appendHead(filter.render());
       scroll.minus(files.render().find('.explorer__files-head'));
       scroll.body().append(Lampa.Template.get('flick_loading', {}));
-      Lampa.Controller.enable('content');
+      keepSourceButton();
       this.loading(false);
 
       startDiscovery();
@@ -1028,7 +1113,7 @@
       stopSearch();
       playToken++;
       autoItem = null;
-      if (playback) playback.close();
+      cancelResolution();
     }
 
     function rememberSource(data) {
@@ -1169,9 +1254,10 @@
 
     this.loadSubtitles = function (link) {
       var safe = apiUrl(link, current.server);
-      if (safe && playback) request(playback, safe, 5000).then(function (body) {
+      var scope = playback, token = playToken;
+      if (safe && scope) request(scope, safe, 5000).then(function (body) {
         var subs = parseJson(body);
-        if (subs && !destroyed) Lampa.Player.subtitles(subs);
+        if (subs && active() && scope === playback && token === playToken && Lampa.Player.opened()) Lampa.Player.subtitles(subs);
       }, function () {});
     };
 
@@ -1201,7 +1287,7 @@
         season: filter_find.season.map(function (s) { return s.text; }),
         voice:  filter_find.voice.map(function (b) { return b.text; })
       }, this.getChoice());
-      Lampa.Controller.enable('content');
+      refreshContent();
     };
 
     // --- Choice ---
@@ -1232,7 +1318,7 @@
 
     // --- Reset ---
     this.reset = function () {
-      last = false;
+      last = headerFocus();
       this.clearImages();
       scroll.render().find('.empty').remove();
       scroll.clear();
@@ -1262,6 +1348,7 @@
       if (filter_items.voice  && filter_items.voice.length)  addFilter('voice',  Lampa.Lang.translate('torrent_parser_voice'));
       if (filter_items.season && filter_items.season.length) addFilter('season', Lampa.Lang.translate('torrent_serial_season'));
       filter.set('filter', select);
+      keepSourceButton();
       updateSources();
       this.selected(filter_items);
     };
@@ -1290,9 +1377,13 @@
           if (done) return;
           done = true;
           clearTimeout(timer);
+          if (scope) scope.release(cancel);
           callback(data && data.episodes || []);
         }
+        var scope = activeScope;
+        function cancel() { done = true; clearTimeout(timer); }
         var timer = setTimeout(finish, 1200);
+        if (scope) scope.keep(cancel);
         Lampa.Api.sources.tmdb.get('tv/' + tmdb_id + '/season/' + season, {}, finish, function () { finish(); });
       } else { callback([]); }
     };
@@ -1498,10 +1589,12 @@
           scroll.append(html);
         });
 
-        if (scroll_to_elem)      last = scroll_to_elem[0];
-        else if (scroll_to_mark) last = scroll_to_mark[0];
-        if (active()) Lampa.Controller.enable('content');
-        if (autoItem && active()) {
+        if (!headerFocus()) {
+          if (scroll_to_elem) last = scroll_to_elem[0];
+          else if (scroll_to_mark) last = scroll_to_mark[0];
+        }
+        refreshContent();
+        if (autoItem && active() && !Lampa.Select.opened()) {
           var index = items.indexOf(autoItem);
           autoItem = null;
           if (index >= 0) scroll.body().find('.flick-item').eq(index).trigger('hover:enter');
@@ -1565,9 +1658,9 @@
     // --- Lifecycle ---
     this.create  = function () { return this.render(); };
     this.render  = function () { return files.render(); };
-    this.back    = function () { Lampa.Activity.backward(); };
-    this.pause   = function () {};
-    this.stop    = function () {};
+    this.back    = function () { cancelResolution(); Lampa.Activity.backward(); };
+    this.pause   = function () { cancelResolution(); };
+    this.stop    = function () { cancelResolution(); };
 
     this.start = function () {
       if (Lampa.Activity.active().activity !== this.activity) return;
@@ -1576,28 +1669,32 @@
       Lampa.Controller.add('content', {
         toggle: function () {
           Lampa.Controller.collectionSet(scroll.render(), files.render());
-          Lampa.Controller.collectionFocus(last || false, scroll.render());
+          var node = last && files.render()[0].contains(last) ? last : false;
+          Lampa.Controller.collectionFocus(node, scroll.render());
         },
         up:    function () { Navigator.canmove('up') ? Navigator.move('up') : Lampa.Controller.toggle('head'); },
         down:  function () { Navigator.move('down'); },
-        right: function () { Navigator.canmove('right') ? Navigator.move('right') : filter.show(Lampa.Lang.translate('title_filter'), 'filter'); },
+        right: function () { Navigator.canmove('right') ? Navigator.move('right') : showFilters(); },
         left:  function () { Navigator.canmove('left') ? Navigator.move('left') : Lampa.Controller.toggle('menu'); },
         back:  this.back.bind(this)
       });
-      Lampa.Controller.toggle('content');
+      restoreContent();
     };
 
     this.destroy = function () {
 
+      if (destroyed) return;
       destroyed = true;
+      menuFrame = null;
       playToken++;
       stopSearch();
       discovery.close();
       if (activeScope) activeScope.close();
-      if (playback) playback.close();
+      cancelResolution();
       Lampa.Player.listener.remove('close', cancelRecovery);
       Lampa.PlayerVideo.listener.remove('canplay', onPlayable);
       this.clearImages();
+      filter.destroy();
       files.destroy();
       scroll.destroy();
     };

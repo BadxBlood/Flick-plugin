@@ -21,23 +21,30 @@
       });
     }
 
-    this.getFileUrl = function (file, callback) {
+    function cancelResolution() {
       if (playback) playback.close();
+      playback = null;
+      var request = resolutionRequest;
+      resolutionRequest = null;
+      if (request && request.loading) scroll.body().find('.flick-resolving').remove();
+    }
+
+    this.getFileUrl = function (file, callback) {
+      if (!active() || (resolutionRequest && resolutionRequest.file === file)) return;
+      cancelResolution();
       playback = new Scope();
       var token = ++playToken;
-      var loading = file.method !== 'play';
-      if (loading) Lampa.Loading.start(function () {
-        playToken++;
-        playback.close();
-        Lampa.Loading.stop();
-        if (active()) Lampa.Controller.toggle('content');
-      });
+      var state = { file: file, loading: file.method !== 'play' };
+      resolutionRequest = state;
+      // The global Loading controller can close somebody else's window and
+      // blocks source selection. A local non-selectable indicator is sufficient.
+      if (state.loading) scroll.body().prepend($('<div class="flick-recovery flick-resolving"></div>').text(Lampa.Lang.translate('loading')));
       function finish(result) {
-        if (destroyed || token !== playToken) return;
-        if (loading) Lampa.Loading.stop();
-        if (!active()) return;
+        if (destroyed || token !== playToken || resolutionRequest !== state) return;
+        resolutionRequest = null;
+        if (state.loading) scroll.body().find('.flick-resolving').remove();
+        if (!active() || Lampa.Select.opened()) return;
         callback(result, result && file.method !== 'play' ? result : {});
       }
       adapter.resolution(file).then(finish, function () { finish(false); });
     };
-

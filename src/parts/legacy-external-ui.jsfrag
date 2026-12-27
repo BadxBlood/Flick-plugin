@@ -10,7 +10,7 @@
           discover(WTCH);
         }
         requestedName = title;
-        begin({}, id);
+        selectSource(id, true);
       }
       var choices = [];
       if (hasSecure) choices.push({ title: 'z01.online (HTTPS)', subtitle: tr('manual'), secure: true, selected: true });
@@ -19,16 +19,9 @@
         choices.push({ title: tr('connect'), subtitle: 'wtch.ch (HTTP) · ' + tr('wtch_info'), enable: true });
       }
       if (hasSecure) choices.push({ title: Lampa.Lang.translate('cancel') });
-      Lampa.Select.show({
-        title: title,
-        items: choices,
-        onSelect: function (item) {
-          Lampa.Select.close();
-          if (item.secure) begin({}, id);
-          else if (item.enable) enable();
-          else self.start();
-        },
-        onBack: function () { self.start(); }
+      showOwnedMenu(title, choices, function (item) {
+        if (item.secure) selectSource(id);
+        else if (item.enable) enable();
       });
     }
 

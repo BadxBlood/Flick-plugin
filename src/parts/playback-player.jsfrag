@@ -38,7 +38,7 @@
       stopSearch();
       playToken++;
       autoItem = null;
-      if (playback) playback.close();
+      cancelResolution();
     }
 
     function rememberSource(data) {
@@ -179,9 +179,10 @@
 
     this.loadSubtitles = function (link) {
       var safe = apiUrl(link, current.server);
-      if (safe && playback) request(playback, safe, 5000).then(function (body) {
+      var scope = playback, token = playToken;
+      if (safe && scope) request(scope, safe, 5000).then(function (body) {
         var subs = parseJson(body);
-        if (subs && !destroyed) Lampa.Player.subtitles(subs);
+        if (subs && active() && scope === playback && token === playToken && Lampa.Player.opened()) Lampa.Player.subtitles(subs);
       }, function () {});
     };
 

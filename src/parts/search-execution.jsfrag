@@ -69,7 +69,7 @@
       balanser = current.id;
       filter_find = { season: job.seasons, voice: job.voices };
       self.replaceChoice({ season: job.season, voice: job.voice, voice_name: job.voiceName });
-      last = false;
+      last = headerFocus();
       self.clearImages();
       autoItem = job.target || null;
       previousList = true;
@@ -116,7 +116,7 @@
         scroll.body().find('.flick-loading').remove();
         scroll.body().prepend($('<div class="flick-recovery"></div>').text(tr('no_spare')));
         updateSources();
-        if (active()) Lampa.Controller.enable('content');
+        refreshContent();
       } else if (run.similar && !run.wanted.play) {
         current = run.similar.route;
         balanser = current.id;
@@ -131,12 +131,12 @@
         empty.find('.flick-empty__buttons').append(retry);
         if (filter_sources.length || connectionOffers().length) {
           $('<div class="flick-empty__btn selector"></div>').text(tr('change_source'))
-            .on('hover:enter', function () { filter.show(tr('source'), 'sort'); }).appendTo(empty.find('.flick-empty__buttons'));
+            .on('hover:enter', function () { showSources(); }).appendTo(empty.find('.flick-empty__buttons'));
         }
         scroll.clear();
         scroll.append(empty);
         updateSources();
-        if (active()) Lampa.Controller.enable('content');
+        refreshContent();
       }
     }
 
@@ -197,7 +197,7 @@
     function begin(wanted, only, direct) {
       stopSearch();
       if (activeScope) activeScope.close();
-      if (playback) playback.close();
+      cancelResolution();
       playToken++;
       autoItem = null;
       if (!wanted.play) { tried = Object.create(null); badMedia = Object.create(null); }
@@ -215,6 +215,7 @@
         }
         self.reset();
         updateSources();
+        refreshContent();
       }
       search = { wanted: wanted, jobs: [], prefer: only || balanser || preferred, only: only };
       search.timer = setTimeout(exhausted, 24000);
@@ -245,14 +246,17 @@
           }), true);
         }
         hosts.forEach(adapter.discovery);
-        begin({});
+        if (manualIntent) { updateSources(); pump(); }
+        else begin({});
       }
       var tmdb = Lampa.Api.sources.tmdb;
       if (imdb || object.movie.source !== 'tmdb' || !object.movie.id || !tmdb || !tmdb.external_imdb_id) return start();
-      var timer = setTimeout(start, 1100);
-      discovery.keep(function () { clearTimeout(timer); });
+      function cancelMetadata() { clearTimeout(timer); }
+      var timer = setTimeout(function () { discovery.release(cancelMetadata); start(); }, 1100);
+      discovery.keep(cancelMetadata);
       tmdb.external_imdb_id({type: object.movie.name ? 'tv' : 'movie', id: object.movie.id}, function (id) {
-        clearTimeout(timer);
+        cancelMetadata();
+        discovery.release(cancelMetadata);
         start(id);
       });
     }

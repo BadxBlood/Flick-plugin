@@ -1,3 +1,96 @@
+    // --- Owned menu lifecycle ---
+    function keepSourceButton() {
+      filter.render().find('.filter--sort').removeClass('hide').addClass('selector');
+    }
+
+    function headerFocus() {
+      return last && filter.render()[0].contains(last) ? last : false;
+    }
+
+    function refreshContent() {
+      if (!active() || Lampa.Select.opened() || Lampa.Player.opened()) return;
+      if (Lampa.Controller.enabled().name === 'content') Lampa.Controller.enable('content');
+    }
+
+    function restoreContent() {
+      if (!active() || Lampa.Select.opened() || Lampa.Player.opened()) return;
+      Lampa.Controller.toggle('content');
+    }
+
+    function showOwnedMenu(title, rows, choose, onBack) {
+      if (!active() || Lampa.Select.opened() || Lampa.Player.opened()) return;
+      // Select mutates its rows (title, selected); never give it live Filter data.
+      var frame = {};
+      menuFrame = frame;
+      var snapshot = rows.map(function (row) {
+        var copy = {};
+        Object.keys(row).forEach(function (key) { copy[key] = row[key]; });
+        return copy;
+      });
+      Lampa.Select.show({
+        title: title, items: snapshot,
+        onBack: function () {
+          if (menuFrame !== frame) return;
+          menuFrame = null;
+          if (!active()) return;
+          if (onBack) onBack(); else restoreContent();
+        },
+        onSelect: function (row) {
+          if (menuFrame !== frame) return;
+          menuFrame = null;
+          if (!active()) return;
+          // Native Select.hide already ran; a second close would invoke stale onBack.
+          restoreContent();
+          choose(row);
+        }
+      });
+    }
+
+    function selectSource(id, force) {
+      if (!active() || (!sources[id] && !force)) return;
+      if (!force && ((search && search.only === id) || (!search && current && current.id === id && previousList))) return;
+      manualIntent = true;
+      var old = self.getChoice();
+      begin({ voice: old.voice_name }, id);
+    }
+
+    function showSources() {
+      var rows = filter.get('sort');
+      if (!rows.length) rows = [{ title: search || pending || resolving ? Lampa.Lang.translate('loading') : tr('no_results'), noenter: true }];
+      showOwnedMenu(tr('source'), rows, function (row) {
+        if (row.connectSource) return chooseRoute(row.connectSource);
+        if (!sources[row.source]) return;
+        if (manualOnly(row.source) && allowHttp && hosts.indexOf(WTCH) < 0 && WTCH_CHOICES[row.source]) return chooseRoute(row.source);
+        selectSource(row.source);
+      });
+    }
+
+    function showFilters() {
+      var route = current;
+      var rows = filter.get('filter');
+      if (!rows.length) return;
+      showOwnedMenu(Lampa.Lang.translate('title_filter'), rows, function (row) {
+        if (row.reset) {
+          clarificationDelete();
+          self.replaceChoice({ season: 0, voice: 0, voice_url: '', voice_name: '' });
+          Lampa.Activity.replace({ clarification: 0, similar: 0 });
+        } else if (row.items && route === current) {
+          var values = (filter_find[row.stype] || []).slice();
+          showOwnedMenu(row.title, row.items, function (sub) {
+            var chosen = values[sub.index];
+            if (!chosen || route !== current || filter_find[row.stype][sub.index] !== chosen) return;
+            var choice = self.getChoice();
+            if (choice[row.stype] === sub.index) return;
+            choice[row.stype] = sub.index;
+            if (row.stype === 'voice') choice.voice_name = chosen.text;
+            self.saveChoice(choice);
+            manualIntent = true;
+            begin({ voice: choice.voice_name }, balanser, chosen.url);
+          }, showFilters);
+        }
+      });
+    }
+
     // --- Initialize ---
     this.initialize = function () {
       var _this = this;
@@ -7,46 +100,27 @@
         clarificationAdd(value);
         Lampa.Activity.replace({ search: value, clarification: true, similar: true });
       };
-      filter.onBack = function () { _this.start(); };
+      filter.onBack = function () { restoreContent(); };
       filter.render().find('.filter--search').appendTo(filter.render().find('.torrent-filter'));
 
-      filter.onSelect = function (type, a, b) {
-        if (type === 'filter') {
-          if (a.reset) {
-            clarificationDelete();
-            _this.replaceChoice({ season: 0, voice: 0, voice_url: '', voice_name: '' });
-            setTimeout(function () { Lampa.Select.close(); Lampa.Activity.replace({ clarification: 0, similar: 0 }); }, 10);
-
-          } else {
-            var chosen = filter_find[a.stype][b.index];
-            var choice = _this.getChoice();
-            choice[a.stype] = b.index;
-            if (a.stype === 'voice') choice.voice_name = chosen.text;
-            _this.saveChoice(choice);
-            setTimeout(Lampa.Select.close, 10);
-            begin({ voice: choice.voice_name }, balanser, chosen.url);
-          }
-        } else if (type === 'sort') {
-          Lampa.Select.close();
-          if (a.connectSource) return chooseRoute(a.connectSource);
-          if (!sources[a.source]) return updateSources();
-          if (manualOnly(a.source) && allowHttp && hosts.indexOf(WTCH) < 0 && WTCH_CHOICES[a.source]) {
-            updateSources();
-            return chooseRoute(a.source);
-          }
-          var old = _this.getChoice();
-          begin({ voice: old.voice_name }, a.source);
-        }
-      };
+      // Own only the handlers on our Filter instance's DOM. Native Filter.show
+      // automatically reopens parent menus; use native Select snapshots instead.
+      filter.render().find('.filter--sort').off('hover:enter').on('hover:enter', function () {
+        showSources();
+      });
+      filter.render().find('.filter--filter').off('hover:enter').on('hover:enter', function () {
+        showFilters();
+      });
 
       if (filter.addButtonBack) filter.addButtonBack();
+      filter.render().find('.selector').on('hover:focus', function (e) { last = e.target; });
       filter.render().find('.filter--sort span').text(Lampa.Lang.translate('flick_source'));
       scroll.body().addClass('torrent-list');
       files.appendFiles(scroll.render());
       files.appendHead(filter.render());
       scroll.minus(files.render().find('.explorer__files-head'));
       scroll.body().append(Lampa.Template.get('flick_loading', {}));
-      Lampa.Controller.enable('content');
+      keepSourceButton();
       this.loading(false);
 
       startDiscovery();
