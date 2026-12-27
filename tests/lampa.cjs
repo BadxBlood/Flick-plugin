@@ -277,14 +277,20 @@ async function suite() {
       assert.deepEqual(await page.evaluate(()=>testFilter.get('sort').filter(x=>!x.manual).map(x=>x.source).sort()),['cdnvideohub','rutubemovie']);
     },
     zhttp:async ctx=>{await play(ctx);assert.ok(ctx.calls.includes('http://z01.online/lite/cdnvideohub'));},
-    mod:async ({page})=>{
-      assert.equal(await page.evaluate(()=>testFilter.get('sort').filter(x=>(x.provider||x.source)==='cdnvideohub').length),1);
-      await select(page,'VideoHUB');
-      await select(page,'Поиск через Online MOD',false);
-      await page.waitForFunction(()=>Lampa.Activity.active().component==='online_mod');
-      assert.equal(await page.evaluate(()=>localStorage.online_mod_balanser),'cdnvideohub');
-      if(!process.env.MOD_FIXTURE) assert.deepEqual(await page.evaluate(()=>window.searches),['cdnvideohub']);
-      else assert.equal(await page.evaluate(()=>testFilter.get('sort').find(s=>s.selected).source),'cdnvideohub');
+    mod:async ctx=>{
+      const {page}=ctx;
+      const before=await page.evaluate(()=>({pref:localStorage.online_mod_balanser,
+        entries:testFilter.get('sort').map(x=>({source:x.source,title:x.title,launch:!!x.launch,mod:!!x.mod})),
+        active:Lampa.Activity.active().component}));
+      assert.equal(before.active,'flick');
+      assert.ok(before.entries.every(x=>!x.launch&&!x.mod));
+      assert.ok(!before.entries.some(x=>x.title==='Lumex'));
+      await select(page,'A');
+      await page.waitForSelector('.flick-item',{state:'attached'});
+      await play(ctx);
+      assert.equal(await page.evaluate(()=>localStorage.online_mod_balanser),before.pref);
+      assert.equal(await page.evaluate(()=>window.searches),undefined);
+      assert.equal(await page.evaluate(()=>Lampa.Activity.active().component),'flick');
     },
     manual:async ({page})=>{
       await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='b'));
@@ -313,13 +319,15 @@ async function suite() {
       await play(ctx);
       assert.ok(!ctx.calls.includes('/blocked.webm'));
     },
-    external:async ({page})=>{
-      assert.equal(await page.evaluate(()=>testFilter.get('sort').filter(x=>x.launch).length),3);
-      await page.evaluate(()=>{
-        $('.filter--sort').last().trigger('hover:enter');
-        $('.selectbox-item__title').filter(function(){return $(this).text()==='Открыть в online_mod';}).last().closest('.selectbox-item').trigger('hover:enter');
-      });
-      assert.equal(await page.evaluate(()=>window.openedCard),33);
+    external:async ctx=>{
+      const {page}=ctx;
+      assert.equal(await page.evaluate(()=>testFilter.get('sort').filter(x=>x.launch||x.mod).length),0);
+      await page.evaluate(()=>$('.filter--sort').last().trigger('hover:enter'));
+      assert.ok(!await page.evaluate(()=>$('.selectbox-item__title').toArray().some(x=>/Открыть в|Online MOD/i.test(x.textContent))));
+      await page.evaluate(()=>Lampa.Select.close());
+      await play(ctx);
+      assert.equal(await page.evaluate(()=>window.openedCard),undefined);
+      assert.equal(await page.evaluate(()=>Lampa.Activity.active().component),'flick');
     },
     hd:async ctx=>{
       assert.equal(await ctx.page.locator('.flick-item__quality').innerText(),'1080p');

@@ -25,7 +25,7 @@
     var kp = String(object.movie.kinopoisk_id || object.movie.kp_id || (object.movie.external_ids || {}).kinopoisk_id || '');
     var kpMatch = /^KP_(\d+)$/i.exec(object.movie.id);
     if (!/^[1-9]\d*$/.test(kp)) kp = kpMatch ? kpMatch[1] : '';
-    var resolving = false, wtchPending = false, serverIds = Object.create(null), requestedName = '', cancelMod;
+    var resolving = false, wtchPending = false, serverIds = Object.create(null), requestedName = '';
     var imdb = object.movie.imdb_id || (object.movie.external_ids || {}).imdb_id;
     var recovering = null, previousList, statusByRoute = Object.create(null);
     function tr(key) { return Lampa.Lang.translate('flick_' + key); }

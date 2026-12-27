@@ -28,15 +28,11 @@
           }
         } else if (type === 'sort') {
           Lampa.Select.close();
-          if (a.launch) {
-            if (recovering) { stopSearch(); finishRecovery(); }
+          if (a.connectSource) return chooseRoute(a.connectSource);
+          if (!sources[a.source]) return updateSources();
+          if (manualOnly(a.source) && allowHttp && hosts.indexOf(WTCH) < 0 && WTCH_CHOICES[a.source]) {
             updateSources();
-            try { a.launch(); } catch (e) { Lampa.Noty.show(tr('unavailable')); }
-            return;
-          }
-          if (manualOnly(a.source) && (a.mod || (allowHttp && hosts.indexOf(WTCH) < 0 && WTCH_CHOICES[a.source]))) {
-            updateSources();
-            return chooseRoute(a.source, a.mod);
+            return chooseRoute(a.source);
           }
           var old = _this.getChoice();
           begin({ voice: old.voice_name }, a.source);

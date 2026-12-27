@@ -19,11 +19,10 @@
     function updateSources() {
       var ids = Object.keys(sources);
       filter_sources = ids.filter(function (id) { return !manualOnly(id); }).concat(ids.filter(manualOnly));
-      var alternatives = Object.create(null), extra = extensions(alternatives);
       filter.set('sort', filter_sources.map(function (id) {
         return { title: sources[id].name, source: id, manual: manualOnly(id), subtitle: sourceStatus(id),
-          selected: id === balanser, mod: alternatives[id] };
-      }).concat(extra));
+          selected: id === balanser };
+      }).concat(connectionOffers()));
       var name = sources[balanser] ? sources[balanser].name : requestedName;
       filter.chosen('sort', name ? [name] : []);
     }

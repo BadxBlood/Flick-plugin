@@ -1,42 +1,4 @@
-    // Only the user can launch an already installed extension. Never load a third-party script here.
-    function movieCard() {
-      var card = Object.assign({}, object.movie);
-      if (imdb) card.imdb_id = imdb;
-      if (kp || serverIds[DEFAULT_SERVERS[0]]) card.kinopoisk_id = kp || serverIds[DEFAULT_SERVERS[0]];
-      return card;
-    }
-
-    // Only intercept the first search on the specific card we handed to Online MOD.
-    // Its own changeBalanser method applies the user's choice and remembers it.
-    function launchMod(plugin, key) {
-      if (cancelMod) cancelMod();
-      var card = movieCard();
-      function cleanup() {
-        clearTimeout(timer);
-        Lampa.Listener.remove('activity', onInit);
-        cancelMod = null;
-      }
-      function onInit(e) {
-        if (e.type !== 'init' || e.component !== 'online_mod' || e.object.movie !== card) return;
-        cleanup();
-        var mod = e.object.activity.component;
-        if (!mod || typeof mod.changeBalanser !== 'function' || typeof mod.search !== 'function') {
-          return Lampa.Noty.show(tr('unavailable'));
-        }
-        var original = mod.search;
-        mod.search = function () {
-          mod.search = original;
-          mod.changeBalanser(key);
-        };
-      }
-      cancelMod = cleanup;
-      var timer = setTimeout(cleanup, 30000);
-      Lampa.Listener.follow('activity', onInit);
-      try { plugin.onContextLauch(card); }
-      catch (err) { cleanup(); throw err; }
-    }
-
-    function chooseRoute(id, mod) {
+    function chooseRoute(id) {
       if (destroyed) return;
       var title = sources[id] ? sources[id].name : WTCH_CHOICES[id];
       var hasSecure = !!sources[id];
@@ -52,7 +14,6 @@
       }
       var choices = [];
       if (hasSecure) choices.push({ title: 'z01.online (HTTPS)', subtitle: tr('manual'), secure: true, selected: true });
-      if (mod) choices.push({ title: tr('via_mod'), mod: true });
       if (!hasSecure) choices.push({ title: Lampa.Lang.translate('cancel'), selected: true });
       if (allowHttp && WTCH_CHOICES[id] && hosts.indexOf(WTCH) < 0) {
         choices.push({ title: tr('connect'), subtitle: 'wtch.ch (HTTP) · ' + tr('wtch_info'), enable: true });
@@ -64,46 +25,19 @@
         onSelect: function (item) {
           Lampa.Select.close();
           if (item.secure) begin({}, id);
-          else if (item.mod) {
-            try { mod(); } catch (e) { Lampa.Noty.show(tr('unavailable')); }
-          } else if (item.enable) enable();
+          else if (item.enable) enable();
           else self.start();
         },
         onBack: function () { self.start(); }
       });
     }
 
-    function extensions(alternatives) {
-      var seen = Object.create(null), result = [];
-      (Lampa.Manifest.plugins || []).forEach(function (plugin) {
-        if (plugin.type !== 'video' || typeof plugin.onContextLauch !== 'function') return;
-        var id = String(plugin.component || plugin.name || '').toLowerCase();
-        if (!id || seen[id] || id === COMPONENT_ID || plugin.name === PLUGIN_NAME) return;
-        seen[id] = true;
-        if (!custom.trim() && id === 'online_mod' && plugin.version === '10.10.2026' &&
-            Lampa.Component.get && Lampa.Component.get(id)) {
-          Object.keys(MOD_CHOICES).forEach(function (key) {
-            var provider = identity({ balanser: key });
-            if (seen['mod:' + provider]) return;
-            seen['mod:' + provider] = true;
-            if (sources[provider]) {
-              if (alternatives) alternatives[provider] = function () { launchMod(plugin, key); };
-              return;
-            }
-            result.push({ title: MOD_CHOICES[key], provider: provider, subtitle: tr('via_mod'), noselect: true,
-              launch: function () { launchMod(plugin, key); } });
-          });
-        }
-        result.push({ title: tr('open_in') + ' ' + label(plugin.name || id), noselect: true,
-          launch: function () { plugin.onContextLauch(movieCard()); } });
+    // Optional connection offers are Flick-owned, not discovered content.
+    function connectionOffers() {
+      if (!allowHttp || hosts.indexOf(WTCH) >= 0) return [];
+      return Object.keys(WTCH_CHOICES).filter(function (id) {
+        return !sources[id];
+      }).map(function (id) {
+        return { title: WTCH_CHOICES[id], connectSource: id, subtitle: tr('connect_hint'), noselect: true };
       });
-      if (allowHttp && hosts.indexOf(WTCH) < 0) {
-        Object.keys(WTCH_CHOICES).reverse().forEach(function (id) {
-          if (sources[id] || seen['mod:' + id]) return;
-          result.unshift({ title: WTCH_CHOICES[id], provider: id, subtitle: tr('connect_hint'), noselect: true,
-            launch: function () { chooseRoute(id); } });
-        });
-      }
-      return result;
     }
-

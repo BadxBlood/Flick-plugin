@@ -29,7 +29,6 @@
       playToken++;
       stopSearch();
       discovery.close();
-      if (cancelMod) cancelMod();
       if (activeScope) activeScope.close();
       if (playback) playback.close();
       Lampa.Player.listener.remove('close', cancelRecovery);

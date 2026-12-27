@@ -129,7 +129,7 @@
         var retry = $('<div class="flick-empty__btn selector"></div>').text(Lampa.Lang.translate('flick_retry'));
         retry.on('hover:enter', function () { Lampa.Activity.replace(); });
         empty.find('.flick-empty__buttons').append(retry);
-        if (filter_sources.length || extensions().length) {
+        if (filter_sources.length || connectionOffers().length) {
           $('<div class="flick-empty__btn selector"></div>').text(tr('change_source'))
             .on('hover:enter', function () { filter.show(tr('source'), 'sort'); }).appendTo(empty.find('.flick-empty__buttons'));
         }

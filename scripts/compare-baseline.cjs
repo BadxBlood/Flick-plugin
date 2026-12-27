@@ -11,5 +11,9 @@ for(const run of runs){
   assert.deepEqual(run.routeErrors,[]);
 }
 const actual=runs.map(x=>({name:x.name,iteration:x.iteration,checks:x.checks.map(y=>({id:y.id,status:y.status}))})).sort((a,b)=>a.name.localeCompare(b.name)||a.iteration-b.iteration);
+// Stage 4: independence reverses one historical target failure; all other
+// identities/outcomes remain frozen until a separately documented policy change.
+for(const run of reference)if(run.name==='external-target')for(const check of run.checks)
+  if(check.id==='no-third-party-launch-entries')check.status='PASS';
 assert.deepEqual(actual,reference);
-console.log('BASELINE MATCH',actual.length,'executions',actual.flatMap(x=>x.checks).length,'assertions',actual.flatMap(x=>x.checks).filter(y=>y.status==='TARGET_FAIL').length,'known target failures');
+console.log('STAGE 4 BASELINE MATCH',actual.length,'executions',actual.flatMap(x=>x.checks).length,'assertions',actual.flatMap(x=>x.checks).filter(y=>y.status==='TARGET_FAIL').length,'known target failures');

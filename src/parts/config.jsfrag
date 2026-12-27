@@ -12,12 +12,3 @@
   var ZHTTP = 'http://z01.online';
   var WTCH_CHOICES = { cdnvideohub: 'VideoHUB', hdvb: 'HDVB', rutubemovie: 'Rutube', rezka: 'Rezka', vibix: 'Vibix' };
 
-  // Named shortcuts are tied to the verified Online MOD manifest and component API.
-  var MOD_CHOICES = {
-    cdnvideohub: 'VideoHUB', lumex: 'Lumex', rezka2: 'HDrezka', kinobase: 'Kinobase',
-    collaps: 'Collaps', cdnmovies: 'CDNMovies', filmix: 'Filmix', zetflix: 'Zetflix',
-    fancdn: 'FanCDN', fanserials: 'FanSerials', videoseed: 'VideoSeed', vibix: 'Vibix',
-    redheadsound: 'RedHeadSound', anilibria: 'AniLibria', anilibria2: 'AniLibria.top',
-    animelib: 'AnimeLib', kodik: 'Kodik', alloha: 'Alloha', kinopub: 'KinoPub'
-  };
-
