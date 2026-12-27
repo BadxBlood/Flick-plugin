@@ -34,6 +34,8 @@
       playToken++;
       stopSearch();
       discovery.close();
+      if (searchSummary && searchSummary.deferred) searchSummary.deferred.scope.close();
+      searchSummary = null;
       if (activeScope) activeScope.close();
       cancelResolution();
       Lampa.Player.listener.remove('close', cancelRecovery);

@@ -1,7 +1,7 @@
     function fallback(item) {
       if (!active() || search || !current) return;
       badMedia[item.url] = true;
-      statusByRoute[current.url] = 'failed';
+      statusByRoute[current.url] = 'playback_error';
       var voice = self.getChoice().voice_name || item.sourceVoice || '';
       if (pending || pool.routes.some(function (route) { return !route.manual && !tried[route.url]; })) Lampa.Noty.show(tr('next'));
       begin({ play: true, season: item.season, episode: item.episode, voice: voice });

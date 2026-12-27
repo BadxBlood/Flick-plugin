@@ -295,3 +295,20 @@ Commit 568737575f2a34b5099217627f426e61d1c4927a, job 160874456832, all steps SUC
 Samples cold first: 211,213,211,214,213; warm first: 131,118,121,120,117; cold advancing: 183,188,185,186,193; warm advancing: 174,170,183,185,172. Cold heap: 11508260,11541456,11441344,11458832,11587404; warm heap: 12389272,12421320,7624072,12339812,12467720. No p95, n=5; heap influenced by GC. Historical identical 27 executions exactly 53 discovery +56 route +22 media =131, as Stage 3. All 35 including new UI =67+71+24=162; not a traffic regression (additional test cases). Size +572 bytes (+0.58%) against Stage 3 overall, includes independence removal and lifecycle behavior. No speedup claim or long-duration memory leak guarantee.
 
 100/100 cycles PASS, 4 owned request objects created, 0 pending after, 2/0 Player listeners, 1/1 Filter create/destroy, 0 pending plugin timers. Exit held request 1 open, 2 timers, 2 listeners before; after 0/0/0 and activity no longer Flick; reopen PASS. B manual response 858ms vs C 432ms; C persisted after late B, B/C one each after offset; no media requests. Empty-catalog source button PASS; 2/2 activity count after duplicate card clicks. Independence present vs absent identical trace. Only browser fixtures, not a physical TV hang reproduction or real provider trial.
+
+## Stage 5 controlled scheduler comparison
+
+Reproduction: `BASELINE_FRAGMENT=/path/to/stage4/src/parts/search-execution.jsfrag node tests/search-scheduler.cjs`. Retrieve old fragment at immutable SHA 116ede7900d96c09c594ba6701fdc276bfd28c07. The production launch/pump/accept/stopSearch functions are run with fake monotonic time, stub enumeration/DOM commit; this is not browser/real HTTP performance. Fixture A720 30 ms, B1080 500 ms, C2160 750 ms after dispatch, 2 slots; all identities unknown, no contradictory records. Local result:
+
+| Metric | Stage 4 | Stage 5 |
+| --- | ---: | ---: |
+| Enumeration requests launched | 2 | 3 |
+| Routes incorporated before termination | 1 | 3 |
+| Distinct candidates incorporated | 1 | 3 |
+| Fixture recall (known 3) | 33.3% | 100% |
+| First display (virtual ms) | 30 | 30 |
+| Termination (virtual ms) | 30 | 780 |
+| Selected declared height | 720 | 2160 |
+| Peak simultaneous slots | 2 | 2 |
+
+B's late fake callback did not affect old search; C was never requested. New C starts at 30 ms as A releases its slot; B at 500 ms then C at 780 ms. No precision estimate for race (identity intentionally unverified); deterministic identity/season/voice tests separately reject explicit conflicts. Local policy 4 grouped tests, scheduler 6 scenarios (race, errors, advertised only, budget, cancellation, permutation). 8 domain contracts. No p50/p95 of virtual one-off runs; no live performance inference. The browser comparison must use identical intercepted fixtures and await CI. Real provider candidate recall, network time, first frame and decoded quality remain UNTESTED here.

@@ -15,6 +15,23 @@ const actual=runs.map(x=>({name:x.name,iteration:x.iteration,checks:x.checks.map
 // identities/outcomes remain frozen until a separately documented policy change.
 for(const run of reference)if(run.name==='external-target')for(const check of run.checks)
   if(check.id==='no-third-party-launch-entries')check.status='PASS';
+// Stage 5 policy: accumulate all routes; distinguish absence from invalid/timeout;
+// the provider label must be represented as a claim, not forced to equal the decoded fixture.
+const stage5={
+  'race-720-1080-2160':['best-known-quality','all-eligible-probed'],
+  'unknown-quality':['best-known-quality','all-eligible-probed'],
+  'wrong-title':['reject-explicit-wrong-title-year'],
+  'changed-format':['not-misclassified-as-empty'],
+  'one-error':['not-misclassified-as-empty'],
+  'directory-target':['applicable-directory-route-auto-probed'],
+  'empty-vs-timeout':['empty-distinct-from-timeout','unverified-empty-retained'],
+  'declared-vs-decoded':['quality-label-is-claim']
+};
+for(const run of reference)for(const check of run.checks){
+  if(check.id==='confirmed-empty-not-main') check.id='unverified-empty-retained';
+  if(check.id==='quality-label-matches-decoded-height') check.id='quality-label-is-claim';
+  if(stage5[run.name]?.includes(check.id))check.status='PASS';
+}
 const additions={
   'ui-empty-discovery':['button-before-discovery','duplicate-card-entry-prevented','empty-menu-does-not-block-search'],
   'ui-independent-absent':['no-third-party-launch-entries','own-playback-without-external-plugin'],
@@ -34,4 +51,4 @@ assert.deepEqual(present.final.items,absent.final.items);
 const trace=x=>x.calls.map(c=>[c.type,c.host||'',c.path]).sort();
 assert.deepEqual(trace(present),trace(absent));
 console.log('INDEPENDENCE MATCH catalogue, listing and fixture request trace');
-console.log('STAGE 4 BASELINE MATCH',actual.length,'executions',actual.flatMap(x=>x.checks).length,'assertions',actual.flatMap(x=>x.checks).filter(y=>y.status==='TARGET_FAIL').length,'known target failures');
+console.log('STAGE 5 BASELINE MATCH',actual.length,'executions',actual.flatMap(x=>x.checks).length,'assertions',actual.flatMap(x=>x.checks).filter(y=>y.status==='TARGET_FAIL').length,'known target failures');

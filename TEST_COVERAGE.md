@@ -92,3 +92,7 @@ Final Stage 3 CI [52028214861](https://github.com/BadxBlood/Flick-plugin/actions
 
 
 Stage 4 final [CI 52030171227](https://github.com/BadxBlood/Flick-plugin/actions/runs/52030171227): 32 old/replaced scenarios, 35 target executions, 86 assertions (76 PASS / 10 historical TARGET_FAIL), 25/25 Stage 4 checks, exact independence catalog/list/request trace, zero harness/page/route errors. Intermediate run 52029736881 failed only because capture read native destroyed Filter; active-only capture fixed, original assertions restored. No physical TV claims.
+
+## Stage 5 expectation changes
+
+The old first-success policy is superseded: race, unknown-quality and directory require all eligible routes and best known candidate. Legacy quality test now requires second route probe; HD waits for progressive result. Directory must auto-probe advertised same-origin routes but never enable plaintext server by itself. Timeout keeps unadvertised seeds manual. Replace impossible assertion that declared height equals decoded fixture height with a check that it is explicitly represented as a claim; local decoded playback remains required. Replace old blank-as-confirmed-absence criterion with invalid-response retained and partial search; no weakened timeout or playback check. The baseline gate preserves all other required Stage 4 identities/outcomes. Pure policy and virtual scheduler are additional—not substitutes for pinned Lampa/Chromium.

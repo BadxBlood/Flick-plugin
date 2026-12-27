@@ -217,12 +217,13 @@ async function suite() {
     directory:async ctx=>{
       const {page,calls}=ctx;
       await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='lordfilm'));
-      assert.deepEqual(await page.evaluate(()=>testFilter.get('sort').filter(x=>x.manual).map(x=>x.source).sort()),
-        ['cdnvideohub','hdvb','lordfilm','rutubemovie']);
-      assert.ok(!calls.some(x=>x.startsWith('wtch.ch')||x.endsWith('/cdnvideohub')));
+      assert.deepEqual(await page.evaluate(()=>testFilter.get('sort').filter(x=>x.manual).map(x=>x.source).sort()),[]);
+      await page.waitForFunction(()=>JSON.parse(document.querySelector('.filter--sort').getAttribute('data-flick-search')).state!=='pending');
+      assert.ok(!calls.some(x=>x.startsWith('wtch.ch')));
+      assert.ok(calls.includes('z01.online/lite/cdnvideohub'));
       await select(page,'VideoHUB');
       await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.selected&&x.source==='cdnvideohub'&&!x.manual));
-      assert.ok(calls.includes('z01.online/lite/cdnvideohub'));
+      await page.waitForSelector('.flick-item');
       await play(ctx);
     },
     timeout:async ({page,calls})=>{
@@ -330,13 +331,13 @@ async function suite() {
       assert.equal(await page.evaluate(()=>Lampa.Activity.active().component),'flick');
     },
     hd:async ctx=>{
-      assert.equal(await ctx.page.locator('.flick-item__quality').innerText(),'1080p');
+      await ctx.page.waitForFunction(()=>document.querySelector('.flick-item__quality')?.textContent==='1080p');
       await play(ctx);
       assert.ok(!ctx.calls.includes('/low.webm'));
     },
     metadata:play,
     wtch:async ctx=>{await play(ctx); assert.ok(ctx.calls.includes('wtch.ch/lite/vibix'));},
-    quality:async ctx=>{await play(ctx);assert.ok(ctx.calls.includes('/hi.webm')); assert.ok(!ctx.calls.includes('rc.bwa.ad/b'));},
+    quality:async ctx=>{await ctx.page.waitForFunction(()=>JSON.parse(document.querySelector('.filter--sort').getAttribute('data-flick-search')).state!=='pending'); assert.ok(ctx.calls.includes('rc.bwa.ad/b')); await play(ctx);assert.ok(ctx.calls.includes('/hi.webm'));},
     'tv-fail':async ({page,click})=>{
       await click();
       await page.waitForSelector('.flick-recovery',{state:'attached'});

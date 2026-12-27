@@ -38,6 +38,7 @@
 
   function injectCSS() {
     var css =
+      '.flick-item__quality[data-quality-evidence=declared]:before{content:"~";}' +
       '.flick-item{position:relative;border-radius:.3em;background:rgba(0,0,0,.3);display:flex}' +
       '.flick-item__body{padding:1.2em;line-height:1.3;flex-grow:1;position:relative}' +
       '@media(max-width:480px){.flick-item__body{padding:.8em 1.2em}}' +

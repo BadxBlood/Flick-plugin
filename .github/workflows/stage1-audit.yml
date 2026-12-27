@@ -1,4 +1,4 @@
-name: Flick UI stability audit
+name: Flick search regression audit
 
 on:
   push:
@@ -60,6 +60,8 @@ jobs:
           LAMPA_DIR: ${{ github.workspace }}/.audit-lampa
         run: |
           node tests/contracts.cjs
+          node tests/search-policy.cjs
+          node tests/search-scheduler.cjs
           node tests/feasibility.cjs
           node tests/runtime-capabilities.cjs
       - name: Run 32 scenarios including replacement independence tests
@@ -72,7 +74,7 @@ jobs:
           node -p "require('playwright/package.json').version"
           node tests/lampa.cjs
 
-      - name: Run frozen baseline and Stage 4 UI acceptance diagnostics
+      - name: Run frozen baseline and Stage 5 search and UI acceptance diagnostics
         if: always()
         env:
           LAMPA_DIR: ${{ github.workspace }}/.audit-lampa

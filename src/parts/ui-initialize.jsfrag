@@ -33,7 +33,7 @@
           if (menuFrame !== frame) return;
           menuFrame = null;
           if (!active()) return;
-          if (onBack) onBack(); else restoreContent();
+          if (onBack) onBack(); else { applyDeferred(); restoreContent(); }
         },
         onSelect: function (row) {
           if (menuFrame !== frame) return;
@@ -48,7 +48,14 @@
 
     function selectSource(id, force) {
       if (!active() || (!sources[id] && !force)) return;
-      if (!force && ((search && search.only === id) || (!search && current && current.id === id && previousList))) return;
+      if (!force && search && search.only === id) return;
+      if (!force && current && current.id === id && previousList) {
+        manualIntent = true;
+        stopSearch(null, 'manual');
+        if (searchSummary && searchSummary.deferred) { searchSummary.deferred.scope.close(); searchSummary.deferred = null; }
+        updateSources();
+        return;
+      }
       manualIntent = true;
       var old = self.getChoice();
       begin({ voice: old.voice_name }, id);

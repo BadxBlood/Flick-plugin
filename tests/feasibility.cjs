@@ -135,13 +135,13 @@ async function main(){
       assert.equal(data.id,'fixture-1');assert.equal(data.seasons[0].episodes[0].number,3);
       assert.equal(data.seasons[0].episodes[0].voices[0],'Studio');return {data,transport:'stubbed Lampa.Reguest'};
     });
-    await asyncCheck('error classification: HTTP 404, zero bytes and timeout collapse',async()=>{
+    await asyncCheck('error classification: HTTP failure, zero bytes and timeout stay distinct',async()=>{
       const observations=[];
       for(const [suffix,timeout] of [['/missing',1000],['/empty',1000],['/slow',15]]){
         let caught=false;try{await test.request(new test.Scope(),base+suffix,timeout);}catch(e){caught=true;observations.push(e===undefined?'undefined':String(e));}
         assert.equal(caught,true);
       }
-      assert.deepEqual(observations,['undefined','undefined','undefined']);
+      assert.deepEqual(observations,['Error: network_error','Error: invalid_response','Error: timeout']);
       return observations;
     });
     await asyncCheck('scope close rejects callback; underlying request completes',async()=>{

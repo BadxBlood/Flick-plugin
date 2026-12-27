@@ -74,29 +74,32 @@
   // Group by provider, keep independent mirrors. A URL may appear under several labels.
   function catalog() {
     var groups = Object.create(null), routes = [], seen = Object.create(null);
-    function add(server, rows, manual) {
+    function add(server, rows, manual, advertised) {
       rows.forEach(function (row) {
         if (!row || row.show === false || row.show === 0 || row.show === 'false') return;
         var id = identity(row), url = apiUrl(row.url, server);
         if (!url || !id) return;
         var known = seen[url];
         if (known) {
+          if (known.id === id && advertised) known.advertised = true;
           if (known.id === id && known.manual && !manual) {
             known.manual = false;
             known.rch = !!row.rch;
           }
           return;
         }
-        if (routes.length >= 60) return;
+        if (routes.length >= 60) { result.truncated = true; return; }
         if (!groups[id]) groups[id] = FlickModels.legacyProvider(FlickModels.Provider(id, label(row.name) || id));
         var host = FlickModels.Server(server, server);
         var route = FlickModels.legacyRoute(FlickModels.Route(url, id, host.id, url, row.rch, manual), host);
+        route.advertised = !!advertised || !manual;
         seen[url] = route;
         groups[id].routes.push(route);
         routes.push(route);
       });
     }
-    return { groups: groups, routes: routes, add: add };
+    var result = { groups: groups, routes: routes, add: add, truncated: false };
+    return result;
   }
 
   function qualityMap(map, server) {

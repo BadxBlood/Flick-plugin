@@ -13,24 +13,33 @@
     };
   }
 
+  function searchError(status) { var error = new Error(status); error.status = status; return error; }
   function request(scope, url, timeout) {
     return new Promise(function (resolve, reject) {
-      if (!url || scope.closed) return reject();
+      if (!url || scope.closed) return reject(searchError(scope.closed ? 'cancelled' : 'invalid_response'));
       var net = new Lampa.Reguest(), done = false;
-      function finish(data) {
+      function finish(data, status) {
         if (done) return;
         done = true;
         clearTimeout(timer);
         scope.release(cancel);
         net.clear();
-        if (data && !scope.closed) resolve(data);
-        else reject();
+        if (scope.closed) reject(searchError('cancelled'));
+        else if (status) reject(searchError(status));
+        else if (typeof data === 'string' && !data.trim()) reject(searchError('invalid_response'));
+        else if (data != null) resolve(data);
+        else reject(searchError('invalid_response'));
       }
-      function cancel() { finish(null); }
-      var timer = setTimeout(cancel, timeout);
+      function cancel() { finish(null, 'cancelled'); }
+      function failure(error, exception) {
+        var status = Number(error && error.status);
+        finish(null, exception === 'timeout' || status === 408 || status === 504 ? 'timeout' :
+          status === 401 || status === 403 ? 'access_denied' : 'network_error');
+      }
+      var timer = setTimeout(function () { finish(null, 'timeout'); }, timeout);
       scope.keep(cancel);
       net.timeout(timeout);
-      net['native'](url, finish, cancel, false, { dataType: 'text', timeout: timeout });
+      try { net['native'](url, function (data) { finish(data); }, failure, false, { dataType: 'text', timeout: timeout }); }
+      catch (error) { failure(error); }
     });
   }
-

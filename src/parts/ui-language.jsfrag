@@ -4,6 +4,20 @@
   function initLang() {
     Lampa.Lang.add({
 
+      flick_status_timeout: { ru: "Таймаут", en: "Timed out", uk: "Тайм-аут" },
+      flick_status_network_error: { ru: "Ошибка сети", en: "Network error", uk: "Помилка мережі" },
+      flick_status_access_denied: { ru: "Доступ запрещён", en: "Access denied", uk: "Доступ заборонено" },
+      flick_status_invalid_response: { ru: "Непроверенный ответ", en: "Unverified response", uk: "Неперевірена відповідь" },
+      flick_status_parse_error: { ru: "Ошибка формата", en: "Parse error", uk: "Помилка формату" },
+      flick_status_identity_mismatch: { ru: "Не совпадает контент", en: "Content mismatch", uk: "Невідповідний контент" },
+      flick_status_unsupported: { ru: "Формат не поддержан", en: "Unsupported", uk: "Не підтримується" },
+      flick_status_cancelled: { ru: "Проверка отменена", en: "Cancelled", uk: "Скасовано" },
+      flick_status_playback_error: { ru: "Ошибка воспроизведения", en: "Playback error", uk: "Помилка відтворення" },
+      flick_status_not_found: { ru: "Контент отсутствует", en: "Not found", uk: "Контент відсутній" },
+      flick_quality_claim: { ru: "Заявленное качество", en: "Declared quality", uk: "Заявлена якість" },
+      flick_search_pending: { ru: "Поиск", en: "Searching", uk: "Пошук" },
+      flick_search_partial: { ru: "Частичный поиск", en: "Partial search", uk: "Частковий пошук" },
+      flick_search_complete: { ru: "Поиск завершён", en: "Search complete", uk: "Пошук завершено" },
       flick_history: { ru: 'Последний просмотр', en: 'Last watched', uk: 'Останній перегляд' },
       flick_unavailable: { ru: 'Нет доступного видео', en: 'No video available', uk: 'Немає доступного відео' },
       flick_blocked: { ru: 'Видео заблокировано правообладателем', en: 'Blocked by the rights holder', uk: 'Заблоковано правовласником' },

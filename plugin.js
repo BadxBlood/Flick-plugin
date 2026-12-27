@@ -199,29 +199,32 @@
   // Group by provider, keep independent mirrors. A URL may appear under several labels.
   function catalog() {
     var groups = Object.create(null), routes = [], seen = Object.create(null);
-    function add(server, rows, manual) {
+    function add(server, rows, manual, advertised) {
       rows.forEach(function (row) {
         if (!row || row.show === false || row.show === 0 || row.show === 'false') return;
         var id = identity(row), url = apiUrl(row.url, server);
         if (!url || !id) return;
         var known = seen[url];
         if (known) {
+          if (known.id === id && advertised) known.advertised = true;
           if (known.id === id && known.manual && !manual) {
             known.manual = false;
             known.rch = !!row.rch;
           }
           return;
         }
-        if (routes.length >= 60) return;
+        if (routes.length >= 60) { result.truncated = true; return; }
         if (!groups[id]) groups[id] = FlickModels.legacyProvider(FlickModels.Provider(id, label(row.name) || id));
         var host = FlickModels.Server(server, server);
         var route = FlickModels.legacyRoute(FlickModels.Route(url, id, host.id, url, row.rch, manual), host);
+        route.advertised = !!advertised || !manual;
         seen[url] = route;
         groups[id].routes.push(route);
         routes.push(route);
       });
     }
-    return { groups: groups, routes: routes, add: add };
+    var result = { groups: groups, routes: routes, add: add, truncated: false };
+    return result;
   }
 
   function qualityMap(map, server) {
@@ -256,27 +259,36 @@
     };
   }
 
+  function searchError(status) { var error = new Error(status); error.status = status; return error; }
   function request(scope, url, timeout) {
     return new Promise(function (resolve, reject) {
-      if (!url || scope.closed) return reject();
+      if (!url || scope.closed) return reject(searchError(scope.closed ? 'cancelled' : 'invalid_response'));
       var net = new Lampa.Reguest(), done = false;
-      function finish(data) {
+      function finish(data, status) {
         if (done) return;
         done = true;
         clearTimeout(timer);
         scope.release(cancel);
         net.clear();
-        if (data && !scope.closed) resolve(data);
-        else reject();
+        if (scope.closed) reject(searchError('cancelled'));
+        else if (status) reject(searchError(status));
+        else if (typeof data === 'string' && !data.trim()) reject(searchError('invalid_response'));
+        else if (data != null) resolve(data);
+        else reject(searchError('invalid_response'));
       }
-      function cancel() { finish(null); }
-      var timer = setTimeout(cancel, timeout);
+      function cancel() { finish(null, 'cancelled'); }
+      function failure(error, exception) {
+        var status = Number(error && error.status);
+        finish(null, exception === 'timeout' || status === 408 || status === 504 ? 'timeout' :
+          status === 401 || status === 403 ? 'access_denied' : 'network_error');
+      }
+      var timer = setTimeout(function () { finish(null, 'timeout'); }, timeout);
       scope.keep(cancel);
       net.timeout(timeout);
-      net['native'](url, finish, cancel, false, { dataType: 'text', timeout: timeout });
+      try { net['native'](url, function (data) { finish(data); }, failure, false, { dataType: 'text', timeout: timeout }); }
+      catch (error) { failure(error); }
     });
   }
-
   function clientType() {
     return Lampa.Platform.is('android') ? 'apk' : Lampa.Platform.is('tizen') ? 'cors' : 'web';
   }
@@ -285,7 +297,7 @@
   function register(scope, route, address) {
     return new Promise(function (resolve, reject) {
       var base = route.server.replace(/^https:/, 'wss:');
-      if (plainServer(route.server) || scope.closed || !address || address !== base + '/nws') return reject();
+      if (plainServer(route.server) || scope.closed || !address || address !== base + '/nws') return reject(searchError('unsupported'));
       var id = Lampa.Utils.uid(32).toLowerCase();
       var socket = new WebSocket(address + '?id=' + id + '&ver=1');
       var timer = setTimeout(close, 3500), ready = false;
@@ -295,7 +307,7 @@
         scope.release(close);
         try { socket.close(); } catch (e) {}
         if (route.socket === socket) { route.socket = null; route.connection = ''; }
-        reject();
+        reject(searchError(scope.closed ? 'cancelled' : 'unsupported'));
       }
       scope.keep(close);
       socket.onclose = socket.onerror = close;
@@ -323,13 +335,13 @@
 
   function fetchPage(scope, route, url, retried) {
     var target = apiUrl(url, route.server);
-    if (!target || scope.closed) return Promise.reject();
+    if (!target || scope.closed) return Promise.reject(searchError(scope.closed ? 'cancelled' : 'invalid_response'));
     if (route.connection) target = Lampa.Utils.addUrlComponent(target, 'nws_id=' + encodeURIComponent(route.connection));
     return request(scope, target, 5500).then(function (body) {
       var data = parseJson(body);
-      if (data && data.accsdb) throw new Error('restricted');
+      if (data && data.accsdb) throw searchError('restricted');
       if (!data || !data.rch) return body;
-      if (retried) throw new Error('RCH unavailable');
+      if (retried) throw searchError('unsupported');
       if (route.socket) route.socket.close();
       return register(scope, route, data.nws).then(function () {
         return fetchPage(scope, route, url, true);
@@ -341,12 +353,12 @@
   function readItems(body, route, movie) {
     var doc = document.createElement('template');
     doc.innerHTML = typeof body === 'string' ? body : '';
-    var blocked = false;
+    var blocked = false, malformed = false;
     function list(selector) {
       var result = [], seen = Object.create(null);
       Array.prototype.forEach.call(doc.content.querySelectorAll(selector), function (node) {
         var data = parseJson(node.getAttribute('data-json'));
-        if (!data) return;
+        if (!data) { malformed = true; return; }
         if (unavailable([node.textContent, data.title, data.translate, data.msg, data.voice_name].join(' '))) {
           blocked = true;
           return;
@@ -357,7 +369,10 @@
         if (!voice && !movie.name && text !== movie.title && text !== data.title) voice = text;
         if (/^(\d+p|4k|по умолчанию|неизвестно)$/i.test(voice)) voice = '';
         var url = data.method === 'play' ? mediaUrl(data.url, route.server) : apiUrl(data.url, route.server);
-        var season = parseInt(node.getAttribute('s') || data.season, 10) || undefined;
+        var seasonValue = node.getAttribute('s');
+        if (seasonValue == null || seasonValue === '') seasonValue = data.season;
+        var season = seasonValue == null || seasonValue === '' ? undefined : parseInt(seasonValue, 10);
+        if (!isFinite(season) || season < 0) season = undefined;
         var episode = parseInt(node.getAttribute('e') || data.episode, 10) || undefined;
         var key = [url, season, episode, data.method, data.voice_name || data.translate || ''].join('|');
         if (!url || seen[key]) return;
@@ -370,6 +385,10 @@
         result.push({
           url: url, method: data.method, similar: !!data.similar, text: text,
           active: node.classList.contains('active'), season: season, episode: episode,
+          identityData: { imdb: data.imdb_id, kp: data.kinopoisk_id || data.kp_id, tmdb: data.tmdb_id,
+            year: data.year, title: data.movie_title || data.original_title || (data.year ? data.title : ''),
+            kind: data.media_type === 'tv' ? 'series' : data.media_type === 'movie' ? 'movie' : '' },
+          rawVoice: data.voice_name || data.translate || '', language: data.language || null,
           title: label(data.title || text), voice_name: voice, sourceVoice: voice,
           quality: quality, subtitles: data.subtitles, segments: data.segments, date: label(data.date),
           stream: mediaUrl(data.stream, route.server), year: label(data.year), details: label(data.details),
@@ -378,7 +397,7 @@
       });
       return result;
     }
-    return { items: list('.videos__item'), buttons: list('.videos__button'), blocked: blocked };
+    return { items: list('.videos__item'), buttons: list('.videos__button'), blocked: blocked, malformed: malformed };
   }
 
   function getBestQuality(quality) {
@@ -401,6 +420,50 @@
     } catch (e) { return dateStr; }
   }
 
+  // Search policy is pure: labels are claims, never evidence of decoded media.
+  var SearchPolicy = (function () {
+    function norm(x) { return String(x == null ? '' : x).trim().toLowerCase().replace(/\s+/g, ' '); }
+    function year(x) { var m = /^([12]\d{3})/.exec(String(x || '')); return m ? m[1] : ''; }
+    function content(movie, imdb, kp) {
+      return { imdb: norm(imdb), kp: norm(kp), tmdb: norm(movie.tmdb_id || (movie.source === 'tmdb' ? movie.id : '')),
+        year: year(movie.release_date || movie.first_air_date), kind: movie.name ? 'series' : 'movie',
+        titles: [norm(movie.original_title || movie.original_name), norm(movie.title || movie.name)].filter(Boolean) };
+    }
+    function evidence(card, data) {
+      var matched = false, conflict = false;
+      ['imdb','kp','tmdb'].forEach(function (k) {
+        if (card[k] && data[k]) { if (card[k] === norm(data[k])) matched = true; else conflict = true; }
+      });
+      if (conflict || (data.kind && card.kind !== data.kind) || (card.year && year(data.year) && card.year !== year(data.year))) return -1;
+      if (matched) return 2;
+      if (data.title && card.titles.indexOf(norm(data.title)) < 0) return -1;
+      return data.title && card.year && year(data.year) === card.year ? 1 : 0;
+    }
+    function height(item) {
+      var labels = Object.keys(item.quality || {});
+      return labels.reduce(function (best, q) {
+        var match = /^(2160|1440|1080|720|576|540|480|360|240)p?$/i.exec(q);
+        return Math.max(best, /^4k$/i.test(q) ? 2160 : match ? Number(match[1]) : 0);
+      }, 0);
+    }
+    function audio(item, job) { return norm(item.sourceVoice || item.voice_name || job.voiceName); }
+    function candidate(item, job, wanted, history, serial) {
+      if (item.identityEvidence < 0 || (wanted.voice && audio(item, job) !== norm(wanted.voice)) ||
+          (wanted.season != null && item.season !== wanted.season) || (wanted.episode != null && item.episode !== wanted.episode)) return null;
+      if (serial && (item.season == null || item.episode == null)) return null;
+      return { item: item, job: job, identity: item.identityEvidence || 0, height: height(item),
+        season: serial ? item.season : 0, episode: serial ? item.episode : 0,
+        verified: 0, success: job.route.server === history ? 1 : 0,
+        dedup: JSON.stringify([job.route.id,item.url,audio(item,job),item.season,item.episode,Object.keys(item.quality || {}).sort().map(function (q) { return [q,item.quality[q]]; })]),
+        key: JSON.stringify([job.route.id,job.route.url,item.url,audio(item,job),item.season,item.episode]) };
+    }
+    function compare(a,b) {
+      return b.identity-a.identity || a.season-b.season || a.episode-b.episode ||
+        b.verified-a.verified || b.height-a.height || b.success-a.success ||
+        (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+    }
+    return {content:content,evidence:evidence,height:height,audio:audio,candidate:candidate,compare:compare,norm:norm};
+  }());
   // ============================================================
   // COMPONENT — основной компонент
   // ============================================================
@@ -413,7 +476,8 @@
     var self = this, pool = catalog(), sources = pool.groups;
     var current, balanser, filter_sources = [];
     var discovery = new Scope(), search, playback, pending = 0, destroyed = false;
-    var discoveredHosts = Object.create(null);
+    var discoveredHosts = Object.create(null), discoveryIncomplete = false;
+    var searchSummary = null, renderFocusIndex = -1;
     var tried = Object.create(null), activeScope, last, initialized, images = [];
     var menuFrame = null, resolutionRequest = null, manualIntent = false, recoveryTimer = null;
     var filter_find = { season: [], voice: [] };
@@ -477,14 +541,15 @@
       });
     }
     function manualOnly(id) {
-      return sources[id].routes.every(function (route) { return route.manual; });
+      return sources[id].routes.every(function (route) { return route.manual && !route.advertised; });
     }
 
     function sourceStatus(id) {
       var routes = sources[id].routes;
-      if (routes.some(function (r) { return !r.manual && !statusByRoute[r.url]; })) return '';
-      if (routes.some(function (r) { return r.manual && !statusByRoute[r.url]; })) return tr('manual');
-      return tr(routes.some(function (r) { return statusByRoute[r.url] === 'blocked'; }) ? 'blocked' : 'unavailable');
+      if (routes.some(function (r) { return statusByRoute[r.url] === 'available'; })) return '';
+      if (routes.some(function (r) { return !statusByRoute[r.url] || statusByRoute[r.url] === 'pending'; })) return manualOnly(id) ? tr('manual') : '';
+      var status = statusByRoute[routes[0].url];
+      return tr(status === 'restricted' ? 'blocked' : 'status_' + status);
     }
     var didRespond = false, autoItem = null, playToken = 0;
     var badMedia = Object.create(null);
@@ -505,6 +570,7 @@
       var name = sources[balanser] ? sources[balanser].name : requestedName;
       filter.chosen('sort', name ? [name] : []);
       keepSourceButton();
+      publishSearchSummary();
     }
 
     // The short events query lists providers. Only a separate title lookup may
@@ -513,17 +579,19 @@
       var serial = object.movie.name ? 1 : 0;
       var id = kp || serverIds[server];
       var path = server + '/lite/events?life=true&' + (id ? 'kinopoisk_id=' + id + '&' : '') + 'serial=' + serial;
+      pending++;
+      function finishDirectory() { pending--; pump(); }
       function list(body) {
         if (discovery.closed) return;
         var rows = parseJson(body);
-        if (!Array.isArray(rows)) return;
+        if (!Array.isArray(rows)) { discoveryIncomplete = true; return finishDirectory(); }
         pool.add(server, rows.filter(function (r) {
           return r && /^\/lite\/[a-z0-9_-]+$/i.test((apiUrl(r.url, server) || '').slice(server.length));
-        }), true);
+        }), true, true);
         updateSources();
-        if (search && search.only) pump();
+        finishDirectory();
       }
-      request(discovery, path, 3800).then(list, function () {});
+      request(discovery, path, 3800).then(list, function () { discoveryIncomplete = true; finishDirectory(); });
     }
 
     function discover(server) {
@@ -532,7 +600,8 @@
       var until, polls = 0;
       pending++;
       if (server === WTCH) wtchPending = true;
-      function done() {
+      function done(failed) {
+        if (failed) discoveryIncomplete = true;
         if (server === WTCH) wtchPending = false;
         pending--;
         pump();
@@ -544,10 +613,10 @@
           .then(function (body) {
             if (discovery.closed) return;
             var data = parseJson(body);
-            if (!data || data.accsdb) return done();
+            if (!data || data.accsdb) return done(true);
             if (data.life && data.memkey && !key) return ask(data.memkey);
             var rows = Array.isArray(data) ? data : data.online;
-            if (!Array.isArray(rows)) return done();
+            if (!Array.isArray(rows)) return done(true);
             didRespond = true;
             pool.add(server, rows);
             updateSources();
@@ -556,8 +625,8 @@
               function cancelPoll() { clearTimeout(timer); }
               discovery.keep(cancelPoll);
               pump();
-            } else done();
-          }, done);
+            } else done(key && !data.ready);
+          }, function () { done(true); });
       }
       function start(body) {
         if (discovery.closed) return;
@@ -586,16 +655,22 @@
 
     function titleNumber(item) {
       var match = item.text.match(/\d+/);
-      return item.season || (match && Number(match[0]));
+      return item.season != null ? item.season : (match && Number(match[0]));
     }
 
     function readRoute(job, url, depth) {
-      if (depth > 4 || !url || job.visited[url]) return Promise.reject();
+      if (depth > 4 || !url || job.visited[url]) return Promise.reject(searchError('unsupported'));
       job.visited[url] = true;
       return fetchPage(job.scope, job.route, url).then(function (body) {
-        if (job.scope.closed) throw new Error('cancelled');
+        if (job.scope.closed) throw searchError('cancelled');
         var page = readItems(body, job.route, object.movie);
         if (page.blocked) job.blocked = true;
+        var card = SearchPolicy.content(object.movie, imdb, kp || serverIds[job.route.server]);
+        page.items = page.items.filter(function (item) {
+          item.identityEvidence = SearchPolicy.evidence(card, item.identityData || {});
+          if (item.identityEvidence < 0) { job.rejected++; job.mismatch = true; return false; }
+          return true;
+        });
         var videos = page.items.filter(function (i) {
           return !i.similar && (i.method === 'play' || i.method === 'call');
         });
@@ -603,12 +678,12 @@
           var links = page.items.filter(function (i) { return !i.similar && i.method === 'link'; });
           if (!links.length) {
             job.similar = page.items.filter(function (i) { return i.similar; });
-            throw new Error('no exact match');
+            throw searchError(job.blocked ? 'restricted' : job.mismatch ? 'identity_mismatch' : page.malformed ? 'parse_error' : 'invalid_response');
           }
           job.seasons = links;
           var season = job.wanted.season;
-          var index = season ? links.findIndex(function (i) { return titleNumber(i) === season; }) : job.choice.season;
-          if (season && index < 0 && links.length > 1) throw new Error('season missing');
+          var index = season != null ? links.findIndex(function (i) { return titleNumber(i) === season; }) : job.choice.season;
+          if (season != null && index < 0 && links.length > 1) throw searchError('identity_mismatch');
           job.season = links[index] ? index : 0;
           return readRoute(job, links[job.season].url, depth + 1);
         }
@@ -619,26 +694,26 @@
         job.voice = selected ? voices.indexOf(selected) : 0;
         job.voiceName = selected ? selected.text : '';
         job.voices = voices;
-        if (job.wanted.season) {
+        if (job.wanted.season != null) {
           videos = videos.filter(function (item) {
             return item.season === job.wanted.season ||
-              (!item.season && job.seasons[job.season] && titleNumber(job.seasons[job.season]) === job.wanted.season);
+              (item.season == null && job.seasons[job.season] && titleNumber(job.seasons[job.season]) === job.wanted.season);
           });
         }
-        if (!videos.length) throw new Error('wrong season');
+        if (!videos.length) throw searchError('identity_mismatch');
         videos.forEach(function (item) {
-          if (!item.season && item.episode && job.seasons[job.season]) item.season = titleNumber(job.seasons[job.season]);
+          if (item.season == null && item.episode && job.seasons[job.season]) item.season = titleNumber(job.seasons[job.season]);
         });
         job.videos = videos;
         if (job.wanted.play) {
           var candidates = videos.filter(function (item) {
-            if (object.movie.name && (!job.wanted.season || !job.wanted.episode || item.episode !== job.wanted.episode)) return false;
+            if (object.movie.name && (job.wanted.season == null || !job.wanted.episode || item.episode !== job.wanted.episode)) return false;
             if (job.wanted.voice && (job.voiceName || item.voice_name || '').toLowerCase() !== job.wanted.voice.toLowerCase()) return false;
             return !badMedia[item.url];
           });
           if (!candidates.length) {
             job.manual = videos.some(function (item) { return !badMedia[item.url]; });
-            throw new Error('no exact episode or voice');
+            throw searchError('identity_mismatch');
           }
           job.target = candidates[0];
         }
@@ -650,47 +725,114 @@
       if (activeScope && activeScope !== job.scope) activeScope.close();
       activeScope = job.scope;
       current = job.route;
-      current.manual = false;
-      delete statusByRoute[current.url];
+
+      statusByRoute[current.url] = 'available';
       balanser = current.id;
       filter_find = { season: job.seasons, voice: job.voices };
       self.replaceChoice({ season: job.season, voice: job.voice, voice_name: job.voiceName });
+      renderFocusIndex = last ? scroll.body().find('.flick-item').index(last) : -1;
+      playToken++;
       last = headerFocus();
       self.clearImages();
-      autoItem = job.target || null;
+      var targetIndex = job.videos.indexOf(job.target);
+      var display = job.videos.map(function (item) {
+        var copy = {};
+        Object.keys(item).forEach(function (k) { copy[k] = item[k]; });
+        return copy;
+      });
+      autoItem = display[targetIndex] || null;
       previousList = true;
-      self.display(job.videos);
+      self.display(display);
+
     }
 
-    function stopSearch(keep) {
+    function applicable(run, route) {
+      return run.only ? route.id === run.only : (!route.manual || route.advertised);
+    }
+
+    function publishSearchSummary() {
+      var run = search || searchSummary;
+      if (!run || destroyed) return;
+      var routes = pool.routes.filter(function (r) { return applicable(run, r); });
+      var statuses = {}, checked = 0, definitive = 0;
+      routes.forEach(function (r) {
+        var status = run.results[r.url] ? run.results[r.url].status : 'pending';
+        statuses[status] = (statuses[status] || 0) + 1;
+        if (status !== 'pending' && status !== 'cancelled') checked++;
+        if (status === 'available' || status === 'not_found' || status === 'identity_mismatch') definitive++;
+      });
+      var state = search ? 'pending' : run.reason === 'exhausted' && !run.incomplete && definitive === routes.length ? 'complete' : 'partial';
+      var summary = { state: state, routes: routes.length, checked: checked, statuses: statuses,
+        unique: Object.keys(run.candidates).length, rejected: run.rejected, selected: run.best ? { provider: run.best.job.route.id, height: run.best.height, identity: run.best.identity } : null,
+        firstMs: run.firstMs == null ? null : run.firstMs, elapsedMs: run.ended ? run.ended-run.started : Date.now()-run.started };
+      filter.render().find('.filter--sort').attr('data-flick-search', JSON.stringify(summary)).attr('title',tr('search_'+state)+' '+checked+'/'+routes.length);
+    }
+
+    function stopSearch(keep, reason) {
       if (!search) return;
-      clearTimeout(search.timer);
-      clearTimeout(search.qualityTimer);
-      search.jobs.forEach(function (job) { if (job !== keep) job.scope.close(); });
+      var run = search;
       search = null;
+      clearTimeout(run.timer);
+      run.jobs.forEach(function (job) {
+        if (job !== keep) job.scope.close();
+        statusByRoute[job.route.url] = 'cancelled';
+        run.results[job.route.url] = FlickModels.SearchResult(job.route.url, 'cancelled', []);
+      });
+      run.jobs = [];
+      run.reason = reason || 'cancelled';
+      run.ended = Date.now();
+      run.incomplete = !!(pending || discoveryIncomplete || pool.truncated);
+      searchSummary = run;
+      publishSearchSummary();
     }
 
     function accept(run, job) {
       if (search !== run || destroyed) return;
-      stopSearch(job);
-      // Losing parallel probes are eligible again if actual playback fails.
-      run.jobs.forEach(function (other) { if (other !== job) delete tried[other.route.url]; });
-      commit(job);
+      statusByRoute[job.route.url] = 'available';
+      run.results[job.route.url] = FlickModels.SearchResult(job.route.url, 'available', job.videos);
+      var candidates = job.videos.map(function (item) {
+        return SearchPolicy.candidate(item, job, run.wanted, run.history, !!object.movie.name);
+      }).filter(Boolean).sort(SearchPolicy.compare);
+      run.rejected += job.rejected + job.videos.length - candidates.length;
+      candidates.forEach(function (c) { if (!run.candidates[c.dedup] || SearchPolicy.compare(c,run.candidates[c.dedup]) < 0) run.candidates[c.dedup] = c; });
+      if (run.firstMs == null) run.firstMs = Date.now()-run.started;
+      if (run.wanted.play) {
+        if (candidates.length) job.target = candidates[0].item;
+        stopSearch(job, 'playback');
+        return commit(job);
+      }
+      var better = candidates[0] && (!run.best || SearchPolicy.compare(candidates[0], run.best) < 0);
+      if (better) {
+        run.best = candidates[0];
+        if (!object.movie.name) job.videos.sort(function (a,b) {
+          var ca = SearchPolicy.candidate(a, job, run.wanted, run.history, false);
+          var cb = SearchPolicy.candidate(b, job, run.wanted, run.history, false);
+          return ca && cb ? SearchPolicy.compare(ca,cb) : ca ? -1 : cb ? 1 : 0;
+        });
+      }
+      if (better && (!menuFrame || !current)) { if (run.deferred) { run.deferred.scope.close(); run.deferred = null; } commit(job); }
+      else if (better) { if (run.deferred) run.deferred.scope.close(); run.deferred = job; }
+      else if (!current && run.only) commit(job);
+      else if (!current && !run.manual) run.manual = job;
+      else job.scope.close();
+      updateSources();
+      pump();
     }
 
-    function resolution(job) {
-      return job.videos.reduce(function (best, video) {
-        var hint = getBestQuality(video.quality) || video.text || '';
-        var match = hint.match(/(?:^|[^0-9])(2160|1440|1080|720|576|540|480|360|240)p?\b/i);
-        return Math.max(best, /\b4k\b/i.test(hint) ? 2160 : match ? Number(match[1]) : 0);
-      }, 0);
+    function applyDeferred() {
+      var run = search || searchSummary;
+      if (run && run.deferred && !menuFrame && !run.wanted.play && !destroyed) {
+        var job = run.deferred;
+        run.deferred = null;
+        commit(job);
+      }
     }
 
-    function exhausted() {
+    function exhausted(reason) {
       var run = search;
       if (!run) return;
-      if (run.low) return accept(run, run.low);
-      stopSearch();
+      stopSearch(null, reason || 'exhausted');
+      if (current && previousList && !run.wanted.play) { applyDeferred(); updateSources(); return; }
       if (destroyed) return;
       finishRecovery();
       if (run.manual) {
@@ -734,30 +876,27 @@
       tried[route.url] = true;
       var job = {
         scope: new Scope(), route: route, wanted: run.wanted, visited: Object.create(null),
-        choice: self.getChoice(route.id), seasons: direct ? filter_find.season : [], season: direct ? self.getChoice(route.id).season : 0
+        rejected: 0, choice: self.getChoice(route.id), seasons: direct ? filter_find.season : [], season: direct ? self.getChoice(route.id).season : 0
       };
       run.jobs.push(job);
+      statusByRoute[route.url] = 'pending';
+      run.results[route.url] = FlickModels.SearchResult(route.url, 'pending', []);
       adapter.enumeration(job, direct || self.requestParams(route.url, route.server), 0).then(function () {
         if (search !== run || destroyed) return;
-        // Give a parallel HD result a short chance to beat a fast SD listing.
-        var height = resolution(job);
-        if (!run.only && !run.wanted.play && height && height < 720 && (pending || run.jobs.length > 1)) {
-          if (!run.low || height > resolution(run.low)) run.low = job;
-          if (!run.qualityTimer) run.qualityTimer = setTimeout(function () { accept(run, run.low); }, 450);
-          return;
-        }
-        if (run.low && !height) return;
+        run.jobs.splice(run.jobs.indexOf(job), 1);
         accept(run, job);
-      }, function () {
+      }, function (error) {
         if (search !== run || destroyed) return;
         job.scope.close();
         if (job.blocked) run.blocked = true;
-        if (!job.manual && !(job.similar && job.similar.length) && !run.wanted.play) {
-          statusByRoute[route.url] = job.blocked ? 'blocked' : 'empty';
-        }
+        var status = error && error.status || 'invalid_response';
+        statusByRoute[route.url] = status;
+        run.results[route.url] = FlickModels.SearchResult(route.url, status, []);
+        run.rejected += job.rejected;
         run.jobs.splice(run.jobs.indexOf(job), 1);
         if (job.manual && !run.manual) run.manual = job;
         if (job.similar && job.similar.length && !run.similar) run.similar = job;
+        updateSources();
         pump();
       });
     }
@@ -766,14 +905,14 @@
       if (!search || destroyed) return;
       var run = search;
       var available = pool.routes.filter(function (r) {
-        if (r.manual && (resolving || (wtchPending && WTCH_CHOICES[r.id]))) return false;
-        return !tried[r.url] && (run.only ? run.only === r.id : !r.manual);
+        if (r.manual && !r.advertised && (resolving || (wtchPending && WTCH_CHOICES[r.id]))) return false;
+        return !tried[r.url] && applicable(run,r);
       });
-      function rank(r) {
-        return (r.manual ? 8 : 0) + (r.id === run.prefer ? 0 : 4) + (r.rch ? 2 : 0) +
-          (r.server === Lampa.Storage.get('flick_active_server', '') ? 0 : 1);
-      }
-      available.sort(function (a,b) { return rank(a) - rank(b); });
+      available.sort(function (a,b) {
+        return Number(b.id === run.prefer)-Number(a.id === run.prefer) ||
+          Number(a.rch)-Number(b.rch) || Number(b.server === run.history)-Number(a.server === run.history) ||
+          (a.url < b.url ? -1 : a.url > b.url ? 1 : 0);
+      });
       while (run.jobs.length < 2 && available.length) {
         var i = available.findIndex(function (r) {
           return !run.jobs.some(function (job) { return job.route.id === r.id; });
@@ -788,11 +927,14 @@
       clearTimeout(recoveryTimer);
       recoveryTimer = null;
       stopSearch();
+      if (searchSummary && searchSummary.deferred) { searchSummary.deferred.scope.close(); searchSummary.deferred = null; }
       if (activeScope) activeScope.close();
       cancelResolution();
       playToken++;
       autoItem = null;
-      if (!wanted.play) { tried = Object.create(null); badMedia = Object.create(null); }
+      tried = Object.create(null);
+      if (!wanted.play) badMedia = Object.create(null);
+      else if (current) tried[current.url] = true;
       if (wanted.play) {
         scroll.body().find('.flick-recovery').remove();
       } else {
@@ -809,8 +951,11 @@
         updateSources();
         refreshContent();
       }
-      search = { wanted: wanted, jobs: [], prefer: only || balanser || preferred, only: only };
-      search.timer = setTimeout(exhausted, 24000);
+      search = { wanted: wanted, jobs: [], prefer: only || balanser || preferred, only: only,
+        results: Object.create(null), candidates: Object.create(null), rejected: 0, started: Date.now(),
+        history: Lampa.Storage.get('flick_active_server', '') };
+      search.timer = setTimeout(function () { exhausted('budget'); }, 24000);
+      publishSearchSummary();
       if (direct) launch(search, current, direct);
       else pump();
     }
@@ -856,7 +1001,7 @@
     function fallback(item) {
       if (!active() || search || !current) return;
       badMedia[item.url] = true;
-      statusByRoute[current.url] = 'failed';
+      statusByRoute[current.url] = 'playback_error';
       var voice = self.getChoice().voice_name || item.sourceVoice || '';
       if (pending || pool.routes.some(function (route) { return !route.manual && !tried[route.url]; })) Lampa.Noty.show(tr('next'));
       begin({ play: true, season: item.season, episode: item.episode, voice: voice });
@@ -986,7 +1131,7 @@
           if (menuFrame !== frame) return;
           menuFrame = null;
           if (!active()) return;
-          if (onBack) onBack(); else restoreContent();
+          if (onBack) onBack(); else { applyDeferred(); restoreContent(); }
         },
         onSelect: function (row) {
           if (menuFrame !== frame) return;
@@ -1001,7 +1146,14 @@
 
     function selectSource(id, force) {
       if (!active() || (!sources[id] && !force)) return;
-      if (!force && ((search && search.only === id) || (!search && current && current.id === id && previousList))) return;
+      if (!force && search && search.only === id) return;
+      if (!force && current && current.id === id && previousList) {
+        manualIntent = true;
+        stopSearch(null, 'manual');
+        if (searchSummary && searchSummary.deferred) { searchSummary.deferred.scope.close(); searchSummary.deferred = null; }
+        updateSources();
+        return;
+      }
       manualIntent = true;
       var old = self.getChoice();
       begin({ voice: old.voice_name }, id);
@@ -1177,6 +1329,8 @@
       var _this = this;
       this.draw(videos, {
         onEnter: function (item, html) {
+          stopSearch(null, 'playback');
+          if (searchSummary && searchSummary.deferred) { searchSummary.deferred.scope.close(); searchSummary.deferred = null; }
           _this.getFileUrl(item, function (json, json_call) {
             if (json && json.url) {
               var playlist = [];
@@ -1444,7 +1598,8 @@
       if (!object.balanser) scroll.append(Lampa.Template.get('flick_watched', {}));
       this.updateWatched();
 
-      var rendered = playToken;
+      var rendered = playToken, focusIndex = renderFocusIndex;
+      renderFocusIndex = -1;
       this.getEpisodes(items[0] && items[0].season, function (episodes) {
         if (destroyed || rendered !== playToken) return;
         var viewed = Lampa.Storage.cache('online_view', 5000, []);
@@ -1513,6 +1668,7 @@
           }
 
           var html   = Lampa.Template.get('flick_item', { title: label(element.title), info: element.info, quality: best_quality, time: element.time });
+          if (best_quality) html.find('.flick-item__quality').attr('data-quality-evidence','declared').attr('title',tr('quality_claim'));
           var loader = html.find('.flick-item__loader');
           var image  = html.find('.flick-item__img');
 
@@ -1604,6 +1760,7 @@
           if (scroll_to_elem) last = scroll_to_elem[0];
           else if (scroll_to_mark) last = scroll_to_mark[0];
         }
+        if (focusIndex >= 0 && !headerFocus()) last = scroll.body().find('.flick-item').eq(Math.min(focusIndex, items.length-1))[0] || last;
         refreshContent();
         if (autoItem && active() && !Lampa.Select.opened()) {
           var index = items.indexOf(autoItem);
@@ -1702,6 +1859,8 @@
       playToken++;
       stopSearch();
       discovery.close();
+      if (searchSummary && searchSummary.deferred) searchSummary.deferred.scope.close();
+      searchSummary = null;
       if (activeScope) activeScope.close();
       cancelResolution();
       Lampa.Player.listener.remove('close', cancelRecovery);
@@ -1813,6 +1972,7 @@
 
   function injectCSS() {
     var css =
+      '.flick-item__quality[data-quality-evidence=declared]:before{content:"~";}' +
       '.flick-item{position:relative;border-radius:.3em;background:rgba(0,0,0,.3);display:flex}' +
       '.flick-item__body{padding:1.2em;line-height:1.3;flex-grow:1;position:relative}' +
       '@media(max-width:480px){.flick-item__body{padding:.8em 1.2em}}' +
@@ -1864,6 +2024,20 @@
   function initLang() {
     Lampa.Lang.add({
 
+      flick_status_timeout: { ru: "Таймаут", en: "Timed out", uk: "Тайм-аут" },
+      flick_status_network_error: { ru: "Ошибка сети", en: "Network error", uk: "Помилка мережі" },
+      flick_status_access_denied: { ru: "Доступ запрещён", en: "Access denied", uk: "Доступ заборонено" },
+      flick_status_invalid_response: { ru: "Непроверенный ответ", en: "Unverified response", uk: "Неперевірена відповідь" },
+      flick_status_parse_error: { ru: "Ошибка формата", en: "Parse error", uk: "Помилка формату" },
+      flick_status_identity_mismatch: { ru: "Не совпадает контент", en: "Content mismatch", uk: "Невідповідний контент" },
+      flick_status_unsupported: { ru: "Формат не поддержан", en: "Unsupported", uk: "Не підтримується" },
+      flick_status_cancelled: { ru: "Проверка отменена", en: "Cancelled", uk: "Скасовано" },
+      flick_status_playback_error: { ru: "Ошибка воспроизведения", en: "Playback error", uk: "Помилка відтворення" },
+      flick_status_not_found: { ru: "Контент отсутствует", en: "Not found", uk: "Контент відсутній" },
+      flick_quality_claim: { ru: "Заявленное качество", en: "Declared quality", uk: "Заявлена якість" },
+      flick_search_pending: { ru: "Поиск", en: "Searching", uk: "Пошук" },
+      flick_search_partial: { ru: "Частичный поиск", en: "Partial search", uk: "Частковий пошук" },
+      flick_search_complete: { ru: "Поиск завершён", en: "Search complete", uk: "Пошук завершено" },
       flick_history: { ru: 'Последний просмотр', en: 'Last watched', uk: 'Останній перегляд' },
       flick_unavailable: { ru: 'Нет доступного видео', en: 'No video available', uk: 'Немає доступного відео' },
       flick_blocked: { ru: 'Видео заблокировано правообладателем', en: 'Blocked by the rights holder', uk: 'Заблоковано правовласником' },

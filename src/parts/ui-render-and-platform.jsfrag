@@ -121,7 +121,8 @@
       if (!object.balanser) scroll.append(Lampa.Template.get('flick_watched', {}));
       this.updateWatched();
 
-      var rendered = playToken;
+      var rendered = playToken, focusIndex = renderFocusIndex;
+      renderFocusIndex = -1;
       this.getEpisodes(items[0] && items[0].season, function (episodes) {
         if (destroyed || rendered !== playToken) return;
         var viewed = Lampa.Storage.cache('online_view', 5000, []);
@@ -190,6 +191,7 @@
           }
 
           var html   = Lampa.Template.get('flick_item', { title: label(element.title), info: element.info, quality: best_quality, time: element.time });
+          if (best_quality) html.find('.flick-item__quality').attr('data-quality-evidence','declared').attr('title',tr('quality_claim'));
           var loader = html.find('.flick-item__loader');
           var image  = html.find('.flick-item__img');
 
@@ -281,6 +283,7 @@
           if (scroll_to_elem) last = scroll_to_elem[0];
           else if (scroll_to_mark) last = scroll_to_mark[0];
         }
+        if (focusIndex >= 0 && !headerFocus()) last = scroll.body().find('.flick-item').eq(Math.min(focusIndex, items.length-1))[0] || last;
         refreshContent();
         if (autoItem && active() && !Lampa.Select.opened()) {
           var index = items.indexOf(autoItem);

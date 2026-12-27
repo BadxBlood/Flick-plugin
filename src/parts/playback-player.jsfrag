@@ -96,6 +96,8 @@
       var _this = this;
       this.draw(videos, {
         onEnter: function (item, html) {
+          stopSearch(null, 'playback');
+          if (searchSummary && searchSummary.deferred) { searchSummary.deferred.scope.close(); searchSummary.deferred = null; }
           _this.getFileUrl(item, function (json, json_call) {
             if (json && json.url) {
               var playlist = [];

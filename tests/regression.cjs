@@ -106,7 +106,8 @@ async function run(browser,name,cfg,iteration=0){
   });
   await page.addInitScript(()=>{localStorage.language='ru';});
   const capture=()=>page.evaluate(()=>({
-    items:Array.from(document.querySelectorAll('.flick-item')).map(el=>({title:el.querySelector('.flick-item__title')?.textContent,quality:el.querySelector('.flick-item__quality')?.textContent,info:el.querySelector('.flick-item__info')?.textContent})),
+    items:Array.from(document.querySelectorAll('.flick-item')).map(el=>({title:el.querySelector('.flick-item__title')?.textContent,quality:el.querySelector('.flick-item__quality')?.textContent,qualityEvidence:el.querySelector('.flick-item__quality')?.getAttribute('data-quality-evidence'),info:el.querySelector('.flick-item__info')?.textContent})),
+    search:JSON.parse(document.querySelector('.filter--sort')?.getAttribute('data-flick-search')||'null'),
     sources:Lampa.Activity.active()?.component==='flick'?window.testFilter?.get('sort').map(x=>({id:x.source,title:x.title,subtitle:x.subtitle,selected:!!x.selected,launch:!!x.launch})):[],
     controller:Lampa.Controller.enabled()?.name,active:Lampa.Activity.active()?.component,card:Lampa.Activity.active()?.movie?.id,
     menu:Array.from(document.querySelectorAll('.selectbox-item__title')).map(x=>x.textContent),
@@ -226,13 +227,13 @@ async function run(browser,name,cfg,iteration=0){
         // Each labeled route is one distinct fixture result; displayed distinct fixture titles only.
         const expected=name==='race-720-1080-2160'?['A720','B1080','C2160']:name==='unknown-quality'?['Aunknown','B1080']:['A480','B720'];
         const seen=new Set(s.items.map(x=>x.title).filter(x=>expected.includes(x)));
-        outcome.recall={found:seen.size,expected:expected.length,scope:'distinct fixture results in automatic visible list at final observation'};
+        outcome.recall={found:s.search?.unique,expected:expected.length,scope:'distinct fixture candidates accumulated by search at final observation'};
       }else if(name==='wrong-title'){
         await wait(650);const s=await capture();const accepted=s.items.filter(x=>x.title==='Fixture 33').length;
         check('reject-explicit-wrong-title-year',accepted===s.items.length&&accepted>0,s.items);outcome.precision={exact:accepted,total:s.items.length};
       }else if(name==='declared-vs-decoded'){
         const ok=await play();check('real-fixture-plays',ok,playback);
-        if(ok)check('quality-label-matches-decoded-height',initial.items[0].quality===playback.height+'p',{label:initial.items[0].quality,decoded:playback.height});
+        if(ok)check('quality-label-is-claim',initial.items[0].qualityEvidence==='declared'&&initial.items[0].quality!==playback.height+'p',{label:initial.items[0].quality,decoded:playback.height});
       }else if(name==='directory-target'){
         await wait(650);const s=await capture();
         check('applicable-directory-route-auto-probed',calls.some(x=>x.host==='z01.online'&&x.path==='/lite/a'),{sources:s.sources,calls:calls.map(x=>[x.host,x.path])});
@@ -247,7 +248,7 @@ async function run(browser,name,cfg,iteration=0){
       }else if(name==='empty-vs-timeout'){
         const statuses=initial.sources;
         check('empty-distinct-from-timeout',statuses.find(x=>x.id==='a')?.subtitle!==statuses.find(x=>x.id==='b')?.subtitle,statuses);
-        check('confirmed-empty-not-main',!statuses.some(x=>x.id==='a'),statuses);
+        check('unverified-empty-retained',statuses.some(x=>x.id==='a'&&/Непроверенный ответ/i.test(x.subtitle))&&initial.search?.state==='partial',statuses);
       }else if(name==='changed-format'||name==='one-error'){
         check('other-source-survives',initial.items.some(x=>x.title==='B valid'),initial);
         check('not-misclassified-as-empty',initial.sources.find(x=>x.id==='a')?.subtitle!==undefined&&!/нет|недоступ/i.test(initial.sources.find(x=>x.id==='a').subtitle||''),initial.sources);

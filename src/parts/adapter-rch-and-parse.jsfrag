@@ -6,7 +6,7 @@
   function register(scope, route, address) {
     return new Promise(function (resolve, reject) {
       var base = route.server.replace(/^https:/, 'wss:');
-      if (plainServer(route.server) || scope.closed || !address || address !== base + '/nws') return reject();
+      if (plainServer(route.server) || scope.closed || !address || address !== base + '/nws') return reject(searchError('unsupported'));
       var id = Lampa.Utils.uid(32).toLowerCase();
       var socket = new WebSocket(address + '?id=' + id + '&ver=1');
       var timer = setTimeout(close, 3500), ready = false;
@@ -16,7 +16,7 @@
         scope.release(close);
         try { socket.close(); } catch (e) {}
         if (route.socket === socket) { route.socket = null; route.connection = ''; }
-        reject();
+        reject(searchError(scope.closed ? 'cancelled' : 'unsupported'));
       }
       scope.keep(close);
       socket.onclose = socket.onerror = close;
@@ -44,13 +44,13 @@
 
   function fetchPage(scope, route, url, retried) {
     var target = apiUrl(url, route.server);
-    if (!target || scope.closed) return Promise.reject();
+    if (!target || scope.closed) return Promise.reject(searchError(scope.closed ? 'cancelled' : 'invalid_response'));
     if (route.connection) target = Lampa.Utils.addUrlComponent(target, 'nws_id=' + encodeURIComponent(route.connection));
     return request(scope, target, 5500).then(function (body) {
       var data = parseJson(body);
-      if (data && data.accsdb) throw new Error('restricted');
+      if (data && data.accsdb) throw searchError('restricted');
       if (!data || !data.rch) return body;
-      if (retried) throw new Error('RCH unavailable');
+      if (retried) throw searchError('unsupported');
       if (route.socket) route.socket.close();
       return register(scope, route, data.nws).then(function () {
         return fetchPage(scope, route, url, true);
@@ -62,12 +62,12 @@
   function readItems(body, route, movie) {
     var doc = document.createElement('template');
     doc.innerHTML = typeof body === 'string' ? body : '';
-    var blocked = false;
+    var blocked = false, malformed = false;
     function list(selector) {
       var result = [], seen = Object.create(null);
       Array.prototype.forEach.call(doc.content.querySelectorAll(selector), function (node) {
         var data = parseJson(node.getAttribute('data-json'));
-        if (!data) return;
+        if (!data) { malformed = true; return; }
         if (unavailable([node.textContent, data.title, data.translate, data.msg, data.voice_name].join(' '))) {
           blocked = true;
           return;
@@ -78,7 +78,10 @@
         if (!voice && !movie.name && text !== movie.title && text !== data.title) voice = text;
         if (/^(\d+p|4k|по умолчанию|неизвестно)$/i.test(voice)) voice = '';
         var url = data.method === 'play' ? mediaUrl(data.url, route.server) : apiUrl(data.url, route.server);
-        var season = parseInt(node.getAttribute('s') || data.season, 10) || undefined;
+        var seasonValue = node.getAttribute('s');
+        if (seasonValue == null || seasonValue === '') seasonValue = data.season;
+        var season = seasonValue == null || seasonValue === '' ? undefined : parseInt(seasonValue, 10);
+        if (!isFinite(season) || season < 0) season = undefined;
         var episode = parseInt(node.getAttribute('e') || data.episode, 10) || undefined;
         var key = [url, season, episode, data.method, data.voice_name || data.translate || ''].join('|');
         if (!url || seen[key]) return;
@@ -91,6 +94,10 @@
         result.push({
           url: url, method: data.method, similar: !!data.similar, text: text,
           active: node.classList.contains('active'), season: season, episode: episode,
+          identityData: { imdb: data.imdb_id, kp: data.kinopoisk_id || data.kp_id, tmdb: data.tmdb_id,
+            year: data.year, title: data.movie_title || data.original_title || (data.year ? data.title : ''),
+            kind: data.media_type === 'tv' ? 'series' : data.media_type === 'movie' ? 'movie' : '' },
+          rawVoice: data.voice_name || data.translate || '', language: data.language || null,
           title: label(data.title || text), voice_name: voice, sourceVoice: voice,
           quality: quality, subtitles: data.subtitles, segments: data.segments, date: label(data.date),
           stream: mediaUrl(data.stream, route.server), year: label(data.year), details: label(data.details),
@@ -99,6 +106,6 @@
       });
       return result;
     }
-    return { items: list('.videos__item'), buttons: list('.videos__button'), blocked: blocked };
+    return { items: list('.videos__item'), buttons: list('.videos__button'), blocked: blocked, malformed: malformed };
   }
 

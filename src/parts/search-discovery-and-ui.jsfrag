@@ -1,12 +1,13 @@
     function manualOnly(id) {
-      return sources[id].routes.every(function (route) { return route.manual; });
+      return sources[id].routes.every(function (route) { return route.manual && !route.advertised; });
     }
 
     function sourceStatus(id) {
       var routes = sources[id].routes;
-      if (routes.some(function (r) { return !r.manual && !statusByRoute[r.url]; })) return '';
-      if (routes.some(function (r) { return r.manual && !statusByRoute[r.url]; })) return tr('manual');
-      return tr(routes.some(function (r) { return statusByRoute[r.url] === 'blocked'; }) ? 'blocked' : 'unavailable');
+      if (routes.some(function (r) { return statusByRoute[r.url] === 'available'; })) return '';
+      if (routes.some(function (r) { return !statusByRoute[r.url] || statusByRoute[r.url] === 'pending'; })) return manualOnly(id) ? tr('manual') : '';
+      var status = statusByRoute[routes[0].url];
+      return tr(status === 'restricted' ? 'blocked' : 'status_' + status);
     }
     var didRespond = false, autoItem = null, playToken = 0;
     var badMedia = Object.create(null);
@@ -27,6 +28,7 @@
       var name = sources[balanser] ? sources[balanser].name : requestedName;
       filter.chosen('sort', name ? [name] : []);
       keepSourceButton();
+      publishSearchSummary();
     }
 
     // The short events query lists providers. Only a separate title lookup may
@@ -35,17 +37,19 @@
       var serial = object.movie.name ? 1 : 0;
       var id = kp || serverIds[server];
       var path = server + '/lite/events?life=true&' + (id ? 'kinopoisk_id=' + id + '&' : '') + 'serial=' + serial;
+      pending++;
+      function finishDirectory() { pending--; pump(); }
       function list(body) {
         if (discovery.closed) return;
         var rows = parseJson(body);
-        if (!Array.isArray(rows)) return;
+        if (!Array.isArray(rows)) { discoveryIncomplete = true; return finishDirectory(); }
         pool.add(server, rows.filter(function (r) {
           return r && /^\/lite\/[a-z0-9_-]+$/i.test((apiUrl(r.url, server) || '').slice(server.length));
-        }), true);
+        }), true, true);
         updateSources();
-        if (search && search.only) pump();
+        finishDirectory();
       }
-      request(discovery, path, 3800).then(list, function () {});
+      request(discovery, path, 3800).then(list, function () { discoveryIncomplete = true; finishDirectory(); });
     }
 
     function discover(server) {
@@ -54,7 +58,8 @@
       var until, polls = 0;
       pending++;
       if (server === WTCH) wtchPending = true;
-      function done() {
+      function done(failed) {
+        if (failed) discoveryIncomplete = true;
         if (server === WTCH) wtchPending = false;
         pending--;
         pump();
@@ -66,10 +71,10 @@
           .then(function (body) {
             if (discovery.closed) return;
             var data = parseJson(body);
-            if (!data || data.accsdb) return done();
+            if (!data || data.accsdb) return done(true);
             if (data.life && data.memkey && !key) return ask(data.memkey);
             var rows = Array.isArray(data) ? data : data.online;
-            if (!Array.isArray(rows)) return done();
+            if (!Array.isArray(rows)) return done(true);
             didRespond = true;
             pool.add(server, rows);
             updateSources();
@@ -78,8 +83,8 @@
               function cancelPoll() { clearTimeout(timer); }
               discovery.keep(cancelPoll);
               pump();
-            } else done();
-          }, done);
+            } else done(key && !data.ready);
+          }, function () { done(true); });
       }
       function start(body) {
         if (discovery.closed) return;
