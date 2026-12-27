@@ -11,8 +11,9 @@
     }
     function exact(item, job, wanted, serial) {
       if (!wanted || item.identityEvidence < 1 || wanted.identity < 1) return false;
-      var voice = SearchPolicy.norm(item.rawVoice || job.voiceName);
+      var voice = SearchPolicy.norm(item.rawVoice);
       if (!wanted.voice || !voice || voice !== SearchPolicy.norm(wanted.voice)) return false;
+      if (!wanted.language || wanted.language === 'UNKNOWN' || SearchPolicy.language(item.audioLanguage) !== wanted.language) return false;
       if ((wanted.version || item.version) && SearchPolicy.norm(wanted.version) !== SearchPolicy.norm(item.version)) return false;
       return !serial || (wanted.season != null && wanted.episode != null && item.season===wanted.season && item.episode===wanted.episode);
     }

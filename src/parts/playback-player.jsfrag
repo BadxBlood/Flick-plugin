@@ -21,10 +21,11 @@
       delete entry.url_reserve;
       entry.flickOwner = owner;
       entry.flickPlayback = {level:typeof entry.url === 'string' && entry.url ? 2 : item.identityEvidence>0 ? 1 : 0, identity:item.identityEvidence || 0, compatible:formatCompatible(entry.url),
+        language:SearchPolicy.language(item.audioLanguage), claimedHeight:Math.max(SearchPolicy.height(item),SearchPolicy.height({quality:entry.quality})),attempt:playToken,
         confirmation:Lampa.Storage.field('player')==='inner'?'PENDING':'UNKNOWN', last:null, run:0, wall:0};
-      if (entry.flickPlayback.compatible===true && entry.flickPlayback.identity>0) entry.flickPlayback.level=3;
+      if (entry.flickPlayback.compatible===true) entry.flickPlayback.level=3;
       entry.flickRoute = String(routeKey(route));
-      if(diag)diag.event('playback_prepare',{route:diag.route(route),provider:route.id,level:entry.flickPlayback.level,identity:entry.flickPlayback.identity,compatible:entry.flickPlayback.compatible});
+      playbackEvidence('playback_prepare',route,entry.flickPlayback);
       entry.error = function (work, retry) {
         if (destroyed || route !== current || !active() || work !== Lampa.Player.playdata() || !Lampa.Player.opened()) return;
         if (!recoveryPlan) recoveryPlan = PlaybackPolicy.plan(Date.now());
@@ -37,7 +38,9 @@
           if (!PlaybackPolicy.take(recoveryPlan, Date.now())) break;
           work.url = url;
           work.timeline = null; // No proof that the reserve has an identical time axis.
-          work.flickPlayback = {level:2,identity:item.identityEvidence || 0,compatible:formatCompatible(url),confirmation:'PENDING',last:null,run:0,wall:0};
+          var state=work.flickPlayback;
+          state.level=3;state.compatible=true;state.confirmation='PENDING';state.last=null;state.run=0;state.wall=0;
+          state.width=null;state.height=null;
           retry(url);
           return;
         }
@@ -54,10 +57,14 @@
       };
     }
 
-    function finishRecovery() {
+    var replacingPlayback=false;
+    function finishRecovery(replace) {
       var work = recovering;
       recovering = null;
-      if (work && Lampa.Player.playdata() === work && Lampa.Player.opened()) Lampa.Player.close();
+      if (work && Lampa.Player.playdata() === work && Lampa.Player.opened()) {
+        replacingPlayback=replace===true;
+        try { Lampa.Player.close(); } finally { replacingPlayback=false; }
+      }
     }
 
     function cancelRecovery() {
@@ -83,6 +90,11 @@
     }
 
     var observedWork, observedVideo, observedUrl;
+    function playbackEvidence(kind,route,state) {
+      if(diag)diag.event(kind,{route:diag.route(route),provider:route.id,attempt:state.attempt,level:state.level,
+        width:state.width,height:state.height,claimedHeight:state.claimedHeight,language:state.language,
+        identity:state.identity,compatible:state.compatible});
+    }
     function onPlayable(event) {
       var data = Lampa.Player.playdata();
       if (!data || !current || data.flickOwner !== owner || data.flickRoute !== String(routeKey(current)) || !active() || !Lampa.Player.opened()) return;
@@ -92,18 +104,22 @@
       if (observedWork !== data || observedUrl !== data.url || observedVideo !== video) {
         observedWork=data; observedUrl=data.url; observedVideo=video; state.last=null; state.run=0; state.wall=0;
         state.compatible=formatCompatible(data.url); state.confirmation='PENDING'; state.height=null; state.width=null;
-        state.level=state.compatible===true && state.identity>0 ? 3 : 2;
+        state.level=state.compatible===true ? 3 : 2;
       }
       var old = state.level;
       PlaybackPolicy.sample(state, video.currentTime, Date.now(), !video.paused && !video.seeking && video.readyState>=2 && Math.abs(event.current-video.currentTime)<0.2);
+      if (state.level>=4) {
+        state.width=video.videoWidth || null; state.height=video.videoHeight || null;
+      }
       if (state.level>=4 && old<4) {
         state.confirmation='STARTED'; rememberSource(data); recordHealth(current,'started');
-        state.width=video.videoWidth || null; state.height=video.videoHeight || null;
-        if(diag)diag.event('playback',{route:diag.route(current),provider:current.id,level:4,height:state.height,identity:state.identity,compatible:state.compatible});
+        playbackEvidence('playback',current,state);
       }
-      if (state.level===5 && old<5) { state.confirmation='STABLE'; recordHealth(current,'stable'); if(diag)diag.event('playback',{route:diag.route(current),provider:current.id,level:5,height:state.height,identity:state.identity,compatible:state.compatible}); }
+      if (state.level===5 && old<5) { state.confirmation='STABLE'; recordHealth(current,'stable'); playbackEvidence('playback',current,state); }
       // Diagnostics expose no stream URL or timestamps from personal playback.
-      filter.render().find('.filter--sort').attr('data-flick-playback', JSON.stringify({level:state.level,identity:state.identity,compatible:state.compatible,confirmation:state.confirmation,height:state.height || null}));
+      filter.render().find('.filter--sort').attr('data-flick-playback', JSON.stringify({level:state.level,identity:state.identity,
+        compatible:state.compatible,confirmation:state.confirmation,language:state.language,claimedHeight:state.claimedHeight,
+        width:state.width || null,height:state.height || null}));
     }
 
     // --- Play element ---
@@ -156,11 +172,11 @@
           if (!isRecovery) { recoveryPlan = PlaybackPolicy.plan(Date.now()); badMedia = Object.create(null); }
           if (!recoveryPlan || !PlaybackPolicy.take(recoveryPlan, Date.now())) { finishRecovery(); Lampa.Noty.show(tr('no_spare')); return; }
           if (current) recoveryPlan.routes[current.url]=true;
-          stopSearch(null, 'playback');
-          if (searchSummary && searchSummary.deferred) { searchSummary.deferred.scope.close(); searchSummary.deferred = null; }
+          pauseSearchForPlayback();
           _this.getFileUrl(item, function (json, json_call, failure) {
             if (json && json.url) {
               var playlist = [];
+              if (json.audioLanguage) item.audioLanguage=json.audioLanguage;
               var first = _this.toPlayElement(item);
               first.url      = json.url;
               first.headers  = json_call.headers || json.headers;
@@ -191,6 +207,7 @@
                       cell.url = function (call) {
                         _this.getFileUrl(elem, function (stream, sj) {
                           if (stream && stream.url) {
+                            if (stream.audioLanguage) elem.audioLanguage=stream.audioLanguage;
                             cell.url = stream.url;
                             cell.quality = sj.quality || elem.qualitys;
                             cell.segments = sj.segments || elem.segments;
@@ -224,7 +241,7 @@
               if (first.url) {
                 first.isonline = true;
                 monitor(first, item);
-                finishRecovery();
+                finishRecovery(true);
                 Lampa.Player.play(first);
                 Lampa.Player.playlist(playlist);
                 if (first.subtitles_call) _this.loadSubtitles(first.subtitles_call);

@@ -136,8 +136,8 @@
           var episode = serial && episodes.length ? episodes.find(function (e) { return e.episode_number === element.episode; }) : false;
           var episode_num  = element.episode || index + 1;
           var episode_last = choice.episodes_view[element.season];
-          var voice_name = choice.voice_name || element.voice_name || (serial ? 'Неизвестно' : element.text) || 'Неизвестно';
-          element.voice_name = voice_name;
+          var voice_name = element.voice_name || tr('audio_unknown');
+          if (element.audioLanguage && element.audioLanguage !== 'UNKNOWN') voice_name += ' · ' + element.audioLanguage;
 
           // --- Flick: определяем качество и дату ---
           var best_quality = '';
@@ -239,7 +239,7 @@
             if (!serial) choice.movie_view = hash_behold;
             else choice.episodes_view[element.season] = episode_num;
             _this.saveChoice(choice);
-            var vn = choice.voice_name || element.voice_name || element.title;
+            var vn = element.voice_name || tr('audio_unknown');
             if (vn.length > 30) vn = vn.slice(0, 30) + '...';
             _this.watched({ balanser: balanser, balanser_name: Lampa.Utils.capitalizeFirstLetter(sources[balanser] ? sources[balanser].name : balanser), voice_id: choice.voice_id, voice_name: vn, episode: element.episode, season: element.season });
           };

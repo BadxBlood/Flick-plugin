@@ -5,6 +5,7 @@ on:
     branches:
       - work/flick-engineering-baseline
       - work/flick-6-2-coverage
+      - work/flick-6-3-playable-coverage
     paths:
       - '.github/workflows/stage1-audit.yml'
       - 'tests/**'
@@ -21,6 +22,16 @@ concurrency:
 
 jobs:
   browser-audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lampa: '3.3.1'
+            revision: b9dce426b7561ad88a4c675581021f6482dfa7af
+            bundle: 08b3faf5fa9b8f99083032cea15b24ce51919aca5e884779ea26fee66a0f21c1
+          - lampa: '3.5.5'
+            revision: 19027fa557f4497016f8ce0233bfee3003285b2f
+            bundle: 6b2f0ffbcebfef723932c7d4cd731e4244d4bf5d18f9d6a3b6f815c708aec46e
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -47,13 +58,13 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: yumata/lampa
-          ref: 19027fa557f4497016f8ce0233bfee3003285b2f
+          ref: ${{ matrix.revision }}
           path: .audit-lampa
           persist-credentials: false
       - name: Verify Lampa and generate silent local fixture
         run: |
-          test "$(git -C .audit-lampa rev-parse HEAD)" = 19027fa557f4497016f8ce0233bfee3003285b2f
-          test "$(git hash-object .audit-lampa/app.min.js)" = ae8eccfd8297fc2bbe0935a95f0c83b18cc1f5b2
+          test "$(git -C .audit-lampa rev-parse HEAD)" = "${{ matrix.revision }}"
+          echo "${{ matrix.bundle }}  .audit-lampa/app.min.js" | sha256sum --check
           if ! command -v ffmpeg; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
           ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=320x180:rate=15 -t 10 -an -c:v libvpx /tmp/flick-audit-test.webm
       - name: Run domain contracts, offline feasibility and runtime capability probe
@@ -64,10 +75,11 @@ jobs:
           node tests/search-policy.cjs
           node tests/search-scheduler.cjs
           node tests/stage62.cjs
+          node tests/stage63.cjs
           node tests/playback-policy.cjs
           node tests/feasibility.cjs
           node tests/runtime-capabilities.cjs
-      - name: Run 32 scenarios including replacement independence tests
+      - name: Run Lampa ${{ matrix.lampa }} browser scenarios
         if: always()
         env:
           LAMPA_DIR: ${{ github.workspace }}/.audit-lampa
@@ -83,6 +95,7 @@ jobs:
           LAMPA_DIR: ${{ github.workspace }}/.audit-lampa
           TEST_VIDEO: /tmp/flick-audit-test.webm
           BENCH_N: '5'
+          STRICT: '1'
         run: |
           node --check tests/regression.cjs
           set -o pipefail

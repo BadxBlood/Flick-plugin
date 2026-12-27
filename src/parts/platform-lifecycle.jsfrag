@@ -24,11 +24,13 @@
       restoreContent();
     };
 
+    var playerReturnTimer;
     this.destroy = function () {
 
       if (destroyed) return;
       destroyed = true;
       menuFrame = null;
+      clearTimeout(playerReturnTimer);
       clearTimeout(recoveryTimer);
       recoveryTimer = null;
       playToken++;
@@ -36,9 +38,11 @@
       discovery.close();
       if (searchSummary && searchSummary.deferred) searchSummary.deferred.scope.close();
       searchSummary = null;
+      pausedSearch = null;
       if (activeScope) activeScope.close();
       cancelResolution();
-      Lampa.Player.listener.remove('close', cancelRecovery);
+      Lampa.Player.listener.remove('close', onPlayerClose);
+      Lampa.Player.listener.remove('destroy', onPlayerDestroy);
       Lampa.PlayerVideo.listener.remove('timeupdate', onPlayable);
       this.clearImages();
       filter.destroy();
@@ -46,6 +50,26 @@
       scroll.destroy();
     };
 
-    Lampa.Player.listener.follow('close', cancelRecovery);
+    function onPlayerClose(event) {
+      cancelRecovery();
+      if (!replacingPlayback && event && event.data && event.data.flickOwner === owner) {
+        clearTimeout(playerReturnTimer);
+        resumeSearch();
+      }
+    }
+    function onPlayerDestroy() {
+      if (replacingPlayback || !(observedWork || recovering || pausedSearch)) return;
+      // Lampa 3.3.1 has no close event. Playlist switches also destroy the
+      // player, so wait for Lampa to restore content or install its next item.
+      var token = playToken;
+      clearTimeout(playerReturnTimer);
+      playerReturnTimer = setTimeout(function () {
+        if (!active() || token !== playToken || Lampa.Player.playdata() || Lampa.Player.opened()) return;
+        cancelRecovery();
+        resumeSearch();
+      }, 0);
+    }
+    Lampa.Player.listener.follow('close', onPlayerClose);
+    Lampa.Player.listener.follow('destroy', onPlayerDestroy);
     Lampa.PlayerVideo.listener.follow('timeupdate', onPlayable);
   }

@@ -102,3 +102,12 @@ Existing positive fallback fixtures now explicitly provide matching IMDb IDs and
 
 
 Stage 6 final: 6 new browser scenarios / 11 assertions; mirror before other provider (known eligible mirror), HTTP 403 fixture with launch trace distinguishes native repeated HTTP GETs from plugin retry. Same-entry reserve, chained failures, unknown-identity stop, L5 true native progressing interval. 41 total regression executions, 97 PASS, zero harness/uncaught/route errors, exact Stage 5 baseline gate plus added checks. All 32 legacy cases still PASS. Existing tv-stop verifies no successful video request after player is closed; does not establish physical TV behavior. Native post-start error boundary injection checks replacement URL; real post-start decoder error remains untested. No runtime third-party launch or real provider API execution.
+## Stage 6.3
+
+| Проверки | Покрытие |
+|---|---|
+| `node tests/stage63.cjs` | Отсутствующий URL, невалидный ответ, запрещённый URL, явное ограничение, дорожки разного языка у одного провайдера, низкое качество нужного языка выше иностранного, явный выбор языка, корректный ID при другом языке, противоречие языка при resolve, неизвестный язык, трейлер, карта `quality` без основного URL. |
+| `STRICT=1 node tests/regression.cjs` | Видимый ручной выбор неизвестного языка, подпись каждой строки, разрешённый URL с неудачей запуска и повтором, доступная кнопка «Источник», L5 без подтверждённых фильма и языка, 2160p заявлено / 320×180 декодировано, возобновление только незавершённых запросов при возврате, без перехвата фокуса. |
+| `node tests/lampa.cjs`; `node tests/stage62.cjs` | Отмена восстановления (`tv-stop`), опциональность, ограничение и очистка диагностики, приватность экспорта. Перепроверка на двух закреплённых версиях Lampa в CI. |
+
+Предыдущие сценарии и идентификаторы проверок сохранены. Положительные тесты резерва задают явный общий язык и соответствующий ID. Проверка утечек ожидает ровно три подписки во время работы (добавилась `Player.destroy` для Lampa 3.3.1) и ноль после выхода. Реальные каталоги и физические ТВ этой матрицей не проверяются.

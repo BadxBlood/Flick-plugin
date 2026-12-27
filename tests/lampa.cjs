@@ -84,7 +84,7 @@ async function scenario(browser, name, test) {
     const html = body => {
       // Recovery fixtures explicitly establish same content and audio; old unverified cross-route auto-play no longer allowed.
       if (['fatal','no-url','tv-exact','tv-fail','tv-stop','tv-voice'].includes(name)) body=body.replace(/data-json='([^']+)'/g,(_,raw)=>{
-        const j=JSON.parse(raw); j.imdb_id='tt0000033'; if(!j.voice_name) j.voice_name='Studio';
+        const j=JSON.parse(raw); j.imdb_id='tt0000033'; j.audio_language='ru'; if(!j.voice_name) j.voice_name='Studio';
         return "data-json='"+JSON.stringify(j)+"'";
       });
       return r.fulfill({body,headers,contentType:'text/html'});

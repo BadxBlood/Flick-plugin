@@ -8,6 +8,7 @@
         titles: [norm(movie.original_title || movie.original_name), norm(movie.title || movie.name)].filter(Boolean) };
     }
     function evidence(card, data) {
+      if (/^(trailer|teaser|clip|preview|snippet|sample)$/.test(norm(data.assetType))) return -1;
       var matched = false, conflict = false;
       ['imdb','kp','tmdb'].forEach(function (k) {
         if (card[k] && data[k]) { if (card[k] === norm(data[k])) matched = true; else conflict = true; }
@@ -17,28 +18,43 @@
       if (data.title && card.titles.indexOf(norm(data.title)) < 0) return -1;
       return data.title && card.year && year(data.year) === card.year ? 1 : 0;
     }
-    function height(item) {
-      var labels = Object.keys(item.quality || {});
-      return labels.reduce(function (best, q) {
-        var match = /^(2160|1440|1080|720|576|540|480|360|240)p?$/i.exec(q);
-        return Math.max(best, /^4k$/i.test(q) ? 2160 : match ? Number(match[1]) : 0);
-      }, 0);
+    function qualityHeight(value) {
+      var match = /^(2160|1440|1080|720|576|540|480|360|240)p?$/i.exec(value);
+      return /^4k$/i.test(value) ? 2160 : match ? Number(match[1]) : 0;
     }
-    function audio(item, job) { return norm(item.sourceVoice || item.voice_name || job.voiceName); }
+    function height(item) {
+      return Object.keys(item.quality || {}).reduce(function (best, q) { return Math.max(best,qualityHeight(q)); },0);
+    }
+    function language(value) {
+      if (typeof value !== 'string') return 'UNKNOWN';
+      var code = norm(value).replace(/_/g, '-');
+      if (/^(ru|uk|ka|en)(-[a-z]{2})?$/.test(code)) return code.slice(0,2);
+      var names = {'rus':'ru','russian':'ru','русский':'ru','ukr':'uk','ukrainian':'uk','українська':'uk',
+        'kat':'ka','geo':'ka','georgian':'ka','ქართული':'ka','eng':'en','english':'en','original':'original'};
+      return Object.prototype.hasOwnProperty.call(names,code) ? names[code] : 'UNKNOWN';
+    }
+    function audioLanguage(data) {
+      var first = language(data.audio_language), second = language(data.audio_lang);
+      return first === second || second === 'UNKNOWN' ? first : first === 'UNKNOWN' ? second : 'UNKNOWN';
+    }
+    function audio(item) { return norm(item.rawVoice || item.sourceVoice || item.voice_name); }
     function candidate(item, job, wanted, history, serial) {
-      if (item.identityEvidence < 0 || (wanted.voice && audio(item, job) !== norm(wanted.voice)) ||
+      var audioCode = language(item.audioLanguage);
+      if (item.identityEvidence < 0 || (wanted.voice && audio(item) !== norm(wanted.voice)) ||
+          (wanted.language && audioCode !== wanted.language) ||
           (wanted.season != null && item.season !== wanted.season) || (wanted.episode != null && item.episode !== wanted.episode)) return null;
       if (serial && (item.season == null || item.episode == null)) return null;
       return { item: item, job: job, identity: item.identityEvidence || 0, height: height(item),
         season: serial ? item.season : 0, episode: serial ? item.episode : 0,
-        verified: 0, success: (typeof history === 'function' ? history(job.route) : job.route.server === history) ? 1 : 0,
-        dedup: JSON.stringify([job.route.id,item.url,audio(item,job),item.season,item.episode,Object.keys(item.quality || {}).sort().map(function (q) { return [q,item.quality[q]]; })]),
-        key: JSON.stringify([job.route.id,job.route.url,item.url,audio(item,job),item.season,item.episode]) };
+        language: audioCode, preferred: Number(audioCode !== 'UNKNOWN' && audioCode === wanted.preferredLanguage),
+        success: (typeof history === 'function' ? history(job.route) : job.route.server === history) ? 1 : 0,
+        dedup: JSON.stringify([job.route.id,item.url,audio(item),audioCode,item.season,item.episode,item.version,Object.keys(item.quality || {}).sort().map(function (q) { return [q,item.quality[q]]; })]),
+        key: JSON.stringify([job.route.id,job.route.url,item.url,audio(item),audioCode,item.season,item.episode,item.version]) };
     }
     function compare(a,b) {
       return b.identity-a.identity || a.season-b.season || a.episode-b.episode ||
-        b.verified-a.verified || b.height-a.height || b.success-a.success ||
+        b.preferred-a.preferred || b.height-a.height || b.success-a.success ||
         (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
     }
-    return {content:content,evidence:evidence,height:height,audio:audio,candidate:candidate,compare:compare,norm:norm};
+    return {content:content,evidence:evidence,height:height,qualityHeight:qualityHeight,audio:audio,audioLanguage:audioLanguage,language:language,candidate:candidate,compare:compare,norm:norm};
   }());

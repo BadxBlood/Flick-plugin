@@ -11,7 +11,7 @@
     var current, balanser, filter_sources = [];
     var discovery = new Scope(), search, playback, pending = 0, destroyed = false;
     var discoveredHosts = Object.create(null), discoveryIncomplete = false;
-    var searchSummary = null, renderFocusIndex = -1;
+    var searchSummary = null, pausedSearch = null, renderFocusIndex = -1;
     var tried = Object.create(null), activeScope, last, initialized, images = [];
     var menuFrame = null, resolutionRequest = null, manualIntent = false, recoveryTimer = null;
     var filter_find = { season: [], voice: [] };
@@ -30,7 +30,12 @@
     var metadataAttempts = Object.create(null), directoryAttempts = Object.create(null);
     var diag = FlickDiagnostics.start(object.movie, meta, hosts);
     var metadataStarted = false;
-    if (diag) discovery.trace = function(phase, status, duration) { diag.event('request',{phase:phase,status:status,duration:duration}); };
+    if (diag) {
+      discovery.requestId=diag.requestId;
+      discovery.trace=function(phase,status,duration,httpStatus,requestId){
+        diag.event('request',{phase:phase,status:status,duration:duration,httpStatus:httpStatus,request:requestId});
+      };
+    }
     var recovering = null, recoveryPlan = null, routeHistory = PlaybackPolicy.clean(Lampa.Storage.get('flick_route_health', []), Date.now()), previousList, statusByRoute = Object.create(null);
     function tr(key) { return Lampa.Lang.translate('flick_' + key); }
     // Bound operations retain their existing legacy result/signature; no extra requests.

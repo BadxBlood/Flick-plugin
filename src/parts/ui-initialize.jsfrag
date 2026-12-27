@@ -92,7 +92,9 @@
             if (row.stype === 'voice') choice.voice_name = chosen.text;
             self.saveChoice(choice);
             manualIntent = true;
-            begin({ voice: choice.voice_name }, balanser, chosen.url);
+            var wanted={voice:choice.voice_name};
+            if (row.stype==='voice' && chosen.audioLanguage!=='UNKNOWN') wanted.language=chosen.audioLanguage;
+            begin(wanted, balanser, chosen.url);
           }, showFilters);
         }
       });

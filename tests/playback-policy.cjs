@@ -11,8 +11,8 @@ test('level L4 requires advancing samples; seek, pause and canplay alone are not
  assert.equal(s.level,5);
 });
 test('exact recovery refuses unknown identity, wrong episode, voice or version',()=>{
- const w={identity:2,season:0,episode:2,voice:'Studio',version:'cut'};
- const i={identityEvidence:2,season:0,episode:2,rawVoice:'Studio',version:'cut'};
+ const w={identity:2,season:0,episode:2,voice:'Studio',language:'ru',version:'cut'};
+ const i={identityEvidence:2,season:0,episode:2,rawVoice:'Studio',audioLanguage:'ru',version:'cut'};
  assert.ok(P.exact(i,{},w,true));
  for(const patch of [{identityEvidence:0},{season:1},{episode:1},{rawVoice:'Other'},{version:'other'},{version:''}])assert.equal(P.exact({...i,...patch},{},w,true),false);
  assert.equal(P.exact(i,{}, {...w,identity:0},true),false);

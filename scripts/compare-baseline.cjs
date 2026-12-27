@@ -46,7 +46,10 @@ const additions={
   'ui-during-response':['source-during-loading','response-preserves-menu-and-focus','response-return-focus'],
   'ui-rapid-switch':['choose-B','choose-C','choose-C-again','latest-manual-selection-wins','no-duplicate-manual-request','no-unrequested-playback'],
   'ui-exit-resources':['source-during-loading','exit-cleans-owned-resources','reopen-after-cancel'],
-  'ui-playback-return':['advancing-video','player-return-focus-and-state']
+  'ui-playback-return':['advancing-video','player-return-focus-and-state'],
+  'stage63-audio-order':['local-audio-order-and-per-row-labels','unknown-is-manually-playable'],
+  'stage63-stream-retry':['source-button-stays-visible-and-route-available','retry-same-stream-decodes','l5-does-not-confirm-title-language-or-claimed-quality'],
+  'stage63-return-resume':['local-fixture-plays','no-resume-while-playing','resume-only-outstanding-and-preserve-view']
 };
 for(const name of Object.keys(additions))reference.push({name,iteration:0,checks:additions[name].map(id=>({id,status:'PASS'}))});
 reference.sort((a,b)=>a.name.localeCompare(b.name)||a.iteration-b.iteration);

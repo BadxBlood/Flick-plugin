@@ -18,13 +18,14 @@
     return new Promise(function (resolve, reject) {
       if (!url || scope.closed) return reject(searchError(scope.closed ? 'cancelled' : 'invalid_response'));
       var net = new Lampa.Reguest(), done = false, started=scope.trace?Date.now():0;
-      function finish(data, status) {
+      var requestId = scope.requestId && scope.requestId();
+      function finish(data, status, httpStatus) {
         if (done) return;
         done = true;
         clearTimeout(timer);
         scope.release(cancel);
         net.clear();
-        if(scope.trace)scope.trace(phase||scope.phase||'other',scope.closed?'cancelled':status||(data==null||typeof data==='string'&&!data.trim()?'invalid_response':'ok'),Date.now()-started);
+        if(scope.trace)scope.trace(phase||scope.phase||'other',scope.closed?'cancelled':status||(data==null||typeof data==='string'&&!data.trim()?'invalid_response':'ok'),Date.now()-started,httpStatus,requestId);
         if (scope.closed) reject(searchError('cancelled'));
         else if (status) reject(searchError(status));
         else if (typeof data === 'string' && !data.trim()) reject(searchError('invalid_response'));
@@ -35,11 +36,11 @@
       function failure(error, exception) {
         var status = Number(error && error.status);
         finish(null, exception === 'timeout' || status === 408 || status === 504 ? 'timeout' :
-          status === 401 || status === 403 ? 'access_denied' : 'network_error');
+          status === 401 || status === 403 ? 'access_denied' : 'network_error',status);
       }
       var timer = setTimeout(function () { finish(null, 'timeout'); }, timeout);
       scope.keep(cancel);
-      if(scope.trace)scope.trace(phase||scope.phase||'other','pending',0);
+      if(scope.trace)scope.trace(phase||scope.phase||'other','pending',0,null,requestId);
       net.timeout(timeout);
       try { net['native'](url, function (data) { finish(data); }, failure, false, { dataType: 'text', timeout: timeout }); }
       catch (error) { failure(error); }

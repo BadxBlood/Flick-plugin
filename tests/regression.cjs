@@ -18,7 +18,7 @@ const item=(name,quality='',extra={})=>{
   const data={method:'play',url,title:name,...(quality?{quality:{[quality]:url}}:{}),...extra};
   return '<div class="videos__item" data-json=\''+JSON.stringify(data)+'\'>'+name+'</div>';
 };
-const recItem=(name,quality='',extra={})=>item(name,quality,{imdb_id:'tt0000033',voice_name:'Studio',...extra});
+const recItem=(name,quality='',extra={})=>item(name,quality,{imdb_id:'tt0000033',voice_name:'Studio',audio_language:'ru',...extra});
 const source=(name,url='/list')=>({name,balanser:name,url,show:true});
 const html=body=>({body,contentType:'text/html'});
 const response=(body,delay=0)=>({...html(body),delay});
@@ -41,6 +41,12 @@ const cases={
   'switch-card':config(defaultRoutes.slice(0,1),[response(item('initial','720p'))],{byId:true}),
   'reload':config(defaultRoutes.slice(0,1),[response(item('A result','720p'))]),
   'playback-return':config(defaultRoutes.slice(0,1),[response(item('A result','720p'))]),
+  'stage63-return-resume':config(defaultRoutes.slice(0,2),[response(item('A result','720p')),response(item('B result','2160p'))]),
+  'stage63-audio-order':config(defaultRoutes.slice(0,1),[response(
+    recItem('Foreign','2160p',{audio_language:'ka',voice_name:'Dub Label'})+
+    recItem('Russian','720p',{voice_name:'Different Studio'})+
+    recItem('Unknown','1080p',{audio_language:null,voice_name:'Unverified Studio'}))]),
+  'stage63-stream-retry':config(defaultRoutes.slice(0,1),[response(item('Retry same stream','2160p'))]),
   'startup-failure':config(defaultRoutes.slice(0,2),[response(recItem('missing','720p'),20),response(recItem('B valid','720p'),300)]),
   'after-start-failure':config(defaultRoutes.slice(0,2),[response(recItem('A result','720p'),20),response(recItem('B valid','720p'),300)]),
   'episode-voice-fallback':config(defaultRoutes.slice(0,2),[response(recItem('missing','720p',{season:2,episode:3,voice_name:'Studio'}),20),response(recItem('Other episode','2160p',{season:2,episode:2,voice_name:'Studio'})+recItem('Other voice','2160p',{season:2,episode:3,voice_name:'Other'})+recItem('Exact','720p',{season:2,episode:3,voice_name:'Studio'}),300)],{serial:true}),
@@ -93,7 +99,9 @@ async function run(browser,name,cfg,iteration=0){
       const headers={'access-control-allow-origin':'*'};
       if(u.host==='media.test'){
         calls.push({type:'media',path:u.pathname,t:now()});
-        if(['/missing.webm','/missing2.webm'].includes(u.pathname))return await r.fulfill({status:404,headers});
+       if(['/missing.webm','/missing2.webm'].includes(u.pathname))return await r.fulfill({status:404,headers});
+       if(name==='stage63-stream-retry'&&calls.filter(x=>x.type==='media').length<=2&&!cfg.retryReady)
+         return await r.fulfill({status:404,headers});
         if(u.pathname==='/expired.webm')return await r.fulfill({status:403,headers});
         const from=Number(r.request().headers().range?.match(/\d+/)?.[0]||0);
         return await r.fulfill({status:206,body:video.subarray(from),contentType:'video/webm',headers:{...headers,'accept-ranges':'bytes','content-range':`bytes ${from}-${video.length-1}/${video.length}`}});
@@ -107,7 +115,8 @@ async function run(browser,name,cfg,iteration=0){
       else if(cfg.byId)spec=response(item('Card '+entry.id,'720p'),entry.id==='33'?950:40);
       else if(cfg.retry&&calls.filter(x=>x.type==='route').length>1)spec=response(item('Retry result','720p'));
       else spec=cfg.lists[i]||{status:404};
-      if((cfg.hold&&entry.type==='route'&&u.pathname==='/list')||(cfg.holdDiscovery&&entry.type==='discovery'))await routeGate;
+       if((cfg.hold&&entry.type==='route'&&u.pathname==='/list')||(cfg.holdDiscovery&&entry.type==='discovery')||
+         (name==='stage63-return-resume'&&entry.type==='route'&&i===1))await routeGate;
       await wait(spec.delay||0);entry.responseT=now();entry.status=spec.status||200;
       if(!page.isClosed())await r.fulfill({...spec,delay:undefined,headers});
     }catch(e){if(!page.isClosed()&&!/Target closed|intercept|already handled|cancelled/i.test(e.message))routeErrors.push(e.message);}
@@ -199,7 +208,7 @@ async function run(browser,name,cfg,iteration=0){
       await page.waitForFunction(()=>testFilter.get('sort').some(x=>x.source==='a'));
       const before=await page.evaluate(()=>{const root=Lampa.Activity.active().activity.render();const button=root.find('.filter--sort');Navigator.focus(button[0]);button.trigger('hover:enter');
         return {opened:Lampa.Select.opened(),controller:Lampa.Controller.enabled().name,button:button.hasClass('selector')&&!button.hasClass('hide'),rows:Lampa.Select.render().find('.selectbox-item__title').toArray().map(x=>x.textContent),stats:{...uiAudit}};});
-      check('source-during-loading',before.opened&&before.controller==='select'&&before.button&&before.stats.playerListeners===2&&before.stats.timers>0,before);
+      check('source-during-loading',before.opened&&before.controller==='select'&&before.button&&before.stats.playerListeners===3&&before.stats.timers>0,before);
       if(name==='ui-during-response'){
         await page.evaluate(()=>{window.menuNode=Lampa.Select.render().find('.selectbox-item.selector')[0];Navigator.focus(window.menuNode);});
         releaseRoute();await itemReady();
@@ -284,7 +293,7 @@ async function run(browser,name,cfg,iteration=0){
           }
           return {success,failures,stats:{...uiAudit}};
         });
-        check('100-open-close-with-focus',stress.success===100&&stress.stats.playerListeners===2,stress);
+        check('100-open-close-with-focus',stress.success===100&&stress.stats.playerListeners===3,stress);
         const before=calls.length;await openSources();check('reselect-A',await choose('A'),await capture());await wait(300);
         check('same-source-no-new-operation',calls.slice(before).filter(x=>x.type==='route').length===0, calls.slice(before));
         await page.evaluate(()=>Lampa.Activity.backward());await page.waitForFunction(()=>uiAudit.destroyed===1);
@@ -341,7 +350,36 @@ async function run(browser,name,cfg,iteration=0){
         await page.evaluate(()=>$('.flick-item').first().trigger('hover:enter'));
         await page.waitForSelector('.flick-recovery');await wait(850);
         check('s6-no-unverified-autoplay',!calls.some(x=>x.type==='media'&&x.path.includes('B%20valid'))&&!await page.evaluate(()=>Lampa.Player.opened()),calls);
-      }else if(name==='playback-return'||name==='startup-failure'||name==='after-start-failure'||name==='episode-voice-fallback'||name==='benchmark'){
+       }else if(name==='stage63-audio-order'){
+         check('local-audio-order-and-per-row-labels',initial.items[0]?.title==='Russian'&&
+           initial.items.find(x=>x.title==='Foreign')?.info.includes('Dub Label · ka')&&
+           initial.items.find(x=>x.title==='Unknown')?.info.includes('Unverified Studio'),initial);
+         check('unknown-is-manually-playable',await play(initial.items.findIndex(x=>x.title==='Unknown')),playback);
+       }else if(name==='stage63-stream-retry'){
+         await page.evaluate(()=>$('.flick-item').first().trigger('hover:enter'));
+         await page.waitForSelector('.flick-recovery',{state:'attached'});
+         check('source-button-stays-visible-and-route-available',await page.locator('.filter--sort').isVisible()&&
+           (await capture()).sources[0]?.subtitle==='',await capture());
+         cfg.retryReady=true;
+         check('retry-same-stream-decodes',await play(),playback);
+         await page.waitForFunction(()=>JSON.parse(document.querySelector('.filter--sort')?.getAttribute('data-flick-playback')||'null')?.level===5,{},{timeout:6500});
+         const evidence=await page.evaluate(()=>JSON.parse(document.querySelector('.filter--sort').getAttribute('data-flick-playback')));
+         check('l5-does-not-confirm-title-language-or-claimed-quality',evidence.identity===0&&evidence.language==='UNKNOWN'&&
+           evidence.claimedHeight===2160&&evidence.width===320&&evidence.height===180,evidence);
+       }else if(name==='stage63-return-resume'){
+         await awaitCall(x=>x.type==='route'&&x.host==='b.test');
+         const before=await capture();
+         check('local-fixture-plays',await play(),playback);
+         check('no-resume-while-playing',calls.filter(x=>x.type==='route'&&x.host==='b.test').length===1,await capture());
+         await page.evaluate(()=>Lampa.Player.close());
+         releaseRoute();
+         try {
+           await page.waitForFunction(()=>JSON.parse(document.querySelector('.filter--sort')?.getAttribute('data-flick-search')||'null')?.checked===2,{},{timeout:2500});
+         } catch {}
+         const after=await capture();
+         check('resume-only-outstanding-and-preserve-view',after.search?.checked===2&&after.search.unique===2&&
+           calls.filter(x=>x.type==='route'&&x.host==='a.test').length===1&&after.items[0]?.title===before.items[0]?.title&&after.controller==='content',after);
+       }else if(name==='playback-return'||name==='startup-failure'||name==='after-start-failure'||name==='episode-voice-fallback'||name==='benchmark'){
         const ok=await play();check('advancing-video',ok,playback);
         if(ok&&name==='episode-voice-fallback')check('same-episode-voice-reserve',playback.episode===3&&playback.voice==='Studio'&&playback.url===base+'Exact.webm',playback);
         if(ok&&name==='after-start-failure'){

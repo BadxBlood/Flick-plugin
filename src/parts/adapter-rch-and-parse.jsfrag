@@ -62,20 +62,21 @@
   function readItems(body, route, movie) {
     var doc = document.createElement('template');
     doc.innerHTML = typeof body === 'string' ? body : '';
-    var blocked = false, malformed = false;
+    var blocked = false, malformed = false, missing = 0, disallowed = 0;
+    var operations={play:0,call:0,link:0};
     function list(selector) {
       var result = [], seen = Object.create(null);
       Array.prototype.forEach.call(doc.content.querySelectorAll(selector), function (node) {
         var data = parseJson(node.getAttribute('data-json'));
-        if (!data) { malformed = true; return; }
+        if (!data || Array.isArray(data) || typeof data!=='object') { malformed = true; return; }
+        if (Object.prototype.hasOwnProperty.call(operations,data.method)) operations[data.method]++;
         if (unavailable([node.textContent, data.title, data.translate, data.msg, data.voice_name].join(' '))) {
           blocked = true;
           return;
         }
-        if (!data.url) return;
+        if (!data.url) { missing++; return; }
         var text = label(node.textContent || data.title);
         var voice = label(data.voice_name || data.translate);
-        if (!voice && !movie.name && text !== movie.title && text !== data.title) voice = text;
         if (/^(\d+p|4k|по умолчанию|неизвестно)$/i.test(voice)) voice = '';
         var url = data.method === 'play' ? mediaUrl(data.url, route.server) : apiUrl(data.url, route.server);
         var seasonValue = node.getAttribute('s');
@@ -83,8 +84,10 @@
         var season = seasonValue == null || seasonValue === '' ? undefined : parseInt(seasonValue, 10);
         if (!isFinite(season) || season < 0) season = undefined;
         var episode = parseInt(node.getAttribute('e') || data.episode, 10) || undefined;
-        var key = [url, season, episode, data.method, data.voice_name || data.translate || ''].join('|');
-        if (!url || seen[key]) return;
+        var audioLanguage = SearchPolicy.audioLanguage(data);
+        var key = JSON.stringify([url,season,episode,data.method,voice,audioLanguage,data.version]);
+        if (!url) { disallowed++; return; }
+        if (seen[key]) return;
         seen[key] = true;
         var quality = qualityMap(data.quality, route.server);
         if (!movie.name && data.method === 'play' && /^\d+p$/i.test(text) && !Object.keys(quality).length) {
@@ -96,8 +99,9 @@
           active: node.classList.contains('active'), season: season, episode: episode,
           identityData: { imdb: data.imdb_id, kp: data.kinopoisk_id || data.kp_id, tmdb: data.tmdb_id,
             year: data.year, title: data.movie_title || data.original_title || (data.year ? data.title : ''),
-            kind: data.media_type === 'tv' ? 'series' : data.media_type === 'movie' ? 'movie' : '' },
-          rawVoice: data.voice_name || data.translate || '', version: typeof data.version === 'string' ? label(data.version) : '', language: data.language || null,
+             kind: data.media_type === 'tv' ? 'series' : data.media_type === 'movie' ? 'movie' : '',
+             assetType: data.asset_type || data.video_type || data.media_type },
+          rawVoice: voice, version: typeof data.version === 'string' ? label(data.version) : '', audioLanguage: audioLanguage,
           title: label(data.title || text), voice_name: voice, sourceVoice: voice,
           quality: quality, subtitles: data.subtitles, segments: data.segments, date: label(data.date),
           stream: mediaUrl(data.stream, route.server), year: label(data.year), details: label(data.details),
@@ -106,6 +110,7 @@
       });
       return result;
     }
-    return { items: list('.videos__item'), buttons: list('.videos__button'), blocked: blocked, malformed: malformed };
+    var items=list('.videos__item'), buttons=list('.videos__button');
+    return {items:items,buttons:buttons,blocked:blocked,malformed:malformed,missing:missing,disallowed:disallowed,operations:operations};
   }
 

@@ -40,10 +40,16 @@
       param: { name: 'flick_z01_http', type: 'trigger', default: false },
       field: { name: 'z01.online (HTTP)', description: Lampa.Lang.translate('flick_wtch_info') }
     });
+    api.addParam({component:COMPONENT_ID,param:{name:'flick_audio_language',type:'select',default:'auto',
+      values:{auto:'Lampa',ru:'Русский',uk:'Українська',ka:'ქართული',en:'English',original:'Original'}},
+      field:{name:Lampa.Lang.translate('flick_audio_preference')}});
     api.addParam({component:COMPONENT_ID,param:{name:'flick_wikidata',type:'trigger',default:false},
       field:{name:'Wikidata: ID метаданных',description:'Дополнительный поиск идентификаторов по точному ID. Передаёт только публичный ID произведения; не видео.'}});
     api.addParam({component:COMPONENT_ID,param:{name:'flick_diagnostics',type:'trigger',default:false},
       field:{name:'Диагностика Flick',description:'Локальный отчёт без названий, URL и учётных данных. Включите до открытия карточки.'}});
+    api.addParam({component:COMPONENT_ID,param:{name:'flick_diagnostics_vpn',type:'select',default:'unknown',
+      values:{unknown:'Не указано',on:'Включён',off:'Выключен'}},
+      field:{name:'VPN: метка в диагностике',description:'Укажите перед открытием карточки. Flick не определяет состояние VPN.'}});
     api.addParam({component:COMPONENT_ID,param:{name:'flick_diag_export',type:'button'},
       field:{name:'Экспорт диагностики (JSON)',description:'Скачать отчёт текущего сеанса.'},
       onRender:function(item){item.on('hover:enter',function(){
