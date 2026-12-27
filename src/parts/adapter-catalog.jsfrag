@@ -116,8 +116,22 @@
   function mediaUrl(raw, server) {
     if (typeof raw !== 'string') return '';
     return raw.split(' or ').map(function (v) {
-      if (plainServer(server) && /^(http:\/\/|\/)/i.test(v.trim())) return apiUrl(v.trim(), server);
-      return /^(https?:\/\/|\/)/i.test(v.trim()) ? https(v, server + '/') : '';
+      v = v.trim();
+      if (plainServer(server) && /^(http:\/\/|\/)/i.test(v)) {
+        var lite = apiUrl(v, server);
+        if (lite || !canUseWtch()) return lite;
+        try {
+          var candidate = new URL(v, server + '/');
+          // Lampac returns an opaque media path, never a proxy URL assembled by Flick.
+          if (candidate.origin === server && !candidate.username && !candidate.password &&
+              /^\/proxy\/[a-z0-9_-]{32,}(?:\.(?:m3u8?|mpd|webm|ts|m4s|mp4|mov|mkv|aac))?$/i.test(candidate.pathname)) {
+            candidate.hash = '';
+            return candidate.href;
+          }
+        } catch (e) { return ''; }
+        return '';
+      }
+      return /^(https?:\/\/|\/)/i.test(v) ? https(v, server + '/') : '';
     }).filter(Boolean).join(' or ');
   }
 

@@ -104,6 +104,8 @@ Existing positive fallback fixtures now explicitly provide matching IMDb IDs and
 Stage 6 final: 6 new browser scenarios / 11 assertions; mirror before other provider (known eligible mirror), HTTP 403 fixture with launch trace distinguishes native repeated HTTP GETs from plugin retry. Same-entry reserve, chained failures, unknown-identity stop, L5 true native progressing interval. 41 total regression executions, 97 PASS, zero harness/uncaught/route errors, exact Stage 5 baseline gate plus added checks. All 32 legacy cases still PASS. Existing tv-stop verifies no successful video request after player is closed; does not establish physical TV behavior. Native post-start error boundary injection checks replacement URL; real post-start decoder error remains untested. No runtime third-party launch or real provider API execution.
 ## Stage 6.3
 
+Follow-up 0.3.3 добавляет две проверки `tests/stage63.cjs`: JSON-ответ с медиамаршрутом `/proxy/…` и сохранение действующих ограничений; однозначные, неоднозначные и конфликтующие метки языка Lampac.
+
 | Проверки | Покрытие |
 |---|---|
 | `node tests/stage63.cjs` | Отсутствующий URL, невалидный ответ, запрещённый URL, явное ограничение, дорожки разного языка у одного провайдера, низкое качество нужного языка выше иностранного, явный выбор языка, корректный ID при другом языке, противоречие языка при resolve, неизвестный язык, трейлер, карта `quality` без основного URL. |

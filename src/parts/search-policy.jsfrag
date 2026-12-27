@@ -35,7 +35,20 @@
     }
     function audioLanguage(data) {
       var first = language(data.audio_language), second = language(data.audio_lang);
+      if (!norm(data.audio_language) && !norm(data.audio_lang)) {
+        first = lampacVoiceLanguage(data.voice_name);
+        second = lampacVoiceLanguage(data.translate);
+      }
       return first === second || second === 'UNKNOWN' ? first : first === 'UNKNOWN' ? second : 'UNKNOWN';
+    }
+    function lampacVoiceLanguage(value) {
+      if (typeof value !== 'string') return 'UNKNOWN';
+      var name = norm(value);
+      if (/^(русский|русский язык|на русском|на русском языке|russian)$/.test(name)) return 'ru';
+      if (/^(українська|українською|українська мова|украинский|ukrainian)$/.test(name)) return 'uk';
+      if (/^(ქართული|ქართულად|грузинский|georgian)$/.test(name)) return 'ka';
+      if (/^(english|английский|на английском|на английском языке)$/.test(name)) return 'en';
+      return /^(original|оригинал)$/.test(name) ? 'original' : 'UNKNOWN';
     }
     function audio(item) { return norm(item.rawVoice || item.sourceVoice || item.voice_name); }
     function candidate(item, job, wanted, history, serial) {

@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const frag = name => fs.readFileSync(`${__dirname}/../src/parts/${name}.jsfrag`, 'utf8');
-const box = {URL, Promise, DEFAULT_SERVERS:[], WTCH:'http://wtch.invalid', ZHTTP:'http://z.invalid', current:{server:'https://fixture.test'}, playback:{},
+const box = {URL, Promise, DEFAULT_SERVERS:[], WTCH:'http://wtch.invalid', ZHTTP:'http://z.invalid', current:{server:'https://fixture.test'}, playback:{}, location:{protocol:'http:'},
   badMedia:{}, Lampa:{Platform:{is:()=>false}}, searchError:status=>Object.assign(new Error(status),{status})};
 box.fetchPage = () => Promise.resolve(box.payload);
 vm.createContext(box);
@@ -60,6 +60,34 @@ const checks = [
   ['structured quality-only payload resolves a validated URL', async () => {
     box.payload = {quality:{'480p':'https://media.test/a.webm','1080p':'https://media.test/b.webm'}};
     assert.equal((await box.resolveFile({method:'call',url:'/call'})).url,'https://media.test/b.webm');
+  }],
+  ['Lampac media responses can use the configured HTTP server proxy without making it an API route', async () => {
+    const server = box.WTCH;
+    const path = '/proxy/0123456789abcdef0123456789abcdef.m3u8';
+    box.current = {server};
+    box.payload = {url:server+path,quality:{'720p':path}};
+    try {
+      const result = await box.resolveFile({method:'call',url:'/lite/example'});
+      assert.equal(result.url,server+path);
+      assert.equal(result.quality['720p'],server+path);
+      assert.equal(box.apiUrl(server+path,server),'');
+      assert.equal(box.mediaUrl('http://other.invalid'+path,server),'');
+      assert.equal(box.mediaUrl('http://user@wtch.invalid'+path,server),'');
+      assert.equal(box.mediaUrl('/proxy/?url=http://other.invalid',server),'');
+      box.location.protocol = 'https:';
+      assert.equal(box.mediaUrl(server+path,server),'');
+    } finally {
+      box.location.protocol = 'http:';
+      box.current = {server:'https://fixture.test'};
+    }
+  }],
+  ['Lampac voice metadata can designate a language explicitly but cannot imply it from studio or mixed labels', () => {
+    assert.equal(policy.audioLanguage({voice_name:'Studio',translate:'На русском языке'}),'ru');
+    assert.equal(policy.audioLanguage({voice_name:'Українською'}),'uk');
+    assert.equal(policy.audioLanguage({voice_name:'ქართული',translate:'Русский'}),'UNKNOWN');
+    assert.equal(policy.audioLanguage({voice_name:'Русский / English'}),'UNKNOWN');
+    assert.equal(policy.audioLanguage({voice_name:'Русский дубляж Studio',details:'Русский'}),'UNKNOWN');
+    assert.equal(policy.audioLanguage({audio_language:'fr',translate:'Русский'}),'UNKNOWN');
   }]
 ];
 

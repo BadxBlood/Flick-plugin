@@ -113,7 +113,7 @@
   // CONFIG
   // ============================================================
   var PLUGIN_NAME    = 'Flick';
-  var PLUGIN_VERSION = '0.3.2';
+  var PLUGIN_VERSION = '0.3.3';
   var COMPONENT_ID   = 'flick';
   var STORAGE_CUSTOM = 'flick_custom_server';
 
@@ -241,8 +241,22 @@
   function mediaUrl(raw, server) {
     if (typeof raw !== 'string') return '';
     return raw.split(' or ').map(function (v) {
-      if (plainServer(server) && /^(http:\/\/|\/)/i.test(v.trim())) return apiUrl(v.trim(), server);
-      return /^(https?:\/\/|\/)/i.test(v.trim()) ? https(v, server + '/') : '';
+      v = v.trim();
+      if (plainServer(server) && /^(http:\/\/|\/)/i.test(v)) {
+        var lite = apiUrl(v, server);
+        if (lite || !canUseWtch()) return lite;
+        try {
+          var candidate = new URL(v, server + '/');
+          // Lampac returns an opaque media path, never a proxy URL assembled by Flick.
+          if (candidate.origin === server && !candidate.username && !candidate.password &&
+              /^\/proxy\/[a-z0-9_-]{32,}(?:\.(?:m3u8?|mpd|webm|ts|m4s|mp4|mov|mkv|aac))?$/i.test(candidate.pathname)) {
+            candidate.hash = '';
+            return candidate.href;
+          }
+        } catch (e) { return ''; }
+        return '';
+      }
+      return /^(https?:\/\/|\/)/i.test(v) ? https(v, server + '/') : '';
     }).filter(Boolean).join(' or ');
   }
 
@@ -467,7 +481,20 @@
     }
     function audioLanguage(data) {
       var first = language(data.audio_language), second = language(data.audio_lang);
+      if (!norm(data.audio_language) && !norm(data.audio_lang)) {
+        first = lampacVoiceLanguage(data.voice_name);
+        second = lampacVoiceLanguage(data.translate);
+      }
       return first === second || second === 'UNKNOWN' ? first : first === 'UNKNOWN' ? second : 'UNKNOWN';
+    }
+    function lampacVoiceLanguage(value) {
+      if (typeof value !== 'string') return 'UNKNOWN';
+      var name = norm(value);
+      if (/^(русский|русский язык|на русском|на русском языке|russian)$/.test(name)) return 'ru';
+      if (/^(українська|українською|українська мова|украинский|ukrainian)$/.test(name)) return 'uk';
+      if (/^(ქართული|ქართულად|грузинский|georgian)$/.test(name)) return 'ka';
+      if (/^(english|английский|на английском|на английском языке)$/.test(name)) return 'en';
+      return /^(original|оригинал)$/.test(name) ? 'original' : 'UNKNOWN';
     }
     function audio(item) { return norm(item.rawVoice || item.sourceVoice || item.voice_name); }
     function candidate(item, job, wanted, history, serial) {
