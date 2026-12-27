@@ -36,6 +36,8 @@ const additions={
   's6-stable':['s6-advancing','s6-stable-interval'],
   's6-reserve':['s6-recovered','s6-bounded-media'],
   's6-chain':['s6-recovered','s6-bounded-media'],
+  's6-mirror':['s6-mirror-recovered','s6-mirror-before-other-provider'],
+  's6-expired':['s6-expired-recovered','s6-expired-not-retried'],
   's6-unknown':['s6-no-unverified-autoplay'],
   'ui-empty-discovery':['button-before-discovery','duplicate-card-entry-prevented','empty-menu-does-not-block-search'],
   'ui-independent-absent':['no-third-party-launch-entries','own-playback-without-external-plugin'],

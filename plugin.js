@@ -963,6 +963,11 @@
         if (r.manual && !r.advertised && (resolving || (wtchPending && WTCH_CHOICES[r.id]))) return false;
         return !tried[r.url] && applicable(run,r);
       });
+      // A known same-provider mirror gets its recovery chance before another provider.
+      if (run.wanted.play) {
+        var mirrors = available.filter(function (r) { return r.id === run.prefer; });
+        if (mirrors.length || run.jobs.some(function (job) { return job.route.id === run.prefer; })) available=mirrors;
+      }
       available.sort(function (a,b) {
         return (run.wanted.play ? Number(b.id===run.prefer)-Number(a.id===run.prefer) : 0) ||
           (typeof routeCooling === 'function' ? Number(routeCooling(a))-Number(routeCooling(b)) : 0) ||
@@ -1011,8 +1016,8 @@
         updateSources();
         refreshContent();
       }
-      var healthSnapshot = routeHistory.slice(), healthTime=Date.now();
-      search = { wanted: wanted, jobs: [], prefer: only || balanser || preferred, only: only,
+      var healthSnapshot = JSON.parse(JSON.stringify(routeHistory)), healthTime=Date.now();
+      search = { wanted: wanted, jobs: [], prefer: only || balanser || '', only: only,
         results: Object.create(null), candidates: Object.create(null), rejected: 0, started: Date.now(),
         history: function(route) { return PlaybackPolicy.recent(healthSnapshot,String(routeKey(route)),healthTime); } };
       search.timer = setTimeout(function () { exhausted('budget'); }, 24000);
@@ -1310,7 +1315,7 @@
       startDiscovery();
     };
 
-    function routeKey(route) { return Lampa.Utils.hash(route.server + '|' + route.id + '|' + route.url); }
+    function routeKey(route) { return Lampa.Utils.hash(route.server + '|' + route.id + '|' + route.url.split('?')[0]); }
     function recordHealth(route, kind) {
       if (!route || destroyed) return;
       routeHistory = PlaybackPolicy.record(routeHistory, String(routeKey(route)), kind, Date.now());
@@ -1318,6 +1323,7 @@
     }
     function routeCooling(route) { return PlaybackPolicy.cooling(routeHistory, String(routeKey(route)), Date.now()); }
     function formatCompatible(url) {
+      if (Lampa.Storage.field('player') !== 'inner') return null;
       var m = /\.(webm|mp4|m4v|ogv)(?:[?#]|$)/i.exec(url || '');
       if (!m) return null; // HLS/DASH/external support is not inferable from a filename.
       var video = document.createElement('video'), ext=m[1].toLowerCase();
@@ -1326,10 +1332,11 @@
     }
     function monitor(entry, item) {
       var route = current;
-      var alternatives = PlaybackPolicy.alternatives(entry.url, entry.url_reserve, entry.quality, (item.stream || ''));
+      var alternatives = PlaybackPolicy.alternatives(entry.url, entry.url_reserve, entry.flickRawQuality || entry.quality, (item.stream || ''));
+      delete entry.flickRawQuality;
       delete entry.url_reserve;
       entry.flickOwner = owner;
-      entry.flickPlayback = {level:2, identity:item.identityEvidence || 0, compatible:formatCompatible(entry.url),
+      entry.flickPlayback = {level:typeof entry.url === 'string' && entry.url ? 2 : item.identityEvidence>0 ? 1 : 0, identity:item.identityEvidence || 0, compatible:formatCompatible(entry.url),
         confirmation:Lampa.Storage.field('player')==='inner'?'PENDING':'UNKNOWN', last:null, run:0, wall:0};
       if (entry.flickPlayback.compatible===true && entry.flickPlayback.identity>0) entry.flickPlayback.level=3;
       entry.flickRoute = String(routeKey(route));
@@ -1341,7 +1348,7 @@
         recordHealth(route, 'stream_error');
         while (alternatives.length) {
           var url = alternatives.shift();
-          if (url === work.url || badMedia[url] || formatCompatible(url) === false) continue;
+          if (url === work.url || badMedia[url] || formatCompatible(url) !== true) continue;
           if (!PlaybackPolicy.take(recoveryPlan, Date.now())) break;
           work.url = url;
           work.timeline = null; // No proof that the reserve has an identical time axis.
@@ -1372,7 +1379,7 @@
       clearTimeout(recoveryTimer);
       recoveryTimer = null;
       observedWork=observedVideo=observedUrl=null;
-      if (!recovering) { if (!search || !search.wanted.play) return; }
+      if (!recovering) { if (!search || !search.wanted.play) { if (resolutionRequest) { playToken++; cancelResolution(); } return; } }
       recordHealth(current,'cancelled');
       recovering = null;
       recoveryPlan = null;
@@ -1385,7 +1392,7 @@
     function rememberSource(data) {
       if (!current || destroyed || marked === data || data.flickRoute !== String(routeKey(current))) return;
       marked = data;
-      if (data.callback) data.callback();
+      if (data.flickMark) data.flickMark();
       Lampa.Storage.set('flick_active_server', current.server);
       self.updateBalanser(current.id);
     }
@@ -1399,6 +1406,7 @@
       if (!state || !video || typeof video.currentTime !== 'number' || !event) return;
       if (observedWork !== data || observedUrl !== data.url || observedVideo !== video) {
         observedWork=data; observedUrl=data.url; observedVideo=video; state.last=null; state.run=0; state.wall=0;
+        state.compatible=formatCompatible(data.url); state.confirmation='PENDING'; state.height=null; state.width=null;
         state.level=state.compatible===true && state.identity>0 ? 3 : 2;
       }
       var old = state.level;
@@ -1421,7 +1429,7 @@
         timeline:   file.timeline,
         subtitles:  file.subtitles,
         segments:   file.segments,
-        callback:   file.mark,
+        flickMark:  file.mark,
         season:     file.season,
         episode:    file.episode,
         voice_name: file.voice_name,
@@ -1439,7 +1447,10 @@
 
     this.setDefaultQuality = function (data) {
       if (Lampa.Arrays.getKeys(data.quality || {}).length) {
+        data.flickRawQuality = {};
+        Object.keys(data.quality).forEach(function(q){data.flickRawQuality[q]=data.quality[q];});
         for (var q in data.quality) {
+          if (formatCompatible(data.quality[q].split(' or ')[0]) === false) { delete data.quality[q]; continue; }
           if (parseInt(q) === Lampa.Storage.field('video_quality_default')) {
             data.url = data.quality[q];
             this.orUrlReserve(data);
@@ -1474,7 +1485,12 @@
               _this.orUrlReserve(first);
               _this.setDefaultQuality(first);
               if (isRecovery) first.timeline = null;
-              if (formatCompatible(first.url) === false) { fallback(item,'unsupported'); return; }
+              var compatible = formatCompatible(first.url);
+              if (compatible === false || (isRecovery && compatible !== true)) {
+                var alt = PlaybackPolicy.alternatives(first.url, first.url_reserve, first.flickRawQuality || first.quality, item.stream).find(function (url) { return !badMedia[url] && formatCompatible(url)===true; });
+                if (alt) { first.url=alt; first.timeline=null; delete first.quality; }
+                else { fallback(item,compatible===false?'unsupported':'format_unknown'); return; }
+              }
 
               if (item.season != null) {
                 videos.forEach(function (elem) {

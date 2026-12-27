@@ -257,6 +257,11 @@
         if (r.manual && !r.advertised && (resolving || (wtchPending && WTCH_CHOICES[r.id]))) return false;
         return !tried[r.url] && applicable(run,r);
       });
+      // A known same-provider mirror gets its recovery chance before another provider.
+      if (run.wanted.play) {
+        var mirrors = available.filter(function (r) { return r.id === run.prefer; });
+        if (mirrors.length || run.jobs.some(function (job) { return job.route.id === run.prefer; })) available=mirrors;
+      }
       available.sort(function (a,b) {
         return (run.wanted.play ? Number(b.id===run.prefer)-Number(a.id===run.prefer) : 0) ||
           (typeof routeCooling === 'function' ? Number(routeCooling(a))-Number(routeCooling(b)) : 0) ||
@@ -305,8 +310,8 @@
         updateSources();
         refreshContent();
       }
-      var healthSnapshot = routeHistory.slice(), healthTime=Date.now();
-      search = { wanted: wanted, jobs: [], prefer: only || balanser || preferred, only: only,
+      var healthSnapshot = JSON.parse(JSON.stringify(routeHistory)), healthTime=Date.now();
+      search = { wanted: wanted, jobs: [], prefer: only || balanser || '', only: only,
         results: Object.create(null), candidates: Object.create(null), rejected: 0, started: Date.now(),
         history: function(route) { return PlaybackPolicy.recent(healthSnapshot,String(routeKey(route)),healthTime); } };
       search.timer = setTimeout(function () { exhausted('budget'); }, 24000);

@@ -47,6 +47,8 @@ const cases={
   's6-stable':config(defaultRoutes.slice(0,1),[response(recItem('stable','720p'))]),
   's6-reserve':config(defaultRoutes.slice(0,1),[response(recItem('missing','720p',{url:base+'missing.webm or '+base+'backup.webm',quality:{'720p':base+'missing.webm'}}))]),
   's6-unknown':config(defaultRoutes.slice(0,2),[response(item('missing','720p'),20),response(item('B valid','720p'),650)]),
+  's6-mirror':config([source('A'),source('A'),source('C')],[response(recItem('missing','720p'),20),response(recItem('Mirror valid','720p'),500),response(recItem('C valid','720p'),80)]),
+  's6-expired':config(defaultRoutes.slice(0,2),[response(recItem('expired','720p'),20),response(recItem('B valid','720p'),300)]),
   's6-chain':config(defaultRoutes,[response(recItem('missing','720p'),20),response(recItem('missing2','720p'),250),response(recItem('C valid','720p'),700)]),
   'series-controls':config(defaultRoutes.slice(0,1),[],{serial:true,series:true}),
   'directory-target':config([source('A','/lite/a'),source('B')],[response(item('A result','1080p'),40),response(item('B result','720p'),200)],{directory:true}),
@@ -92,6 +94,7 @@ async function run(browser,name,cfg,iteration=0){
       if(u.host==='media.test'){
         calls.push({type:'media',path:u.pathname,t:now()});
         if(['/missing.webm','/missing2.webm'].includes(u.pathname))return await r.fulfill({status:404,headers});
+        if(u.pathname==='/expired.webm')return await r.fulfill({status:403,headers});
         const from=Number(r.request().headers().range?.match(/\d+/)?.[0]||0);
         return await r.fulfill({status:206,body:video.subarray(from),contentType:'video/webm',headers:{...headers,'accept-ranges':'bytes','content-range':`bytes ${from}-${video.length-1}/${video.length}`}});
       }
@@ -152,6 +155,7 @@ async function run(browser,name,cfg,iteration=0){
   try{
     await page.goto('https://lampa.test/');await page.waitForFunction(()=>window.appready);await wait(1200);
     await page.evaluate(h=>{Lampa.Storage.set('flick_custom_server',h.map(x=>'https://'+x).join(', '));const F=Lampa.Filter;Lampa.Filter=function(obj){window.testFilter=new F(obj);return window.testFilter;};},cfg.directory?[]:hosts.slice(0,cfg.routes.length));
+    if(name.startsWith('s6-'))await page.evaluate(()=>{window.s6Starts=[];Lampa.Player.listener.follow('start',data=>window.s6Starts.push(data.url));});
     if(name==='ui-independent-absent')await page.evaluate(()=>{window.externalCalls=0;});
     if(cfg.external)await page.evaluate(()=>{window.externalCalls=0;for(const id of ['online_mod','cinema'])Lampa.Manifest.plugins={type:'video',name:id,component:id,onContextLauch:()=>{window.externalCalls++;}};});
     if(cfg.ui)await page.evaluate(()=>{
@@ -324,6 +328,15 @@ async function run(browser,name,cfg,iteration=0){
         const ok=await play();check('s6-recovered',ok,playback);
         const media=calls.filter(x=>x.type==='media').map(x=>x.path);
         check('s6-bounded-media',media.includes('/missing.webm')&&media.includes(name==='s6-reserve'?'/backup.webm':'/C%20valid.webm')&&media.length<=6&&(name!=='s6-chain'||media.includes('/missing2.webm')),media);
+      }else if(name==='s6-mirror'){
+        await page.waitForFunction(()=>JSON.parse(document.querySelector('.filter--sort')?.getAttribute('data-flick-search')||'{}').state==='complete');
+        const ok=await play();check('s6-mirror-recovered',ok,playback);
+        const media=calls.filter(x=>x.type==='media').map(x=>x.path);
+        check('s6-mirror-before-other-provider',media.includes('/missing.webm')&&media.includes('/Mirror%20valid.webm')&&!media.includes('/C%20valid.webm'),media);
+      }else if(name==='s6-expired'){
+        const ok=await play();check('s6-expired-recovered',ok,playback);
+        const media=calls.filter(x=>x.type==='media').map(x=>x.path);
+        const starts=await page.evaluate(()=>window.s6Starts);check('s6-expired-not-retried',starts.filter(x=>x.endsWith('/expired.webm')).length===1&&media.includes('/B%20valid.webm')&&media.filter(x=>x==='/expired.webm').length<=2,{starts,media});
       }else if(name==='s6-unknown'){
         await page.evaluate(()=>$('.flick-item').first().trigger('hover:enter'));
         await page.waitForSelector('.flick-recovery');await wait(850);
