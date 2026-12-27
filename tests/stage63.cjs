@@ -88,6 +88,39 @@ const checks = [
     assert.equal(policy.audioLanguage({voice_name:'Русский / English'}),'UNKNOWN');
     assert.equal(policy.audioLanguage({voice_name:'Русский дубляж Studio',details:'Русский'}),'UNKNOWN');
     assert.equal(policy.audioLanguage({audio_language:'fr',translate:'Русский'}),'UNKNOWN');
+  }],
+  ['typed Filmix and HDVB voice labels keep language, studio and audio source separate', () => {
+    const ru = policy.voiceMetadata({translate:'Дубляж [Rus, Bravo Records Georgia]'});
+    assert.equal(ru.language,'ru');
+    assert.equal(ru.studio,'Bravo Records Georgia');
+    assert.equal(ru.type,'dub');
+    const uk = policy.voiceMetadata({translate:'Дубляж [Ukr, LeDoyen, 4K, SDR]'});
+    assert.equal(uk.language,'uk');
+    assert.equal(uk.studio,'LeDoyen');
+    assert.ok(policy.compare(rank(item(ru.language,720)),rank(item(uk.language,2160))) < 0);
+    assert.equal(policy.voiceMetadata({translate:'Дубляж [Звук с TS]'}).source,'ts');
+    assert.equal(policy.voiceMetadata({translate:'Дубляж [Лицензия]'}).source,'license');
+    assert.equal(policy.audioLanguage({translate:'Oppenheimer [Rus, 4K]'}),'UNKNOWN');
+    assert.equal(policy.audioLanguage({translate:'Дубляж [Rus, Ukr]'}),'UNKNOWN');
+    assert.equal(policy.audioLanguage({voice_name:'Українська',translate:'Дубляж [Rus, Ukr]'}),'UNKNOWN');
+    assert.equal(policy.audioLanguage({translate:'Дубляж [Bravo Records Georgia]'}),'UNKNOWN');
+    assert.equal(policy.audioLanguage({translate:'Дубляж [Rus, Studio]',audio_language:'uk'}),'uk');
+  }],
+  ['rejected primary and quality values expose only fixed reason codes', async () => {
+    const traces = [];
+    box.playback.resolutionTrace = x => traces.push(x);
+    box.current = {server:box.WTCH};
+    box.payload = {url:'http://delivery.invalid/PRIVATE?id=SECRET',
+      quality:{'720p':'/proxy/PRIVATE?auth=SECRET','1080p':['PRIVATE']}};
+    try {
+      await assert.rejects(box.resolveFile({method:'call',url:'/lite/example'}),{status:'disallowed_media'});
+      assert.equal(traces[0].primaryMedia.join(','),'http_external');
+      assert.equal(traces[0].qualityMedia.join(','),'http_proxy_format,type');
+      assert.doesNotMatch(JSON.stringify(traces),/PRIVATE|SECRET|delivery\.invalid/);
+    } finally {
+      delete box.playback.resolutionTrace;
+      box.current = {server:'https://fixture.test'};
+    }
   }]
 ];
 

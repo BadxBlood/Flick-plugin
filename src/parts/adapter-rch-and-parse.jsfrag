@@ -84,7 +84,8 @@
         var season = seasonValue == null || seasonValue === '' ? undefined : parseInt(seasonValue, 10);
         if (!isFinite(season) || season < 0) season = undefined;
         var episode = parseInt(node.getAttribute('e') || data.episode, 10) || undefined;
-        var audioLanguage = SearchPolicy.audioLanguage(data);
+        var voiceMetadata = SearchPolicy.voiceMetadata(data);
+        var audioLanguage = voiceMetadata.language;
         var key = JSON.stringify([url,season,episode,data.method,voice,audioLanguage,data.version]);
         if (!url) { disallowed++; return; }
         if (seen[key]) return;
@@ -102,6 +103,7 @@
              kind: data.media_type === 'tv' ? 'series' : data.media_type === 'movie' ? 'movie' : '',
              assetType: data.asset_type || data.video_type || data.media_type },
           rawVoice: voice, version: typeof data.version === 'string' ? label(data.version) : '', audioLanguage: audioLanguage,
+          studio: label(voiceMetadata.studio), translationType: voiceMetadata.type, audioSource: voiceMetadata.source,
           title: label(data.title || text), voice_name: voice, sourceVoice: voice,
           quality: quality, subtitles: data.subtitles, segments: data.segments, date: label(data.date),
           stream: mediaUrl(data.stream, route.server), year: label(data.year), details: label(data.details),

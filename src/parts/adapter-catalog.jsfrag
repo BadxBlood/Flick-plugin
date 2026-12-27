@@ -104,34 +104,52 @@
     return result;
   }
 
-  function qualityMap(map, server) {
+  function qualityMap(map, server, reject) {
     var out = {};
     if (map && typeof map === 'object') Object.keys(map).forEach(function (key) {
-      var value = mediaUrl(map[key], server);
-      if (value && !(key in Object.prototype) && /^[a-z0-9 ._-]{1,30}$/i.test(key)) out[key] = value;
+      if (key in Object.prototype || !/^[a-z0-9 ._-]{1,30}$/i.test(key)) {
+        if (reject) reject('quality_key');
+        return;
+      }
+      var value = mediaUrl(map[key], server, reject);
+      if (value) out[key] = value;
     });
+    else if (map != null && reject) reject('type');
     return out;
   }
 
-  function mediaUrl(raw, server) {
-    if (typeof raw !== 'string') return '';
+  function mediaUrl(raw, server, reject) {
+    function rejected(reason) {
+      if (reject) reject(reason);
+      return '';
+    }
+    if (raw == null || raw === '') return rejected('missing');
+    if (typeof raw !== 'string') return rejected('type');
     return raw.split(' or ').map(function (v) {
       v = v.trim();
       if (plainServer(server) && /^(http:\/\/|\/)/i.test(v)) {
         var lite = apiUrl(v, server);
-        if (lite || !canUseWtch()) return lite;
+        if (lite) return lite;
         try {
           var candidate = new URL(v, server + '/');
+          if (candidate.username || candidate.password) return rejected('credentials');
+          if (candidate.origin !== server) return rejected(candidate.protocol === 'http:' ? 'http_external' : 'origin');
+          if (!canUseWtch()) return rejected('http_context');
           // Lampac returns an opaque media path, never a proxy URL assembled by Flick.
-          if (candidate.origin === server && !candidate.username && !candidate.password &&
-              /^\/proxy\/[a-z0-9_-]{32,}(?:\.(?:m3u8?|mpd|webm|ts|m4s|mp4|mov|mkv|aac))?$/i.test(candidate.pathname)) {
+          if (/^\/proxy\/[a-z0-9_-]{32,}(?:\.(?:m3u8?|mpd|webm|ts|m4s|mp4|mov|mkv|aac))?$/i.test(candidate.pathname)) {
             candidate.hash = '';
             return candidate.href;
           }
-        } catch (e) { return ''; }
-        return '';
+          return rejected(/^\/proxy\//i.test(candidate.pathname) ? 'http_proxy_format' : 'http_path');
+        } catch (e) { return rejected('invalid_url'); }
       }
-      return /^(https?:\/\/|\/)/i.test(v) ? https(v, server + '/') : '';
+      if (!/^(https?:\/\/|\/)/i.test(v)) return rejected(/^[a-z][a-z0-9+.-]*:/i.test(v) ? 'scheme' : v ? 'relative_format' : 'missing');
+      var safe = https(v, server + '/');
+      if (safe || !reject) return safe;
+      try {
+        var parsed = new URL(v, server + '/');
+        return rejected(parsed.username || parsed.password ? 'credentials' : parsed.protocol === 'http:' ? 'http_not_opted_in' : 'scheme');
+      } catch (e) { return rejected('invalid_url'); }
     }).filter(Boolean).join(' or ');
   }
 

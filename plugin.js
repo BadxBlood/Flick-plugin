@@ -113,7 +113,7 @@
   // CONFIG
   // ============================================================
   var PLUGIN_NAME    = 'Flick';
-  var PLUGIN_VERSION = '0.3.3';
+  var PLUGIN_VERSION = '0.3.4';
   var COMPONENT_ID   = 'flick';
   var STORAGE_CUSTOM = 'flick_custom_server';
 
@@ -229,34 +229,52 @@
     return result;
   }
 
-  function qualityMap(map, server) {
+  function qualityMap(map, server, reject) {
     var out = {};
     if (map && typeof map === 'object') Object.keys(map).forEach(function (key) {
-      var value = mediaUrl(map[key], server);
-      if (value && !(key in Object.prototype) && /^[a-z0-9 ._-]{1,30}$/i.test(key)) out[key] = value;
+      if (key in Object.prototype || !/^[a-z0-9 ._-]{1,30}$/i.test(key)) {
+        if (reject) reject('quality_key');
+        return;
+      }
+      var value = mediaUrl(map[key], server, reject);
+      if (value) out[key] = value;
     });
+    else if (map != null && reject) reject('type');
     return out;
   }
 
-  function mediaUrl(raw, server) {
-    if (typeof raw !== 'string') return '';
+  function mediaUrl(raw, server, reject) {
+    function rejected(reason) {
+      if (reject) reject(reason);
+      return '';
+    }
+    if (raw == null || raw === '') return rejected('missing');
+    if (typeof raw !== 'string') return rejected('type');
     return raw.split(' or ').map(function (v) {
       v = v.trim();
       if (plainServer(server) && /^(http:\/\/|\/)/i.test(v)) {
         var lite = apiUrl(v, server);
-        if (lite || !canUseWtch()) return lite;
+        if (lite) return lite;
         try {
           var candidate = new URL(v, server + '/');
+          if (candidate.username || candidate.password) return rejected('credentials');
+          if (candidate.origin !== server) return rejected(candidate.protocol === 'http:' ? 'http_external' : 'origin');
+          if (!canUseWtch()) return rejected('http_context');
           // Lampac returns an opaque media path, never a proxy URL assembled by Flick.
-          if (candidate.origin === server && !candidate.username && !candidate.password &&
-              /^\/proxy\/[a-z0-9_-]{32,}(?:\.(?:m3u8?|mpd|webm|ts|m4s|mp4|mov|mkv|aac))?$/i.test(candidate.pathname)) {
+          if (/^\/proxy\/[a-z0-9_-]{32,}(?:\.(?:m3u8?|mpd|webm|ts|m4s|mp4|mov|mkv|aac))?$/i.test(candidate.pathname)) {
             candidate.hash = '';
             return candidate.href;
           }
-        } catch (e) { return ''; }
-        return '';
+          return rejected(/^\/proxy\//i.test(candidate.pathname) ? 'http_proxy_format' : 'http_path');
+        } catch (e) { return rejected('invalid_url'); }
       }
-      return /^(https?:\/\/|\/)/i.test(v) ? https(v, server + '/') : '';
+      if (!/^(https?:\/\/|\/)/i.test(v)) return rejected(/^[a-z][a-z0-9+.-]*:/i.test(v) ? 'scheme' : v ? 'relative_format' : 'missing');
+      var safe = https(v, server + '/');
+      if (safe || !reject) return safe;
+      try {
+        var parsed = new URL(v, server + '/');
+        return rejected(parsed.username || parsed.password ? 'credentials' : parsed.protocol === 'http:' ? 'http_not_opted_in' : 'scheme');
+      } catch (e) { return rejected('invalid_url'); }
     }).filter(Boolean).join(' or ');
   }
 
@@ -394,7 +412,8 @@
         var season = seasonValue == null || seasonValue === '' ? undefined : parseInt(seasonValue, 10);
         if (!isFinite(season) || season < 0) season = undefined;
         var episode = parseInt(node.getAttribute('e') || data.episode, 10) || undefined;
-        var audioLanguage = SearchPolicy.audioLanguage(data);
+        var voiceMetadata = SearchPolicy.voiceMetadata(data);
+        var audioLanguage = voiceMetadata.language;
         var key = JSON.stringify([url,season,episode,data.method,voice,audioLanguage,data.version]);
         if (!url) { disallowed++; return; }
         if (seen[key]) return;
@@ -412,6 +431,7 @@
              kind: data.media_type === 'tv' ? 'series' : data.media_type === 'movie' ? 'movie' : '',
              assetType: data.asset_type || data.video_type || data.media_type },
           rawVoice: voice, version: typeof data.version === 'string' ? label(data.version) : '', audioLanguage: audioLanguage,
+          studio: label(voiceMetadata.studio), translationType: voiceMetadata.type, audioSource: voiceMetadata.source,
           title: label(data.title || text), voice_name: voice, sourceVoice: voice,
           quality: quality, subtitles: data.subtitles, segments: data.segments, date: label(data.date),
           stream: mediaUrl(data.stream, route.server), year: label(data.year), details: label(data.details),
@@ -479,13 +499,48 @@
         'kat':'ka','geo':'ka','georgian':'ka','ქართული':'ka','eng':'en','english':'en','original':'original'};
       return Object.prototype.hasOwnProperty.call(names,code) ? names[code] : 'UNKNOWN';
     }
-    function audioLanguage(data) {
+    function voiceMetadata(data) {
       var first = language(data.audio_language), second = language(data.audio_lang);
+      var voice = lampacVoice(data.voice_name), translation = lampacVoice(data.translate);
       if (!norm(data.audio_language) && !norm(data.audio_lang)) {
-        first = lampacVoiceLanguage(data.voice_name);
-        second = lampacVoiceLanguage(data.translate);
+        if (voice.conflict || translation.conflict) first = second = 'UNKNOWN';
+        else {
+          first = voice.language;
+          second = translation.language;
+        }
       }
-      return first === second || second === 'UNKNOWN' ? first : first === 'UNKNOWN' ? second : 'UNKNOWN';
+      return {
+        language: first === second || second === 'UNKNOWN' ? first : first === 'UNKNOWN' ? second : 'UNKNOWN',
+        type: voice.type || translation.type,
+        studio: voice.studio || translation.studio,
+        source: voice.source || translation.source
+      };
+    }
+    function audioLanguage(data) { return voiceMetadata(data).language; }
+    function lampacVoice(value) {
+      var metadata = {language:lampacVoiceLanguage(value),type:'',studio:'',source:''};
+      if (typeof value !== 'string' || value.length > 180) return metadata;
+      var match = /^(дубляж|закадровый|многоголосый|двухголосый|одноголосый)\s*\[([^[\]]+)\]$/i.exec(value.trim());
+      if (!match) return metadata;
+      metadata.type = norm(match[1]) === 'дубляж' ? 'dub' : 'voiceover';
+      var tags = match[2].split(',').map(function(tag){return tag.trim();});
+      if (/^(ru|rus|uk|ukr|ka|kat|geo|en|eng)$/i.test(tags[0])) {
+        var declared = language(tags.shift());
+        metadata.conflict = tags.some(function(tag){
+          var other = lampacVoiceLanguage(tag);
+          if (/^(ru|rus|uk|ukr|ka|kat|geo|en|eng)$/i.test(tag)) other = language(tag);
+          return other !== 'UNKNOWN' && other !== declared;
+        });
+        if (!metadata.conflict) metadata.language = declared;
+      }
+      tags.forEach(function(tag){
+        if (/^лицензия$/i.test(tag)) metadata.source = 'license';
+        else if (/^звук с ts$/i.test(tag)) metadata.source = 'ts';
+        else if (metadata.language !== 'UNKNOWN' && !metadata.studio &&
+          !/^(?:\d{3,4}p|[248]k|sd|hd|fhd|uhd|sdr|hdr10?\+?|dolby vision)$/i.test(tag) &&
+          language(tag) === 'UNKNOWN' && lampacVoiceLanguage(tag) === 'UNKNOWN') metadata.studio = tag;
+      });
+      return metadata;
     }
     function lampacVoiceLanguage(value) {
       if (typeof value !== 'string') return 'UNKNOWN';
@@ -515,7 +570,7 @@
         b.preferred-a.preferred || b.height-a.height || b.success-a.success ||
         (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
     }
-    return {content:content,evidence:evidence,height:height,qualityHeight:qualityHeight,audio:audio,audioLanguage:audioLanguage,language:language,candidate:candidate,compare:compare,norm:norm};
+    return {content:content,evidence:evidence,height:height,qualityHeight:qualityHeight,audio:audio,audioLanguage:audioLanguage,voiceMetadata:voiceMetadata,language:language,candidate:candidate,compare:compare,norm:norm};
   }());
   // Pure bounded recovery, evidence and route-health policy. No media URLs persisted.
   var PlaybackPolicy = (function () {
@@ -638,6 +693,7 @@
     var ENABLE='flick_diagnostics', reports=[], generation=0, cards=0;
     var providers='cdnvideohub hdvb rutubemovie vkmovie veoveo vibix collaps videodb zetflix zetflixdb rudub ninepeso gencit fanserials filmix rezka kinofeed kinogram lordfilm vfilm animeua ashdi geosaitebi kinoukr lift remux uaflix nextembed'.split(' ');
     var statuses='pending available not_found timeout network_error access_denied restricted invalid_response parse_error identity_mismatch language_mismatch unsupported cancelled playback_error stream_error resolution_error missing_media disallowed_media failed_media format_unknown ok budget exhausted manual playback ready partial complete unknown'.split(' ');
+    var mediaReasons='missing type quality_key credentials origin http_external http_context http_proxy_format http_path http_not_opted_in invalid_url scheme relative_format'.split(' ');
     function enabled(){ return String(Lampa.Storage.get(ENABLE,'false'))==='true'; }
     function number(x){return typeof x==='number' && isFinite(x) ? Math.min(10000000,Math.max(0,Math.round(x))) : null;}
     function status(x){return statuses.indexOf(x)>=0?x:'unknown';}
@@ -666,6 +722,11 @@
         if(fields.httpStatus>=100&&fields.httpStatus<=599)e.httpStatus=number(fields.httpStatus);
         if(fields.operation)e.operation=['play','call','link'].indexOf(fields.operation)>=0?fields.operation:'other';
         if(fields.shape)e.shape=['item','object','array','html','other'].indexOf(fields.shape)>=0?fields.shape:'other';
+        ['primaryMedia','qualityMedia'].forEach(function(k){
+          if(!Array.isArray(fields[k]))return;
+          var reasons=fields[k].filter(function(v,i,a){return mediaReasons.indexOf(v)>=0&&a.indexOf(v)===i;}).slice(0,8);
+          if(reasons.length)e[k]=reasons;
+        });
         if(fields.language)e.language=['ru','uk','ka','en','original'].indexOf(fields.language)>=0?fields.language:'UNKNOWN';
         if(fields.status)e.status=status(fields.status);
         if(fields.provider)e.provider=providers.indexOf(fields.provider)>=0?fields.provider:'other';
@@ -1394,14 +1455,22 @@
 
     function resolveFile(file) {
       var route=current, scope=playback;
+      var primaryMedia = [], qualityMedia = [];
+      function record(target) {
+        if (!scope.resolutionTrace) return undefined;
+        return function(reason) {
+          if (target.length < 8 && target.indexOf(reason) < 0) target.push(reason);
+        };
+      }
       function classify(data, shape, reason, quality) {
         if (scope.resolutionTrace) scope.resolutionTrace({operation:file.method,shape:shape,reason:reason,
           hasUrl:!!(data && Object.prototype.hasOwnProperty.call(data,'url')),
           hasQuality:!!(data && Object.prototype.hasOwnProperty.call(data,'quality')),
+          primaryMedia:primaryMedia,qualityMedia:qualityMedia,
           count:Object.keys(quality || {}).length,height:SearchPolicy.height({quality:quality})});
       }
       if (file.method === 'play') {
-        var safe=mediaUrl(file.url,route.server);
+        var safe=mediaUrl(file.url,route.server,record(primaryMedia));
         var directReason = safe ? 'accepted' : file.url ? 'disallowed_media' : 'missing_media';
         classify(file,'item',directReason,file.qualitys || file.quality);
         if (!safe) return Promise.reject(searchError(directReason));
@@ -1421,8 +1490,8 @@
         else {
           var resolvedLanguage=SearchPolicy.audioLanguage(json), listedLanguage=SearchPolicy.language(file.audioLanguage);
           if (resolvedLanguage!=='UNKNOWN' && listedLanguage!=='UNKNOWN' && resolvedLanguage!==listedLanguage) cause='language_mismatch';
-          quality = qualityMap(json.quality, route.server);
-          url = mediaUrl(json.url, route.server);
+          quality = qualityMap(json.quality, route.server, record(qualityMedia));
+          url = mediaUrl(json.url, route.server, record(primaryMedia));
           if (!url && json.url != null && json.url !== '') cause = cause || 'disallowed_media';
           else if (!url) {
             var keys = Object.keys(quality).sort(function(a,b) {

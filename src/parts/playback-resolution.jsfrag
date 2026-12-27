@@ -21,14 +21,22 @@
 
     function resolveFile(file) {
       var route=current, scope=playback;
+      var primaryMedia = [], qualityMedia = [];
+      function record(target) {
+        if (!scope.resolutionTrace) return undefined;
+        return function(reason) {
+          if (target.length < 8 && target.indexOf(reason) < 0) target.push(reason);
+        };
+      }
       function classify(data, shape, reason, quality) {
         if (scope.resolutionTrace) scope.resolutionTrace({operation:file.method,shape:shape,reason:reason,
           hasUrl:!!(data && Object.prototype.hasOwnProperty.call(data,'url')),
           hasQuality:!!(data && Object.prototype.hasOwnProperty.call(data,'quality')),
+          primaryMedia:primaryMedia,qualityMedia:qualityMedia,
           count:Object.keys(quality || {}).length,height:SearchPolicy.height({quality:quality})});
       }
       if (file.method === 'play') {
-        var safe=mediaUrl(file.url,route.server);
+        var safe=mediaUrl(file.url,route.server,record(primaryMedia));
         var directReason = safe ? 'accepted' : file.url ? 'disallowed_media' : 'missing_media';
         classify(file,'item',directReason,file.qualitys || file.quality);
         if (!safe) return Promise.reject(searchError(directReason));
@@ -48,8 +56,8 @@
         else {
           var resolvedLanguage=SearchPolicy.audioLanguage(json), listedLanguage=SearchPolicy.language(file.audioLanguage);
           if (resolvedLanguage!=='UNKNOWN' && listedLanguage!=='UNKNOWN' && resolvedLanguage!==listedLanguage) cause='language_mismatch';
-          quality = qualityMap(json.quality, route.server);
-          url = mediaUrl(json.url, route.server);
+          quality = qualityMap(json.quality, route.server, record(qualityMedia));
+          url = mediaUrl(json.url, route.server, record(primaryMedia));
           if (!url && json.url != null && json.url !== '') cause = cause || 'disallowed_media';
           else if (!url) {
             var keys = Object.keys(quality).sort(function(a,b) {

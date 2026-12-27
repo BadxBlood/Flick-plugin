@@ -3,6 +3,7 @@
     var ENABLE='flick_diagnostics', reports=[], generation=0, cards=0;
     var providers='cdnvideohub hdvb rutubemovie vkmovie veoveo vibix collaps videodb zetflix zetflixdb rudub ninepeso gencit fanserials filmix rezka kinofeed kinogram lordfilm vfilm animeua ashdi geosaitebi kinoukr lift remux uaflix nextembed'.split(' ');
     var statuses='pending available not_found timeout network_error access_denied restricted invalid_response parse_error identity_mismatch language_mismatch unsupported cancelled playback_error stream_error resolution_error missing_media disallowed_media failed_media format_unknown ok budget exhausted manual playback ready partial complete unknown'.split(' ');
+    var mediaReasons='missing type quality_key credentials origin http_external http_context http_proxy_format http_path http_not_opted_in invalid_url scheme relative_format'.split(' ');
     function enabled(){ return String(Lampa.Storage.get(ENABLE,'false'))==='true'; }
     function number(x){return typeof x==='number' && isFinite(x) ? Math.min(10000000,Math.max(0,Math.round(x))) : null;}
     function status(x){return statuses.indexOf(x)>=0?x:'unknown';}
@@ -31,6 +32,11 @@
         if(fields.httpStatus>=100&&fields.httpStatus<=599)e.httpStatus=number(fields.httpStatus);
         if(fields.operation)e.operation=['play','call','link'].indexOf(fields.operation)>=0?fields.operation:'other';
         if(fields.shape)e.shape=['item','object','array','html','other'].indexOf(fields.shape)>=0?fields.shape:'other';
+        ['primaryMedia','qualityMedia'].forEach(function(k){
+          if(!Array.isArray(fields[k]))return;
+          var reasons=fields[k].filter(function(v,i,a){return mediaReasons.indexOf(v)>=0&&a.indexOf(v)===i;}).slice(0,8);
+          if(reasons.length)e[k]=reasons;
+        });
         if(fields.language)e.language=['ru','uk','ka','en','original'].indexOf(fields.language)>=0?fields.language:'UNKNOWN';
         if(fields.status)e.status=status(fields.status);
         if(fields.provider)e.provider=providers.indexOf(fields.provider)>=0?fields.provider:'other';

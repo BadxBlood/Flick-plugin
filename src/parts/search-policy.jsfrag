@@ -33,13 +33,48 @@
         'kat':'ka','geo':'ka','georgian':'ka','ქართული':'ka','eng':'en','english':'en','original':'original'};
       return Object.prototype.hasOwnProperty.call(names,code) ? names[code] : 'UNKNOWN';
     }
-    function audioLanguage(data) {
+    function voiceMetadata(data) {
       var first = language(data.audio_language), second = language(data.audio_lang);
+      var voice = lampacVoice(data.voice_name), translation = lampacVoice(data.translate);
       if (!norm(data.audio_language) && !norm(data.audio_lang)) {
-        first = lampacVoiceLanguage(data.voice_name);
-        second = lampacVoiceLanguage(data.translate);
+        if (voice.conflict || translation.conflict) first = second = 'UNKNOWN';
+        else {
+          first = voice.language;
+          second = translation.language;
+        }
       }
-      return first === second || second === 'UNKNOWN' ? first : first === 'UNKNOWN' ? second : 'UNKNOWN';
+      return {
+        language: first === second || second === 'UNKNOWN' ? first : first === 'UNKNOWN' ? second : 'UNKNOWN',
+        type: voice.type || translation.type,
+        studio: voice.studio || translation.studio,
+        source: voice.source || translation.source
+      };
+    }
+    function audioLanguage(data) { return voiceMetadata(data).language; }
+    function lampacVoice(value) {
+      var metadata = {language:lampacVoiceLanguage(value),type:'',studio:'',source:''};
+      if (typeof value !== 'string' || value.length > 180) return metadata;
+      var match = /^(дубляж|закадровый|многоголосый|двухголосый|одноголосый)\s*\[([^[\]]+)\]$/i.exec(value.trim());
+      if (!match) return metadata;
+      metadata.type = norm(match[1]) === 'дубляж' ? 'dub' : 'voiceover';
+      var tags = match[2].split(',').map(function(tag){return tag.trim();});
+      if (/^(ru|rus|uk|ukr|ka|kat|geo|en|eng)$/i.test(tags[0])) {
+        var declared = language(tags.shift());
+        metadata.conflict = tags.some(function(tag){
+          var other = lampacVoiceLanguage(tag);
+          if (/^(ru|rus|uk|ukr|ka|kat|geo|en|eng)$/i.test(tag)) other = language(tag);
+          return other !== 'UNKNOWN' && other !== declared;
+        });
+        if (!metadata.conflict) metadata.language = declared;
+      }
+      tags.forEach(function(tag){
+        if (/^лицензия$/i.test(tag)) metadata.source = 'license';
+        else if (/^звук с ts$/i.test(tag)) metadata.source = 'ts';
+        else if (metadata.language !== 'UNKNOWN' && !metadata.studio &&
+          !/^(?:\d{3,4}p|[248]k|sd|hd|fhd|uhd|sdr|hdr10?\+?|dolby vision)$/i.test(tag) &&
+          language(tag) === 'UNKNOWN' && lampacVoiceLanguage(tag) === 'UNKNOWN') metadata.studio = tag;
+      });
+      return metadata;
     }
     function lampacVoiceLanguage(value) {
       if (typeof value !== 'string') return 'UNKNOWN';
@@ -69,5 +104,5 @@
         b.preferred-a.preferred || b.height-a.height || b.success-a.success ||
         (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
     }
-    return {content:content,evidence:evidence,height:height,qualityHeight:qualityHeight,audio:audio,audioLanguage:audioLanguage,language:language,candidate:candidate,compare:compare,norm:norm};
+    return {content:content,evidence:evidence,height:height,qualityHeight:qualityHeight,audio:audio,audioLanguage:audioLanguage,voiceMetadata:voiceMetadata,language:language,candidate:candidate,compare:compare,norm:norm};
   }());
