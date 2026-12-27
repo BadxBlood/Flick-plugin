@@ -1,0 +1,11 @@
+{
+  "scope": "official rightsholder-hosted feature; metadata and embed contract, no media requested",
+  "identity": {"title": "Бриллиантовая рука", "imdb": "tt0062759", "kp": "46225", "tmdbMovie": "20873", "owner": "Киноконцерн \"Мосфильм\""},
+  "officialPage": "https://rutube.ru/video/1a7baf7b3eb80925774b0174b1e2c0f9/",
+  "embed": "https://rutube.ru/play/embed/1a7baf7b3eb80925774b0174b1e2c0f9",
+  "documentation": ["https://rutube.ru/info/embed/", "https://github.com/rutube/RutubePlayerJSAPI/blob/master/README.md"],
+  "oembed": {"status": 200, "durationMs": 5390, "titleMatched": true, "authorMatched": true, "acao": null, "duration": null, "embedWidth": 720, "embedHeight": 405},
+  "level": "L1 owner/title and independent IDs, not L2 direct stream",
+  "playback": "UNTESTED",
+  "availability": "viewer-dependent; platform retains all access restrictions"
+}

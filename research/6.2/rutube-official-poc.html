@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flick 6.2 — проверка официального RUTUBE</title>
+<style>body{font:16px system-ui,sans-serif;background:#191919;color:#eee;margin:24px}button{padding:10px;margin:6px}iframe{display:block;width:min(100%,960px);aspect-ratio:16/9;border:0}pre{white-space:pre-wrap}</style>
+<h1>Бриллиантовая рука — Мосфильм</h1>
+<p>Изолированная проверка официального плеера, не часть выдачи Flick. Возрастные, региональные и иные ограничения остаются у платформы. Запуск вручную. Реклама и загрузка iframe не доказывают просмотр фильма.</p>
+<button id="open">Открыть официальный плеер</button><button id="close">Закрыть</button><button id="copy">Копировать локальный отчёт</button>
+<div id="mount"></div><pre id="report"></pre>
+<script>
+(function(){
+  'use strict';
+  var origin='https://rutube.ru', url=origin+'/play/embed/1a7baf7b3eb80925774b0174b1e2c0f9';
+  var frame=null, since=0, state='', duration=0, ad=false, previous=null, advance=0, wall=0;
+  var report={titleMatch:'owner_catalogue',level:1,embedded:false,playback:'UNKNOWN',durationSeconds:0,advancedSeconds:0,wallSeconds:0,errors:0};
+  var output=document.getElementById('report');
+  function show(){output.textContent=JSON.stringify(report,null,2);}
+  function reset(){previous=null;advance=0;wall=0;}
+  function stop(){if(frame){frame.parentNode.removeChild(frame);frame=null;}reset();state='';duration=0;ad=false;}
+  function good(n){return typeof n==='number'&&isFinite(n)&&n>=0;}
+  window.addEventListener('message',function(event){
+    if(!frame||event.source!==frame.contentWindow||event.origin!==origin)return;
+    var message=event.data;
+    if(typeof message==='string'){try{message=JSON.parse(message);}catch(e){return;}}
+    if(!message||typeof message!=='object')return;
+    var data=message.data||{};
+    if(message.type==='player:durationChange'&&good(data.duration)){
+      duration=data.duration;report.durationSeconds=Math.round(duration);reset();
+    }else if(message.type==='player:changeState'){
+      state=data.state==='playing'?'playing':'';if(!state)reset();
+    }else if(message.type==='player:rollState'){
+      ad=data.state!=='complete';reset();
+    }else if(message.type==='player:error'){
+      report.errors++;reset();state='';
+    }else if(message.type==='player:currentTime'&&good(data.time)&&duration>=3600&&duration<=10800&&state==='playing'&&!ad){
+      var now=Date.now();
+      if(previous){
+        var dt=(now-previous.at)/1000, dp=data.time-previous.time;
+        if(dp>0&&dt>0&&dt<=3&&dp<=dt*1.5+0.15){advance+=dp;wall+=dt;}
+        else if(dp!==0||dt>3)reset();
+      }
+      previous={at:now,time:data.time};
+      report.advancedSeconds=Math.round(advance*100)/100;report.wallSeconds=Math.round(wall*100)/100;
+      if(advance>=0.5&&wall>=0.5){report.level=Math.max(report.level,4);report.playback='PLAYER_REPORTED_ADVANCEMENT';}
+      if(advance>=3&&wall>=3){report.level=5;report.playback='PLAYER_REPORTED_STABLE_ADVANCEMENT';}
+    }
+    show();
+  });
+  document.getElementById('open').onclick=function(){
+    stop();report={titleMatch:'owner_catalogue',level:1,embedded:false,playback:'UNKNOWN',durationSeconds:0,advancedSeconds:0,wallSeconds:0,errors:0};since=Date.now();
+    frame=document.createElement('iframe');frame.title='Официальный плеер Мосфильма на RUTUBE';frame.allowFullscreen=true;
+    frame.onload=function(){report.embedded=true;report.embedLoadMs=Date.now()-since;show();};
+    frame.src=url;document.getElementById('mount').appendChild(frame);show();
+  };
+  document.getElementById('close').onclick=function(){stop();show();};
+  document.getElementById('copy').onclick=function(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(output.textContent).catch(function(){});};
+  show();
+}());
+</script></html>
