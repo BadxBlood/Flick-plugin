@@ -271,3 +271,27 @@ Commit 5355e801a520acdf205acd1fd6196d25a6d2fe09, job 160868118352, все шаг
 | JSHeapUsedSize p50 bytes | 11434196 | 11455324 | 12283104 | 12304044 |
 
 Stage 3 cold first samples 218,220,222,224,223 ms; cold advancing 186,192,192,183,178 ms. Warm first 130,121,121,131,133 ms; warm advancing 172,185,182,172,187 ms. CDP heap cold 11551708,11474744,11455324,11427912,11409388; warm 12400008,12324064,12304044,12276112,12260920. Sum request counts all scenarios = 53 discovery + 56 route + 22 media = 131, exactly Stage 2. n=5 no p95. These minor differences do not demonstrate speedup or memory leak (GC, runner variation, artificial delays); no measurable new functional regression in controlled assertions. Product pipeline remains legacy, no real provider or physical TV verified. No claim of optimal search.
+
+## Stage 4 — промежуточные измерения
+
+Baseline Stage 3 final CI 52028214861, bundle 97812 bytes. [Run 52029173549](https://github.com/BadxBlood/Flick-plugin/actions/runs/52029173549) job 160871201518: independence-only commit a0e5a79b92a0c880cd129e64ed3b37983bc775ed SUCCESS, ES5 pinned, 32 scenarios PASS, 61 checks 51 PASS 10 TARGET_FAIL, zero errors. Bundle 93801 bytes, SHA256 be1e52729148e4a70bba78bc4fd041abe850fe598d8552ad6872f2366504d1af.
+
+[Run 52029736881](https://github.com/BadxBlood/Flick-plugin/actions/runs/52029736881) job 160873033453: 32 historical/replaced scenarios PASS; 32 target executions, 77 observed checks (2 missing because of harness abort after Filter.destroy), 10 known TARGET_FAIL, 2 harness errors, 0 uncaught, 18/18 new UI assertions PASS. Overall FAILED; correct active-view capture rather than remove filter.destroy. Raw controlled 100/100 repeated menu open/close while invoking duplicate open per iteration, native Controller back, same Navigator node, zero open requests/timers/listeners after destroy, filter 1 created/1 destroyed. Pending response kept exact Select DOM node and focus during render; after close source button focused. B→C→C exactly one B and C request after manual offset, C selected and rendered, no media during search. Player returned to same DOM node after decoded 320x180 fixture. No physical TV or real provider.
+
+Instrumented counters track actual Flick-owned Reguest.native/clear and JS timers/listeners/Filter.destroy via local test wrapper, not native socket closure or retained heap. Stress test performs 100 cycles in a browser with event-loop yield; uses Lampa hover:enter and Controller.trigger('back'), not hardware D-pad. No p95 from n=5; no cross-run speed claims.
+
+
+### Final Stage 4 — CI 52030171227
+
+Commit 568737575f2a34b5099217627f426e61d1c4927a, job 160874456832, all steps SUCCESS. BUILD 98384 SHA256 483cd9c1b5adef6eee2cd2de6c8dffd33cf903b0af7be94117da421de26d9238; strict ES5 Acorn 8.15.0; 8 contracts; 13 feasibility; 32 old/replaced scenarios; runtime 27 required / 5 conditional before/after, zero errors. 35 executions, 86 assertions, 76 PASS / 10 previous TARGET_FAIL, 0 harness/page/route errors, exact Stage 4 gate; independence match. 25/25 new checks. Main unchanged.
+
+| Fixture metric (n=5) | Stage 3 cold | Stage 4 cold | Stage 3 warm | Stage 4 warm |
+|---|---:|---:|---:|---:|
+| first result p50 ms | 222 | 213 | 130 | 120 |
+| advancing video proxy p50 ms | 186 | 186 | 182 | 174 |
+| playback success | 5/5 | 5/5 | 5/5 | 5/5 |
+| JSHeapUsedSize p50 bytes | 11455324 | 11508260 | 12304044 | 12389272 |
+
+Samples cold first: 211,213,211,214,213; warm first: 131,118,121,120,117; cold advancing: 183,188,185,186,193; warm advancing: 174,170,183,185,172. Cold heap: 11508260,11541456,11441344,11458832,11587404; warm heap: 12389272,12421320,7624072,12339812,12467720. No p95, n=5; heap influenced by GC. Historical identical 27 executions exactly 53 discovery +56 route +22 media =131, as Stage 3. All 35 including new UI =67+71+24=162; not a traffic regression (additional test cases). Size +572 bytes (+0.58%) against Stage 3 overall, includes independence removal and lifecycle behavior. No speedup claim or long-duration memory leak guarantee.
+
+100/100 cycles PASS, 4 owned request objects created, 0 pending after, 2/0 Player listeners, 1/1 Filter create/destroy, 0 pending plugin timers. Exit held request 1 open, 2 timers, 2 listeners before; after 0/0/0 and activity no longer Flick; reopen PASS. B manual response 858ms vs C 432ms; C persisted after late B, B/C one each after offset; no media requests. Empty-catalog source button PASS; 2/2 activity count after duplicate card clicks. Independence present vs absent identical trace. Only browser fixtures, not a physical TV hang reproduction or real provider trial.

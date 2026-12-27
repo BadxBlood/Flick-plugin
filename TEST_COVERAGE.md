@@ -1,4 +1,25 @@
-# Stage 2 — матрица регрессионного покрытия (Flick 0.3.0)
+# Матрица регрессионного покрытия (Flick 0.3.0)
+
+## Stage 4: изменение требований и новые проверки
+
+Историческая матрица Stage 2 ниже сохранена как доказательство прежних ожиданий. Два B-теста заменены: mod проверяет, что mock Online MOD не запускается, его preference не меняется, нет синтетического Lumex, а собственное видео воспроизводится; external проверяет отсутствие launch/mod, отсутствие передачи карточки, возврат из меню и own playback. Фактических сторонних скриптов в CI нет. external-target теперь должен PASS для no-third-party-launch-entries, остальные 60 старых outcome identities неизменны. Исторический stage2-signature.json не переписывается.
+
+| Сценарий | Новая обязательная проверка |
+|---|---|
+| ui-stress | 100 открытий/закрытий, двойное нажатие, native Controller back, прежний Navigator node, повторный выбор A, cleanup |
+| ui-during-response | удержанный fixture response, неизменный Select node/focus, возврат к кнопке |
+| ui-rapid-switch | B→C→C, запрос B подтверждён перед C, поздний B не заменяет C, один запрос на выбор, нет playback |
+| ui-exit-resources | выход при удержанном запросе, cleanup Filter/Player listeners/request/timers, повторная карточка |
+| ui-playback-return | декодированное fixture видео, возврат к тому же node |
+| ui-empty-discovery | доступность кнопки до discovery, duplicate card activation, результат после закрытия |
+| ui-independent-absent | собственное воспроизведение без mock plugins, сравнение catalog/list/request trace с external-target |
+| ui-retry | empty → retry → own fixture result |
+
+Тестовая инструментализация локально оборачивает Reguest/Filter, Player listeners, setTimeout/clearTimeout для учета принадлежащих Flick ресурсов. Замер не равен heap snapshot или OS HTTP abort. Физический D-pad/старые TV и реальная сеть остаются UNTESTED.
+
+Сценарий series-controls теперь открывает фактическую кнопку Flick, не вызывая устаревший Filter.show напрямую. При выходе capture читает Filter только активного Flick, поскольку после корректного destroy native data=null. Не ослаблены проверки выхода, ошибок и новой карточки.
+
+## Историческая матрица Stage 2
 
 Baseline stage 2: `fc50807d8bd64d660532fc02e525e72f3b23a2e5`; plugin blob `8e96c4b8351f453c8ceb5bdad4d0d9417a2ce74d`; оригинальный tests/lampa.cjs blob `ca139b10b27ed295bb255b448187402cc894e88e`. Lampa 3.5.5, SHA `19027fa557f4497016f8ce0233bfee3003285b2f`.
 
@@ -68,3 +89,6 @@ Run [52026280365](https://github.com/BadxBlood/Flick-plugin/actions/runs/5202628
 tests/stage2-signature.json извлечен из фактического финального Stage 2 browser log job 160861917880. scripts/compare-baseline.cjs проверяет все 61 identity/status и 27 executions, включая 11 known TARGET_FAIL и ноль harness/page/route errors. Historical B tests не являются будущими product requirements, но в контролируемом переносе все старые 32 остаются как guard неизменности. После утвержденной смены политики раздельно заменить B assertions целевыми и убрать exact frozen failure signature как production acceptance gate. tests/contracts.cjs — восемь проверок pure моделей и binding. tests/runtime-capabilities.cjs — отдельная проверка runtime API pinned Lampa/Chromium, не физический TV.
 
 Final Stage 3 CI [52028214861](https://github.com/BadxBlood/Flick-plugin/actions/runs/52028214861) verified 32/32 legacy, exact 61 assertion parity, 8/8 contract tests, 13/13 feasibility, 27 required runtime groups and 5 conditional capability checks. No new regression in these controlled scenarios; known 11 target failures left untouched.
+
+
+Stage 4 final [CI 52030171227](https://github.com/BadxBlood/Flick-plugin/actions/runs/52030171227): 32 old/replaced scenarios, 35 target executions, 86 assertions (76 PASS / 10 historical TARGET_FAIL), 25/25 Stage 4 checks, exact independence catalog/list/request trace, zero harness/page/route errors. Intermediate run 52029736881 failed only because capture read native destroyed Filter; active-only capture fixed, original assertions restored. No physical TV claims.

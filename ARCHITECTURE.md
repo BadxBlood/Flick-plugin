@@ -1,4 +1,22 @@
-# Flick — архитектура Stage 3 и исторический baseline 0.3.0
+# Flick — архитектура Stage 4 и исторический baseline 0.3.0
+
+## Stage 4: UI Stability & Plugin Independence
+
+Baseline `5633b7fcacaddfed8ae1153950eb4e5654da6709`. Stage 4 начат по явному поручению пользователя при сохраняющихся ограничениях Stage 1–3.
+
+### ADR-04: Flick-owned native Select
+
+Контракт проверен по [filter.js](https://github.com/yumata/lampa-source/blob/478af7498abdb7c97f9a9430798216fbf284a9ad/src/interaction/filter.js#L221-L322), [select.js](https://github.com/yumata/lampa-source/blob/478af7498abdb7c97f9a9430798216fbf284a9ad/src/interaction/select.js#L164-L350) и фактическому app.min.js Lampa 3.5.5 SHA 19027fa557f4497016f8ce0233bfee3003285b2f (Filter 54727–54825, Select 8266–8468, Controller 63311–63375, Activity 62247–62290). Select по выбору сначала hide, затем callback; close вызывает onBack. Filter.show самостоятельно открывает родительский Select после выбора вложенного пункта. Controller.toggle(content) выполняет toContent, закрывающий окна. Старое повторное Select.close и отложенные 10ms закрытия конфликтуют с этими контрактами.
+
+- Flick не изменяет глобальные методы Lampa или сторонних компонентов. Только DOM-события sort/filter своего экземпляра Filter перенаправлены в showOwnedMenu. Filter.set/get/chosen/render/destroy сохраняются. Native Select получает снимок rows; новый сетевой ответ не трогает открытый DOM.
+- menuFrame — уникальный token открытия. Второе открытие игнорируется, пока Select открыт; onSelect/onBack проверяют владельца и active. OnSelect не вызывает close; вложенный выбор закрывает текущий экран естественным hide, back возвращает родительский список; после выбора не требуется автоматическое повторное открытие.
+- refreshContent только при активной активности, controller content, без открытых Select/Player. restoreContent только при собственном возврате; сохранён last/Hover focus, проверяется принадлежность DOM. Заголовок источника сохраняется при входе и асинхронном обновлении, даже без rows; пустой снимок меню не содержит выбираемого пункта.
+- selectSource не повторяет текущую pending/manual операцию или уже готовый выбранный список. begin закрывает search, activeScope и playback; manualIntent предотвращает перезапись ручного выбора поздним стартом discovery. Одно discovery на host. Повторная явно запрошенная попытка после empty не блокируется.
+- resolutionRequest и playToken ограничивают callback активной попыткой, локальный индикатор в существующем списке не блокирует controller. Отмена on back/pause/stop/destroy. Fatal defer timer принадлежит поколению и отменяется; metadata timer освобождается. Destroy вызывает filter.destroy дополнительно к files/scroll и снимает собственные Player listeners. Физический HTTP abort, сторонний native Select retained-last-frame и GC/heap leak по этим проверкам не доказаны.
+- Сторонние launch, изменение методов Online MOD и MOD_CHOICES удалены. Файл legacy-external-ui.jsfrag теперь содержит только прежний Flick-owned HTTP opt-in/отмену и offers, не внешние расширения. Существующий HTTP opt-in не расширен; реальные API и разрешения всё ещё UNTESTED. Общие legacy online_* ключи и timeline остаются F11; не утверждаем изоляцию истории других плагинов.
+
+Stage 3 ниже — историческое описание; Stage 4 не меняет правила автоматического поиска, качества, identity и классификации ошибок. Gate сравнивает историческую сигнатуру по ID, меняя лишь F5 external-target, и требует все новые UI assertions PASS.
+
 
 ## Stage 3: controlled refactoring (27.12.2026)
 
